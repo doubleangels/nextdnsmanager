@@ -275,7 +275,7 @@ jobs:
       - name: Read app version for Sentry release
         id: version
         run: |
-          VERSION_NAME=$(grep 'versionName' app/build.gradle | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_NAME=$(grep 'versionName' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
           echo "release=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Finalize Sentry release

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wrapper:
+    name: Gradle wrapper validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper checksum
+        uses: gradle/actions/wrapper-validation@v6.5.0
+
+  build:
+    name: Tests, lint and release build
+    needs: wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Android build
+        uses: ./.github/actions/setup-android-build
+
+      # Dependency verification (gradle/verification-metadata.xml) runs as part of
+      # every task below. An unknown or changed artifact fails the build.
+      - name: Unit tests
+        run: ./gradlew test --no-daemon
+
+      - name: Android Lint
+        run: ./gradlew lint lintGmsRelease lintFossRelease --no-daemon
+
+      - name: Release build
+        run: ./gradlew assembleGmsRelease assembleFossRelease :baselineprofile:assemble --no-daemon
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7
+
+  osv:
+    name: OSV-Scanner
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    with:
+      # Gradle dependencies are read from gradle/verification-metadata.xml.
+      # Ignored build-tool findings are listed with reasons in osv-scanner.toml.
+      scan-args: |-
+        --config=osv-scanner.toml
+        --recursive
+        ./
+      upload-sarif: false
+
+  secrets:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: TruffleHog
+        uses: trufflesecurity/trufflehog@v3.100.1
+        with:
+          extra_args: --results=verified,unknown

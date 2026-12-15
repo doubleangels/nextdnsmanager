@@ -1,7 +1,7 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **Planning complete, awaiting approval. No implementation code has been written.**
-Last updated: 2026-11-20. Branch: `native-api-app`.
+Status: **Stage 1 in progress. M1 done.** Stage 0 decisions are still open and M1 does not depend on them.
+Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
 
@@ -531,6 +531,13 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 | M0.3 | Community announcement 1, issue comments and NextDNS outreach | Section 11 timeline started |
 
 ### Stage 1. Foundation
+
+Progress: M1 done on 2026-12-15. Notes from M1:
+
+- Lint runs with warnings as errors in every module. Legacy findings in `:app` are in `app/lint-baseline.xml`, which shrinks as the rewrite replaces that code. `MissingTranslation` is informational until M23. Version-check lint rules are off because Dependabot handles updates.
+- Dependabot cannot update `gradle/verification-metadata.xml`, so its Gradle pull requests fail verification until someone runs `./gradlew --write-verification-metadata sha256 assemble lint test` on the branch.
+- OSV-Scanner reads `gradle/verification-metadata.xml`, which includes build tooling. Eleven findings in tooling-only versions are ignored with reasons and an expiry in `osv-scanner.toml`. None ships in the APK.
+- The release APK is 9.4 MB against the 8 MB budget, mostly `resources.arsc`. M9 removes most of the legacy dependencies, and M21 checks the budget.
 
 | ID | Milestone | Exit criteria |
 |---|---|---|

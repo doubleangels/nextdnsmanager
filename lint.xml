@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared by every module. Lint also reads lint.xml files in module folders. -->
+<lint>
+    <!-- Version checks fail the build whenever a library ships a release, which
+         makes old commits unbuildable. Dependabot proposes updates instead. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+</lint>
