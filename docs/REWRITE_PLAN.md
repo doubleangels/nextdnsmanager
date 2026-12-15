@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M4 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M5 is next.
+Status: **M0.1, M0.2 and M1 to M5 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M6 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -523,7 +523,18 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 ### Stage 1. Foundation
 
-Progress: M1 to M4 done on 2026-12-15.
+Progress: M1 to M5 done on 2026-12-15.
+
+Notes from M5:
+
+- `Session` in `:core` holds accounts, the active account and app lock as one state machine. Its state is recomputed synchronously on every input, so `onForeground()` called from `onStart` has already produced `Locked` before the first frame. A test records every emitted state on a cold start with app lock and checks that only `Initializing` and `Locked` appear.
+- The lock timer reads a monotonic clock (`elapsedRealtime` on Android). Wall clock and time zone changes cannot shorten it, and a clock that runs backwards locks.
+- Nothing goes to the network while locked. Profiles load after unlocking.
+- Each active account gets an `AccountContext` with its own coroutine scope. Switching, removing or rejecting the account cancels that scope before the next account's data appears, and a late response for the old account is dropped.
+- A 401 or 403 marks only that account as rejected. Its work stops and no more requests are made with that key until it is replaced. `replaceKey` keeps the account ID, label and shortcuts, and asks for confirmation if the new key sees none of the account's known profiles.
+- Sign-in stores nothing if it is cancelled before the key is saved. Once a vault write starts it runs to the end, so the vault and the state always agree.
+- `Locked(canUnlock = false)` covers a removed screen lock (C3). The UI then offers "sign out and wipe", never a bypass. An unreadable vault, or one with only damaged entries left, is `StorageUnavailable` with the same way out.
+- Session-only mode for a device whose Keystore never works is left to M10, where onboarding can explain it.
 
 Notes from M4:
 
