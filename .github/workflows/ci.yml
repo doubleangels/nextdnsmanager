@@ -59,6 +59,42 @@ jobs:
             **/build/test-results/
           retention-days: 7
 
+  instrumented:
+    name: Instrumented tests (managed device, API 34)
+    needs: wrapper
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Android build
+        uses: ./.github/actions/setup-android-build
+
+      # GitHub's Linux runners support hardware acceleration once /dev/kvm is accessible.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run instrumented tests
+        run: >
+          ./gradlew :platform:api34DebugAndroidTest --no-daemon
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: instrumented-reports
+          path: |
+            **/build/reports/
+            **/build/outputs/androidTest-results/
+          retention-days: 7
+
   osv:
     name: OSV-Scanner
     permissions:

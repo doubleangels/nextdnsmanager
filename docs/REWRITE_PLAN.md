@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M3 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M4 is next.
+Status: **M0.1, M0.2 and M1 to M4 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M5 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -523,7 +523,16 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 ### Stage 1. Foundation
 
-Progress: M1 to M3 done on 2026-12-15.
+Progress: M1 to M4 done on 2026-12-15.
+
+Notes from M4:
+
+- The vault logic is in `:core` (`Vault`, `AesGcmVaultCipher`) so it is unit-tested on the JVM. `:platform` adds the Keystore key and `AtomicFile` storage in `noBackupFilesDir`.
+- Labels are encrypted along with keys. Each entry binds its account ID and the app lock flag as associated data, so swapping entries or flipping the flag in the file fails authentication.
+- One damaged entry does not lock out the other accounts. It is reported in `damaged` and can be removed.
+- `setUnlockedDeviceRequired` is only set when the device has a secure lock screen, because without one the key could not be used at all.
+- A real `KeyPermanentlyInvalidatedException` cannot be triggered in a test. The instrumented test deletes the Keystore key instead, and the unit tests cover the mapping.
+- Instrumented tests run in CI on a Gradle Managed Device (API 34, ATD image). This container has no KVM, so they were compiled here but only run in CI.
 
 Notes from M3:
 

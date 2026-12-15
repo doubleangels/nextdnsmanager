@@ -10,6 +10,21 @@ android {
 
     defaultConfig {
         minSdk = 32
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Instrumented tests run on a Gradle Managed Device in CI, which has KVM:
+    // ./gradlew :platform:api34DebugAndroidTest
+    testOptions {
+        managedDevices {
+            localDevices {
+                create("api34") {
+                    device = "Pixel 6"
+                    apiLevel = 34
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
     }
 
     compileOptions {
@@ -31,7 +46,10 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":core"))
+    api(project(":core"))
 
     testImplementation(libs.junit)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
