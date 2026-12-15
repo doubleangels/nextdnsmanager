@@ -28,3 +28,9 @@ local.properties
 
 # Intermediate files
 /app/src/build/*
+
+# Gradle user-home folders, written here only if GRADLE_USER_HOME is set to an empty value
+/caches/
+/daemon/
+/native/
+/notifications/

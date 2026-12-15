@@ -30,7 +30,7 @@ class DomainNameTest {
         Case("*.example.com", "example.com"),
         // Pasted URLs
         Case("https://www.example.com/path?q=1#frag", "www.example.com"),
-        Case("http://user:pass@example.com:8080/", "example.com"),
+        Case("http://user:pass@example.com:8080/", "example.com"), // trufflehog:ignore (fake credentials, test data)
         Case("HTTPS://Example.com", "example.com"),
         Case("example.com/some/page", "example.com"),
         Case("example.com:443", "example.com"),
