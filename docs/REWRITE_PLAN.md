@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M2 is next.
+Status: **M0.1, M0.2, M1 and M2 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M3 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -523,7 +523,16 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 ### Stage 1. Foundation
 
-Progress: M1 done on 2026-12-15. Notes from M1:
+Progress: M1 and M2 done on 2026-12-15.
+
+Notes from M2:
+
+- `:core` has validators for every input in section 7.3, `AppError` with the API error codes from M0.2, and typed routes. Line coverage is 95%, and CI fails below 85%.
+- `SafeText.strip` turns line breaks into spaces instead of deleting them. Deleting them made `a.com\nb.com` pass as the single domain `a.comb.com`.
+- Domains follow `java.net.IDN` with STD3 rules, so underscores are rejected. Revisit if users report real hostnames with underscores.
+- Recreation times follow the dashboard: 30-minute steps, and the end is after the start or is midnight.
+
+Notes from M1:
 
 - Lint runs with warnings as errors in every module. Legacy findings in `:app` are in `app/lint-baseline.xml`, which shrinks as the rewrite replaces that code. `MissingTranslation` is informational until M23. Version-check lint rules are off because Dependabot handles updates.
 - Dependabot cannot update `gradle/verification-metadata.xml`, so its Gradle pull requests fail verification until someone runs `./gradlew --write-verification-metadata sha256 assemble lint test` on the branch.

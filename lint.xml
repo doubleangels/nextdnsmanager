@@ -6,4 +6,7 @@
     <issue id="GradleDependency" severity="ignore" />
     <issue id="NewerVersionAvailable" severity="ignore" />
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- Only affects Android 4.3 and older. The app's minimum is far above that, but
+         JVM modules such as :core cannot tell lint the minimum SDK. -->
+    <issue id="TrulyRandom" severity="ignore" />
 </lint>
