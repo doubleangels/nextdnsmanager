@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1 and M1 done.** Decisions D1 to D15 resolved on 2026-12-15. M0.2 (API verification) is next.
+Status: **M0.1, M0.2 and M1 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M2 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -144,7 +144,7 @@ Screen lock removed under app lock. Keystore key invalidated. Process death or r
 
 Public catalogs confirmed: `/privacy/blocklists?locale=`, `/privacy/natives`, `/parentalControl/services`, `/parentalControl/categories`, `/security/tlds` (with Spamhaus score), `/trackers/:id`.
 
-Undocumented endpoints used by the dashboard, to verify with an API key in M0: `/profiles/:id/setup`, `/profiles/:id/setup/linkedIp` on `ipv4.api.nextdns.io`, `/profiles/:id/access`, the `parentalControl.recreation` object, `privacy.rotatingAdDomains`, `settings.ageVerification`, `/accounts/@me`, `/accounts/@me/usage`, `/account/apiKeys`. Unauthenticated `/accounts/@me` returns a bare `403`, unlike `/profiles`, which suggests account endpoints are session-only.
+Undocumented endpoints used by the dashboard, verified in M0.2 ([API_VERIFICATION.md](API_VERIFICATION.md)): `/profiles/:id/setup`, `/profiles/:id/setup/linkedIp` on `ipv4.api.nextdns.io`, `/profiles/:id/access`, the `parentalControl.recreation` object, `privacy.rotatingAdDomains`, `settings.ageVerification`, `/accounts/@me`, `/accounts/@me/usage`, `/account/apiKeys`. Unauthenticated `/accounts/@me` returns a bare `403`, unlike `/profiles`, which suggests account endpoints are session-only.
 
 ### 3.2 Matrix
 
@@ -176,10 +176,10 @@ Legend: ✅ present, 🟡 partial, ❌ missing, 🌐 deliberate web hand-off.
 | Logs | Download | ❌ (broken in the legacy app, [#712](https://github.com/doubleangels/nextdnsmanager/issues/712)) | CSV saved through the system "Save as" dialog |
 | Logs | Streaming | 🟡 | Rebuild with lifecycle, resume, backoff |
 | Settings | Rename, logs toggles, block page, performance, web3, rewrites | ✅ | Keep |
-| Settings | Site's nine retention options, location change, block page CA status, age verification | 🟡 or ❌ | Add |
-| Settings | Sharing with roles, duplicate, delete, leave, create profile | ❌ | Add if the API key is accepted |
+| Settings | Site's nine retention options, location change, block page CA status, age verification (stored as `bav`) | 🟡 or ❌ | Add |
+| Settings | Sharing with roles, duplicate, delete, leave, create profile | ❌ | Add. API key accepted (M0.2). Duplicate follows the recipe in API_VERIFICATION.md finding 4 |
 | Profiles | Role awareness (viewer read-only) | ❌ | Enforced in UI |
-| Account | Usage | ❌ | In-app if API key accepted, else 🌐 |
+| Account | Usage | ❌ | 🌐 (`/accounts/@me/usage` rejects API keys, M0.2) |
 | Account | API keys, email, password, 2FA, subscription, invoices, business, affiliate, delete account, invites | ❌ | 🌐 |
 
 ### 3.3 Verdict
@@ -518,7 +518,7 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 | ID | Milestone | Exit criteria |
 |---|---|---|
 | M0.1 | Resolve D1 to D15 | Done 2026-12-15. Recorded in section 1 |
-| M0.2 | API verification with a real NextDNS key for every endpoint in section 3.1 | Results table committed. Plan adjusted where endpoints are unavailable |
+| M0.2 | API verification with a real NextDNS key for every endpoint in section 3.1 | Done 2026-12-15. Results in [API_VERIFICATION.md](API_VERIFICATION.md) |
 | M0.3 | Community announcement 1, issue comments and NextDNS outreach | Section 11 timeline started |
 
 ### Stage 1. Foundation
@@ -561,7 +561,7 @@ Progress: M1 done on 2026-12-15. Notes from M1:
 | M12 | Logs parity | Filters, raw mode, streaming, insights, time toggle, CSV download through "Save as" ([#712](https://github.com/doubleangels/nextdnsmanager/issues/712)), list-detail layout |
 | M13 | Lists, security, privacy and parental parity | Live catalogs, TLD picker, recreation schedule, typed toggles, list limits |
 | M14 | Setup parity | Private DNS status reading (section 6.5), endpoints, Private DNS guidance including the "configured but not working" state ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)), linked IP, DDNS, guides |
-| M15 | Settings and profile parity | Retention, location, CA status, age verification, rewrites, sharing, create, duplicate, delete, leave, role awareness |
+| M15 | Settings and profile parity | Retention, location, CA status, age verification (stored as `bav`), rewrites, sharing, create, duplicate, delete, leave, role awareness |
 
 ### Stage 5. Android extras requested by the community
 

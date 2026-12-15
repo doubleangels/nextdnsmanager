@@ -1,0 +1,129 @@
+# NextDNS API verification (M0.2)
+
+Run on 2026-12-15 against a dedicated test account with an API key sent as `X-Api-Key`. Reads ran on the account's existing profile. Every write ran on temporary profiles that were deleted afterwards. The account was left with only its original profile.
+
+This file records status codes, response shapes and error codes. It records no profile IDs, IPs, tokens or other values.
+
+## Summary
+
+| Result | Endpoints |
+|---|---|
+| Works with an API key | Everything profile-level: profiles, setup, linked IP, access (sharing), security, privacy, parental control with recreation, lists, settings, rewrites, all analytics, logs, log download, log stream, all catalogs |
+| Session only (403 with an API key) | `/accounts/@me`, `/accounts/@me/usage`, `/account/apiKeys` |
+| Not tested | Sending a real sharing invite (it emails a real person), leaving a shared profile, `ipv4.api.nextdns.io` |
+
+Section 3 of the plan holds: every profile-level feature can be built in the app, and account features hand off to the web. **Account usage is web hand-off too**, since `/accounts/@me/usage` rejects API keys.
+
+## Findings that change the plan
+
+1. **Errors in a 200 response.** List adds, rewrite creation, linked IP DDNS and sharing invites return HTTP 200 with `{"errors": [...]}` for invalid or duplicate input. Schema errors return 400. The client must check the body for `errors` on every status, as M3 already plans to test.
+2. **The server stores invalid recreation times.** `PATCH /parentalControl` with `"start": "25:00:00"` returns 204 and reads back unchanged. Validation of recreation times must happen in `:core` (M2), not rely on the server.
+3. **Profile creation is rate limited hard.** After about ten profile create attempts in a few minutes, the API returned `429 {"errors":[{"code":"rateLimit"}]}` for every write, including deletes, for several minutes. Reads kept working. Duplicate and import flows must handle 429 without leaving half-built profiles, and must say "try again in a few minutes". I did not capture the 429 response headers, so whether NextDNS sends `Retry-After` is unconfirmed. The client needs its own backoff either way.
+4. **Duplicate and backup import (D11) need a defined recipe.** `POST /profiles` with a full configuration is accepted only after:
+   - removing `id`, `fingerprint`, `setup` and `rewrites` (`rewrites` returns `extraneous`)
+   - reducing catalog items to their writable fields: blocklists, natives and TLDs to `{id}`, services and categories to `{id, active, recreation}` (otherwise `extraneous` on `/privacy/blocklists/0/name` and similar)
+   - then adding each rewrite with `POST /rewrites`
+
+   Done that way, the copy matched the source in every section. The same reduced format is the backup file format.
+5. **Security has far more toggles than the public docs.** The profile returns 24 booleans in `security`, including `aiThreatDetection`, `newlyActiveDomains`, `freeHostingDomains`, `tunnelingEndpoints`, `dataDropServices`, `residentialHosting`, `untrustedCertificates`, `fastFluxNetworks`, `dnsDataExfiltration`, `dnsPayloadDelivery`, `decentralizedWebGateways`, `highRiskTlds`, `parking` and `csam`. PATCH accepts them. DTOs must keep unknown boolean fields rather than drop them, so new toggles appear without an app update.
+6. **Age verification is stored as `settings.bav`.** PATCH with `ageVerification` returns `400 extraneous /ageVerification`. The dashboard labels its `bav` switch with the `settings.ageVerification` strings, so `bav` is that setting. Settings also has `web3` and `csam`.
+7. **Log stream sends no headers until the first event.** `GET /logs/stream` holds the connection silently until a query happens, then answers `200 text/event-stream`. The client must not treat a slow first byte as a failure. Each event has an `id:` line, and reconnecting with `?id=<last id>` replays only later events, so resume works as M7 plans.
+8. **Log download is a redirect to a signed URL.** `GET /logs/download` returns 302 to a URL on `api.nextdns.io` whose path carries a signed token. The client follows this one redirect itself, without the API key, and treats the URL as a secret. Redirects stay off everywhere else.
+9. **Favicons for D7.** The dashboard loads `https://favicons.nextdns.io/hex:<hex of the UTF-8 domain>.png?size=<16 × density, up to 48>&theme=light|dark`. It answers `200 image/png`. A plain domain in the path redirects (301) to the same image.
+10. **Logs `limit` is 10 to 1000.** Outside that range is `400` with codes `minimum` or `maximum` on parameter `limit`.
+
+## Error format
+
+Every error body is `{"errors": [ ... ]}`. Each item has `code`, and optionally `source.pointer` (JSON pointer into the request body), `source.parameter` (query parameter) and `detail`.
+
+| Code | Seen on | HTTP |
+|---|---|---|
+| `notFound` | Unknown profile | 404 |
+| `duplicate` | Adding an existing list entry | 200 |
+| `invalid` | Bad domain or URL in a list, bad rewrite answer, bad DDNS hostname, bad invite email | 200 |
+| `extraneous` | Unknown field in a PATCH or POST body | 400 |
+| `enum` | Retention not in the allowed set, unknown sharing role | 400 |
+| `minLength`, `maxLength`, `type`, `oneOf` | Profile name empty or over 255 characters | 400 |
+| `minimum`, `maximum` | Logs `limit` out of range | 400 |
+| `rateLimit` | Too many writes | 429 |
+
+Account endpoints return a bare `403 Forbidden` body that is not JSON. A path containing `..` is rejected with 403 before reaching the API.
+
+## Results
+
+### Profiles and configuration
+
+| Method | Path | Status | Notes |
+|---|---|---|---|
+| GET | `/profiles` | 200 | `{id, fingerprint, role, name}` |
+| POST | `/profiles` | 200 | Returns `{id, fingerprint, role, name}`. Accepts a full configuration (finding 4) |
+| PATCH | `/profiles/:id` | 204 | Rename, and nested sections such as `{"settings": {"web3": true}}` |
+| DELETE | `/profiles/:id` | 204 | |
+| GET | `/profiles/:id` | 200 | Full configuration including `setup` |
+| GET | `/profiles/:id/setup` | 200 | `{ipv4, ipv6, linkedIp: {servers, ip, ddns, updateToken}, dnscrypt}` |
+| PATCH | `/profiles/:id/setup/linkedIp` | 200 | Invalid DDNS returns `invalid` in a 200 body |
+| GET | `/profiles/:id/access` | 200 | List of members |
+| POST | `/profiles/:id/access` | 200 / 400 | Invalid email: `invalid` in 200. Unknown role: 400 `enum`. A valid invite was not sent |
+| GET, PATCH | `/profiles/:id/security` | 200, 204 | 24 toggles plus `tlds` (finding 5) |
+| POST, DELETE | `/profiles/:id/security/tlds[/:tld]` | 204 | |
+| GET, PATCH | `/profiles/:id/privacy` | 200, 204 | `disguisedTrackers`, `rotatingAdDomains`, `allowAffiliate`, `blocklists`, `natives` |
+| POST, DELETE | `/profiles/:id/privacy/blocklists[/:id]` | 204 | |
+| POST, DELETE | `/profiles/:id/privacy/natives[/:id]` | 204 | |
+| GET, PATCH | `/profiles/:id/parentalControl` | 200, 204 | Includes `recreation: {times: {<weekday>: {start, end}}, timezone}` (finding 2) |
+| POST, PATCH, DELETE | `/profiles/:id/parentalControl/services[/:id]` | 204 | PATCH sets the per-item `recreation` flag |
+| POST, DELETE | `/profiles/:id/parentalControl/categories[/:id]` | 204 | |
+| GET, POST, PATCH, DELETE | `/profiles/:id/denylist[/:domain]` | 200, 204 | Punycode accepted. Duplicate and invalid in 200 bodies |
+| PUT | `/profiles/:id/denylist` | 204 | Replaces the whole list |
+| GET, POST, PATCH, DELETE | `/profiles/:id/allowlist[/:domain]` | 200, 204 | Same behaviour as the denylist |
+| GET, PATCH | `/profiles/:id/settings` | 200, 204 | `logs`, `blockPage`, `performance`, `bav`, `web3`, `csam` (finding 6) |
+| PATCH | `/profiles/:id/settings/logs` | 204 / 400 | Retention must be an allowed value (400 `enum` otherwise). `location` change accepted on a new profile but not read back |
+| PATCH | `/profiles/:id/settings/blockPage` | 204 | |
+| PATCH | `/profiles/:id/settings/performance` | 204 | `ecs`, `cacheBoost`, `cnameFlattening` |
+| GET, POST, DELETE | `/profiles/:id/rewrites[/:id]` | 200, 204 | POST returns `{id, name, type, content}`. `type` is `A` for an IP and `CNAME` for a hostname |
+
+### Analytics
+
+All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`, `to`, `device`, `status` and `root` parameters were accepted.
+
+| Path | Item shape |
+|---|---|
+| `status` | `{status, queries}` |
+| `domains` | `{domain, tracker?, queries}` |
+| `reasons` | `{id, name, queries}` |
+| `ips` | `{ip, network: {cellular, vpn, isp, asn}, geo: {latitude, longitude, countryCode, country, city}, queries}` |
+| `devices` | `{id, queries}`. The public docs add name and model fields for identified devices. None were identified in the test |
+| `protocols` | `{protocol, queries}` |
+| `queryTypes` | `{type, name, queries}` |
+| `ipVersions` | `{version, queries}` |
+| `dnssec` | `{validated, queries}` |
+| `encryption` | `{encrypted, queries}` |
+| `destinations?type=countries` | Empty in the test. Shape to confirm with fixtures in M6 |
+| `destinations?type=gafam` | `{company, queries}` |
+| `<name>;series` | `queries` becomes an array, and `meta.series` holds `{times, interval}` |
+
+### Logs
+
+| Method | Path | Status | Notes |
+|---|---|---|---|
+| GET | `/profiles/:id/logs` | 200 | `{timestamp, domain, root, tracker?, encrypted, protocol, clientIp, status, reasons: [{id, name}]}` The public docs add a `device` object for identified devices. `raw`, `status`, `search`, `device` and `limit` (10 to 1000) accepted |
+| GET | `/profiles/:id/logs/download` | 302 | Finding 8 |
+| GET | `/profiles/:id/logs/stream` | 200 | Server-sent events (finding 7) |
+| DELETE | `/profiles/:id/logs` | 204 | |
+
+### Public catalogs (no key needed)
+
+| Path | Item shape |
+|---|---|
+| `/privacy/blocklists?locale=en` | `{id, name, website, entries, updatedOn, description}` |
+| `/privacy/natives` | `{id}` |
+| `/parentalControl/services` | `{id, website}` |
+| `/parentalControl/categories` | `{id}` |
+| `/security/tlds` | `{id, spamhaus}` |
+| `/trackers/:id` | `{id, name, category, website, company: {name, description, ...}}` |
+
+## Not tested, and why
+
+- **A real sharing invite.** It sends an email to a real address. Validation errors were tested instead.
+- **Leaving a shared profile.** Needs a second account that shares a profile with this one.
+- **`ipv4.api.nextdns.io`.** No key is configured for that host, and `PATCH /setup/linkedIp` works on `api.nextdns.io`. The app links the current IP through the `updateToken` URL, which needs no key.
+- **Rate limit headers.** See finding 3.
