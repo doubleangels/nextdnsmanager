@@ -26,10 +26,13 @@ lint {
 }
 
 dependencies {
+    api(libs.okhttp)
+    api(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
 }
 
 // Section 8.3 budget: at least 85% line coverage in :core. `check` fails below it.

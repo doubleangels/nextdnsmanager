@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 and M2 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M3 is next.
+Status: **M0.1, M0.2 and M1 to M3 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M4 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -523,7 +523,13 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 ### Stage 1. Foundation
 
-Progress: M1 and M2 done on 2026-12-15.
+Progress: M1 to M3 done on 2026-12-15.
+
+Notes from M3:
+
+- `ApiClient` in `:core` wraps OkHttp. Redirects, the HTTP cache and OkHttp's own connection retries are off. The key travels as a request tag and only `ApiKeyInterceptor` turns it into a header, for `api.nextdns.io` and `ipv4.api.nextdns.io` over HTTPS. This closes S1, S2 and H1.
+- Only GET, PUT and DELETE are retried, on 429, 502, 503, 504, timeouts and dropped connections. PATCH is not retried, because a late retry could overwrite a newer change from the mutation queue. A `Retry-After` over 30 seconds is reported to the UI instead of waited out.
+- The log download redirect (M0.2 finding 8) is not followed by this client. M12 adds a dedicated call that reads the `Location` and fetches it without the key.
 
 Notes from M2:
 
