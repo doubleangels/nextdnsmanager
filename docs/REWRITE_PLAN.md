@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **Stage 1 in progress. M1 done.** Stage 0 decisions are still open and M1 does not depend on them.
+Status: **M0.1 and M1 done.** Decisions D1 to D15 resolved on 2026-12-15. M0.2 (API verification) is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -35,29 +35,29 @@ This is the single source of truth for the rewrite. It covers the audit of the c
 | A4 | Keep the name NextDNS Manager and the current branding. No rebrand |
 | A5 | NextDNS only. No other DNS providers |
 | A6 | Notify the current community before, during and after the transition |
-| A7 | Every open feature request is in v1 scope, except alternate store distribution ([#449](https://github.com/doubleangels/nextdnsmanager/issues/449)). See section 4 |
+| A7 | Every open feature request is in v1 scope, except alternate store distribution ([#449](https://github.com/doubleangels/nextdnsmanager/issues/449)) and Private DNS switching ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646), D13). See section 4 |
 | A8 | Multiple NextDNS accounts ship in v1 ([#539](https://github.com/doubleangels/nextdnsmanager/issues/539)) |
-| A9 | A home screen widget, a Private DNS toggle and app shortcuts ship in v1 ([#626](https://github.com/doubleangels/nextdnsmanager/issues/626), [#646](https://github.com/doubleangels/nextdnsmanager/issues/646), [#604](https://github.com/doubleangels/nextdnsmanager/issues/604)) |
+| A9 | A home screen widget and app shortcuts ship in v1 ([#626](https://github.com/doubleangels/nextdnsmanager/issues/626), [#604](https://github.com/doubleangels/nextdnsmanager/issues/604)). Private DNS switching does not ship ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646) is won't fix, D13) |
 
-### 1.2 Open, with recommendations
+### 1.2 Resolved on 2026-12-15
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
-| D1 | Networking stack | Platform `HttpsURLConnection`. Two fewer libraries and less instrumentation surface, at the cost of about 250 lines of owned client code and HTTP/1.1 only |
-| D2 | Legacy settings migration | Drop `security-crypto` entirely. Upgrading users enter an API key anyway, so a one-time reset of theme, app lock and error reporting is acceptable |
-| D3 | minSdk | Keep 32. API 32 loses per-app language only |
-| D4 | Certificate pinning | None. System CAs only. A NextDNS certificate rotation would otherwise break the app |
-| D5 | Build flavors and FCM | One build, Firebase removed. Announcements move to an in-app "What's new" screen (section 5.2) |
-| D6 | Account features | Web hand-off to `my.nextdns.io/account` |
-| D7 | Service favicons | Monogram avatars by default. Remote favicons only as an opt-in because they reveal viewed services to a third party |
-| D8 | Share target (add a shared link's domain to the denylist or allowlist) | Yes, cheap and high value |
+| D1 | Networking stack | **Keep OkHttp.** Less owned client code and HTTP/2. Redirects are turned off and an interceptor attaches `X-Api-Key` only to the NextDNS API hosts, which closes S1. Sentry's OkHttp instrumentation stays off |
+| D2 | Legacy settings migration | **Reset.** Drop `security-crypto` entirely. Upgrading users enter an API key anyway, so a one-time reset of theme, app lock and error reporting is acceptable |
+| D3 | minSdk | **Raise to 33.** Gives per-app language, `setRecentsScreenshotEnabled` (closes S5) and the notification permission model everywhere. Android 12L users stay on the final legacy release (M25) |
+| D4 | Certificate pinning | **None.** System CAs only. A NextDNS certificate rotation would otherwise break the app |
+| D5 | Build flavors and FCM | **One build, Firebase removed.** Announcements move to an in-app "What's new" screen (section 5.2) |
+| D6 | Account features | **Web hand-off** to `my.nextdns.io/account` |
+| D7 | Service favicons | **Favicons always**, as on the web dashboard. They load from NextDNS's own favicon service, which the dashboard uses, so no third party learns which services the user views. Monograms only as the loading and failure fallback. Confirm the favicon URL format in M0.2 |
+| D8 | Share target (add a shared link's domain to the denylist or allowlist) | **Yes, v1** |
 | D9 | Multiple NextDNS accounts | Decided, v1 (A8) |
 | D10 | Offline behavior | Clear offline state. Only the minimal profile list the widget and shortcuts need is stored, encrypted (section 7.4) |
-| D11 | Profile backup | Export and import of a profile's configuration as JSON |
-| D12 | Home screen widget and Quick Settings tile | Decided, v1 (A9) |
-| D13 | How the app gets permission to change Private DNS | A one-time ADB grant of `WRITE_SECURE_SETTINGS`, with in-app instructions. No Shizuku in v1, because it adds a third-party library and a privileged service. Revisit Shizuku if users ask after launch |
-| D14 | Private DNS toggle surface ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646) asks for a notification) | A Quick Settings tile as the main surface, plus an optional persistent notification with mode actions for users who prefer it. The tile needs no notification permission and no ongoing notification |
-| D15 | Widget implementation | Platform `AppWidgetProvider` with `RemoteViews` and system dynamic colour resources. Glance is first-party but adds a dependency for a single widget |
+| D11 | Profile backup | **Yes, v1.** Export and import of a profile's configuration as JSON |
+| D12 | Home screen widget | Decided, v1 (A9). No Quick Settings tile |
+| D13 | Private DNS switching | **Dropped.** No `WRITE_SECURE_SETTINGS`, no ADB grant flow, no Shizuku. The app only reads Private DNS status and guides the user to Android's settings |
+| D14 | Private DNS toggle surface ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646)) | **None.** No Quick Settings tile and no persistent notification. [#646](https://github.com/doubleangels/nextdnsmanager/issues/646) is closed as won't fix with an explanation |
+| D15 | Widget implementation | **Platform `AppWidgetProvider` with `RemoteViews`** and system dynamic colour resources |
 
 ---
 
@@ -93,7 +93,7 @@ The branch replaced the WebView wrapper with Kotlin and Jetpack Compose on `api.
 | S2 | `addPathSegments` resolves `..` and splits on `/`, so an entry ID like `../../x` retargets requests |
 | S3 | Sentry Gradle plugin defaults instrument OkHttp, file I/O and Compose. Breadcrumbs carry URLs with `search=<domain>`. View hierarchy, root check and auto breadcrumbs are on |
 | S4 | Firebase initialises and subscribes on every sign-in without consent. Notification permission requested without rationale |
-| S5 | `setRecentsScreenshotEnabled` is API 33+, so API 32 shows the dashboard in Recents |
+| S5 | `setRecentsScreenshotEnabled` is API 33+, so API 32 shows the dashboard in Recents. Closed by D3 |
 
 ### 2.4 Medium
 
@@ -119,11 +119,11 @@ The branch replaced the WebView wrapper with Kotlin and Jetpack Compose on `api.
 | Current | Replacement | Reason |
 |---|---|---|
 | `security-crypto` (EncryptedSharedPreferences, Tink) | Android Keystore AES-256-GCM plus `AtomicFile` in `noBackupFilesDir` | Deprecated, heavy, and the source of the plaintext fallback |
-| `androidx.biometric`, `appcompat` | Platform `BiometricPrompt` with API 30+ authenticators | Native on minSdk 32 |
-| `core-splashscreen` | Platform `SplashScreen` | Native on minSdk 32 |
+| `androidx.biometric`, `appcompat` | Platform `BiometricPrompt` with API 30+ authenticators | Native on minSdk 33 |
+| `core-splashscreen` | Platform `SplashScreen` | Native on minSdk 33 |
 | AppCompat locale service | `LocaleManager` | Native on 33+ |
 | `material-icons-extended` | About 30 Material Symbols vector drawables | Huge and unmaintained |
-| OkHttp, Okio | `HttpsURLConnection` (D1) | Small API surface |
+| OkHttp, Okio | Kept (D1), with redirects off, a host-bound key interceptor and no cache | Mature HTTP/2 client, less owned code |
 | `kotlinx-serialization` tree walking | Typed `@Serializable` DTOs | Compile-time, no reflection |
 | `firebase-messaging`, `google-services` plugin | Removed (D5) | Privacy, single build |
 | Sentry defaults | Sentry with instrumentation and auto-installation off | Opt-in, scrubbed |
@@ -197,8 +197,8 @@ Reviewed on 2026-11-20. Ten issues are open. Alternate store distribution ([#449
 | Issue | Request | Plan | Milestone |
 |---|---|---|---|
 | [#539](https://github.com/doubleangels/nextdnsmanager/issues/539) | Several NextDNS accounts, managed independently in one app | Multiple accounts, each with its own API key in the vault and its own profiles. An account switcher sits in the top bar and onboarding offers "Add another account". The request also asks for separate cookies and fingerprints so NextDNS cannot link the accounts. That doesn't apply to an API client, and the app won't try to hide that one device and IP manage several accounts. The FAQ will say so plainly | M4, M5, M10 |
-| [#646](https://github.com/doubleangels/nextdnsmanager/issues/646) | One-tap switching of Android Private DNS between Off, Automatic and NextDNS | **Private DNS control** (section 6.5). A Quick Settings tile cycles Off, Automatic and the selected NextDNS profile. An optional persistent notification offers the same actions. Writing the system setting needs `WRITE_SECURE_SETTINGS`, granted once over ADB with guided instructions (D13). Without the grant, the tile copies the hostname and opens network settings | M17 |
-| [#626](https://github.com/doubleangels/nextdnsmanager/issues/626) | A home screen widget to switch the Private DNS profile quickly | **Profile widget** listing the account's profiles with the active one highlighted. Tapping a profile switches Private DNS directly when the ADB grant exists. Otherwise it copies the profile's DoT hostname and opens network settings. A second, smaller "Open Private DNS settings" widget is included | M18 |
+| [#646](https://github.com/doubleangels/nextdnsmanager/issues/646) | One-tap switching of Android Private DNS between Off, Automatic and NextDNS | **Won't fix (D13, D14).** Switching needs `WRITE_SECURE_SETTINGS` granted over ADB, which most users cannot do. The Setup screen shows Private DNS status and copies the hostname | Closed in M0.3 |
+| [#626](https://github.com/doubleangels/nextdnsmanager/issues/626) | A home screen widget to switch the Private DNS profile quickly | **Profile widget** listing the account's profiles with the active one highlighted. Tapping a profile copies its DoT hostname (marked sensitive) and opens network settings, since the app cannot change Private DNS itself (D13). A second, smaller "Open Private DNS settings" widget is included | M18 |
 | [#604](https://github.com/doubleangels/nextdnsmanager/issues/604) | Bookmarks to specific pages of specific profiles, including on the launcher | **App shortcuts.** Any screen of any profile can be pinned to the launcher with `ShortcutManager.requestPinShortcut`, from a "Add to home screen" action in each screen's overflow menu. Recently used profile pages appear as dynamic launcher shortcuts. Shortcuts open through validated deep links and still respect app lock | M19 |
 
 ### 4.2 Bug reports and questions resolved by the rewrite
@@ -242,12 +242,12 @@ These are reported against the legacy WebView app. The rewrite replaces the code
                    AppLock state machines (injected clock and lifecycle).
 :platform          Android, no UI. Keystore vault, BiometricPrompt wrapper,
                    connectivity, preferences, clipboard, Storage Access
-                   Framework, Private DNS control, shortcuts, widget data.
+                   Framework, Private DNS status, shortcuts, widget data.
 :app               Compose UI, ViewModels, design system, AppGraph.
 :baselineprofile   Baseline profile generator and Macrobenchmark.
 ```
 
-Feature packages in `:app`: `overview`, `logs`, `lists`, `setup`, `security`, `privacy`, `parental`, `settings`, `sharing`, `accounts`, `privatedns` (tile and notification), `widget`, `shortcuts`, `appsettings`, `onboarding`, `lock`.
+Feature packages in `:app`: `overview`, `logs`, `lists`, `setup`, `security`, `privacy`, `parental`, `settings`, `sharing`, `accounts`, `widget`, `shortcuts`, `appsettings`, `onboarding`, `lock`.
 
 ### 6.2 Accounts and session
 
@@ -276,29 +276,24 @@ Feature packages in `:app`: `overview`, `logs`, `lists`, `setup`, `security`, `p
 |---|---|
 | Secret storage | Keystore AES-256-GCM, StrongBox when available, `setUnlockedDeviceRequired(true)`, `AtomicFile`. Account ID and app lock flag bound as associated data |
 | App lock | Platform `BiometricPrompt`, `ActivityLifecycleCallbacks` with an `elapsedRealtime()` background timer, `FLAG_SECURE` |
-| Networking | `HttpsURLConnection`, no caches, no redirects, bounded reads, cancellation by `disconnect()` |
+| Networking | OkHttp with no cache, `followRedirects(false)`, a host-bound key interceptor, bounded reads and coroutine cancellation through `Call.cancel()` |
 | Validation | `java.net.IDN`, `android.net.InetAddresses` |
 | Connectivity | `ConnectivityManager.registerDefaultNetworkCallback` |
 | Log download and backups | Storage Access Framework `ACTION_CREATE_DOCUMENT` and `ACTION_OPEN_DOCUMENT` |
 | Sharing in | `ACTION_SEND` intent filter for `text/plain` |
 | Language, splash | `LocaleManager`, platform `SplashScreen` |
 | Private DNS status | `ConnectivityManager` `LinkProperties.isPrivateDnsActive()` and `getPrivateDnsServerName()` |
-| Private DNS changes | `Settings.Global` keys `private_dns_mode` and `private_dns_specifier`, only with `WRITE_SECURE_SETTINGS` granted over ADB |
-| Quick Settings tile | `TileService` |
-| Persistent toggle notification | `NotificationManager` with a low-importance channel and action buttons, opt-in |
 | Widget | `AppWidgetProvider` with `RemoteViews` and system dynamic colour resources |
 | Launcher shortcuts | `ShortcutManager` dynamic shortcuts and `requestPinShortcut` |
 
-### 6.5 Private DNS control
+### 6.5 Private DNS status
 
-Shared by the Quick Settings tile ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646)), the optional notification, the widget ([#626](https://github.com/doubleangels/nextdnsmanager/issues/626)) and the Setup screen.
+Used by the Setup screen and the widget ([#626](https://github.com/doubleangels/nextdnsmanager/issues/626)). The app never changes Private DNS (D13).
 
 - **Reading state** uses public `LinkProperties` APIs and needs no permission. It reports Off, Automatic or Hostname, and whether Private DNS is actually working on the current network ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)).
-- **Changing state** needs `WRITE_SECURE_SETTINGS`. Apps cannot request it at runtime. The user grants it once with `adb shell pm grant com.doubleangels.nextdnsmanagement android.permission.WRITE_SECURE_SETTINGS`. A guided screen shows the command with copy actions, links to a wireless debugging guide, and checks the grant.
-- **Writes are limited** to the two Private DNS keys. The hostname is always generated by the app from a validated profile ID and optional device name (`<device>-<profileId>.dns.nextdns.io`), never typed free-form.
-- **Without the grant**, every surface falls back to copying the hostname (marked sensitive) and opening network settings, with a short note on where Private DNS lives on the device.
-- **Modes cycle** Off, Automatic and the selected profile. The tile label and subtitle show the current mode and profile name.
-- The persistent notification is opt-in, asks for `POST_NOTIFICATIONS` only when the user turns it on, and uses a low-importance channel.
+- **Hostnames** are generated by the app from a validated profile ID and optional device name (`<device>-<profileId>.dns.nextdns.io`), never typed free-form.
+- **Applying a profile** means copying its hostname (marked sensitive) and opening network settings, with a short note on where Private DNS lives on the device.
+
 ---
 
 ## 7. Security and privacy model
@@ -311,13 +306,12 @@ The API key (full account control), query logs (browsing history), profile confi
 
 | Adversary | Controls |
 |---|---|
-| Other apps | Only the launcher activity, the share target, the tile service (bound only by the system through `BIND_QUICK_SETTINGS_TILE`) and the widget receiver are exported. Shortcut and widget intents are treated as untrusted input. Their routes are parsed and validated against known accounts and profiles, and unknown values fall back to Overview. No backups. Sensitive clipboard flag. No logging in release |
+| Other apps | Only the launcher activity, the share target and the widget receiver are exported. Shortcut and widget intents are treated as untrusted input. Their routes are parsed and validated against known accounts and profiles, and unknown values fall back to Overview. No backups. Sensitive clipboard flag. No logging in release |
 | Physical access | App lock with no first-frame flash. Opening a shortcut or a widget link still requires unlocking. While app lock is on, the widget shows profile names only if the user allows it in settings, and otherwise shows "Profile 1", "Profile 2". `FLAG_SECURE`. Biometric re-auth for destructive actions (delete profile, clear logs, change log location, sign out). Recovery means "sign out and wipe", never a bypass |
 | Network attacker | TLS with system CAs. `X-Api-Key` attached only to `api.nextdns.io` and `ipv4.api.nextdns.io`. No redirects |
 | Malicious server data | Typed decoding, `Unknown(raw)` for unknown enums, 4 MiB body cap, 64 KiB SSE line cap, control and bidi characters stripped, punycode in details |
 | Third-party SDKs | Firebase removed. Sentry opt-in with a unit-tested scrubber and instrumentation off |
 | Supply chain | Exact pins, Gradle dependency verification, wrapper validation, OSV-Scanner, secret scanning |
-| Misuse of `WRITE_SECURE_SETTINGS` | Granted only by the user over ADB. Used only for the two Private DNS keys, behind one class with unit tests. Hostnames come from validated profile IDs. The store listing, FAQ and privacy policy explain the use |
 
 Out of scope: rooted or compromised OS, NextDNS server compromise beyond data validation.
 
@@ -328,7 +322,7 @@ Validators in `:core` return typed results for the API key, profile IDs, domains
 ### 7.4 Data lifecycle
 
 - **Memory.** The key is decrypted once per session. Logs, analytics and catalogs held in memory only, cleared on profile switch or sign-out.
-- **Disk.** Vault file, non-sensitive preferences, and a small encrypted profile index (account ID, profile ID, profile name) that the widget, tile and shortcuts need when the app is not running. No HTTP cache. Log downloads and backups are written only to a location the user picks in the "Save as" dialog.
+- **Disk.** Vault file, non-sensitive preferences, and a small encrypted profile index (account ID, profile ID, profile name) that the widget and shortcuts need when the app is not running. No HTTP cache. Log downloads and backups are written only to a location the user picks in the "Save as" dialog.
 - **Removing an account.** Deletes its vault entry and profile index entries, removes its pinned and dynamic shortcuts (`ShortcutManager.disableShortcuts` with an explanation), refreshes widgets and cancels its jobs. Removing the last account also deletes the Keystore key.
 - **No encryption available.** Session-only mode. The key is never written in plaintext.
 
@@ -358,7 +352,7 @@ Validators in `:core` return typed results for the API key, profile IDs, domains
 | Layer | Tooling | Scope |
 |---|---|---|
 | Unit | JUnit, `kotlinx-coroutines-test`, MockWebServer (test only) | Validators, client, SSE, repositories, state machines, ViewModels |
-| Instrumented | AndroidX Test on managed devices, including a foldable profile | Vault, biometric wrapper, share intent, shortcut and widget deep links, tile service, Private DNS control with and without the grant, fold and unfold ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682)) |
+| Instrumented | AndroidX Test on managed devices, including a foldable profile | Vault, biometric wrapper, share intent, shortcut and widget deep links, Private DNS status reading, fold and unfold ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682)) |
 | UI | Compose UI test | Onboarding, adding and switching accounts, lock, add domain, toggle setting, viewer read-only, log download "Save as" ([#712](https://github.com/doubleangels/nextdnsmanager/issues/712)), text selection ([#666](https://github.com/doubleangels/nextdnsmanager/issues/666)) |
 | Screenshot | Compose Preview Screenshot Testing | Light, dark, dynamic, high contrast, 200% font, RTL |
 | Performance | Macrobenchmark | Cold start, log scrolling |
@@ -415,8 +409,6 @@ Each milestone has a definition of done: builds, tests green, budgets not regres
 | Web hand-off | Informational card with a link to the dashboard |
 | Account switcher | Top bar menu with avatars (monogram), the active account checked, "Add account" and "Manage accounts" at the bottom |
 | Pin to home screen | "Add to home screen" in each screen's overflow menu, using the system pin dialog |
-| Private DNS grant | Step-by-step screen with copyable commands, a "Check again" button and a clear explanation of what the permission allows |
-| Quick Settings tile | Active, inactive and unavailable states with the mode as subtitle, following the system tile style |
 | Widget | Rounded `RemoteViews` layout using system dynamic colours (`@android:color/system_accent1_*` and neutral roles), resizable, with a compact single-profile layout and a list layout |
 
 ### 9.4 Accessibility
@@ -434,7 +426,6 @@ The production app is the WebView version. Its users have never entered an API k
 ### 10.2 Store compliance
 
 - Play Data safety form rewritten. API key stored on device, query logs displayed but not collected, crash reports optional, no data shared, Firebase removed.
-- `WRITE_SECURE_SETTINGS` is declared in the manifest but only usable after a manual ADB grant. The store description, FAQ and privacy policy explain what it does and that it is optional. Check Play's policy on this permission during M24.
 - Content rating questionnaire re-checked.
 - Target API level kept current.
 
@@ -526,7 +517,7 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 | ID | Milestone | Exit criteria |
 |---|---|---|
-| M0.1 | Resolve D1 to D15 | Recorded in section 1 |
+| M0.1 | Resolve D1 to D15 | Done 2026-12-15. Recorded in section 1 |
 | M0.2 | API verification with a real NextDNS key for every endpoint in section 3.1 | Results table committed. Plan adjusted where endpoints are unavailable |
 | M0.3 | Community announcement 1, issue comments and NextDNS outreach | Section 11 timeline started |
 
@@ -569,7 +560,7 @@ Progress: M1 done on 2026-12-15. Notes from M1:
 | M11 | Overview and analytics parity | Device filter, root toggle, reason drill-down, client IPs, custom range |
 | M12 | Logs parity | Filters, raw mode, streaming, insights, time toggle, CSV download through "Save as" ([#712](https://github.com/doubleangels/nextdnsmanager/issues/712)), list-detail layout |
 | M13 | Lists, security, privacy and parental parity | Live catalogs, TLD picker, recreation schedule, typed toggles, list limits |
-| M14 | Setup parity | Status, endpoints, Private DNS guidance including the "configured but not working" state ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)), linked IP, DDNS, guides |
+| M14 | Setup parity | Private DNS status reading (section 6.5), endpoints, Private DNS guidance including the "configured but not working" state ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)), linked IP, DDNS, guides |
 | M15 | Settings and profile parity | Retention, location, CA status, age verification, rewrites, sharing, create, duplicate, delete, leave, role awareness |
 
 ### Stage 5. Android extras requested by the community
@@ -579,7 +570,7 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 | ID | Milestone | Exit criteria |
 |---|---|---|
 | M16 | Share target, profile backup and import, offline state, "What's new" screen | Tests for shared URL parsing and backup round trips |
-| M17 | Private DNS control ([#646](https://github.com/doubleangels/nextdnsmanager/issues/646)): status reading, ADB grant flow, Quick Settings tile, optional notification, hostname generation | Unit tests for hostname generation and mode cycling. Instrumented tests with and without the grant |
+| M17 | Removed. Private DNS switching was dropped (D13). Status reading is part of M14 | None |
 | M18 | Home screen widgets ([#626](https://github.com/doubleangels/nextdnsmanager/issues/626)): profile list widget and "Open Private DNS settings" widget, app lock privacy option | Instrumented tests for widget updates, deep links and account removal |
 | M19 | App shortcuts ([#604](https://github.com/doubleangels/nextdnsmanager/issues/604)): pin any screen of any profile, dynamic recent shortcuts, cleanup on account or profile removal | Instrumented tests for pinned shortcut intents, validation of tampered intents, app lock on shortcut launch |
 
@@ -589,14 +580,14 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 |---|---|---|
 | M20 | Telemetry and diagnostics: Sentry instrumentation off, scrubber tests, fixed uncaught handler, local diagnostics export | No network calls before opt-in |
 | M21 | Accessibility, polish and performance: TalkBack pass, chart tables, 200% font, RTL, localized errors, foldable posture tests, budgets met ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682), [#541](https://github.com/doubleangels/nextdnsmanager/issues/541)) | Screenshot and Macrobenchmark results |
-| M22 | Security verification: MASVS mapping including the tile, widget, shortcuts and `WRITE_SECURE_SETTINGS`, biometric re-auth for destructive actions, MobSF scan, OSV clean | Report committed |
+| M22 | Security verification: MASVS mapping including the widget, share target and shortcuts, biometric re-auth for destructive actions, MobSF scan, OSV clean | Report committed |
 
 ### Stage 7. Release readiness
 
 | ID | Milestone | Exit criteria |
 |---|---|---|
 | M23 | String freeze and translation round | All locales complete or explicitly deferred |
-| M24 | Store and docs: listing, screenshots, Data safety, permission review, privacy policy, README, FAQ (including the ADB grant and multiple accounts), SECURITY, ADRs | Reviewed and merged |
+| M24 | Store and docs: listing, screenshots, Data safety, permission review, privacy policy, README, FAQ (including Private DNS setup and multiple accounts), SECURITY, ADRs | Reviewed and merged |
 | M25 | Legacy branch final release with in-app notice and the last FCM push (outside this branch) | Shipped at T-8 weeks |
 | M26 | Beta programme: internal, closed, open | Crash-free budget met, parity checklist and section 4 issues signed off |
 
@@ -606,7 +597,7 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 |---|---|---|
 | M27 | Staged production rollout and launch announcements. Close the resolved issues in section 4 | 100% rollout |
 | M28 | F-Droid retirement merge request, README cleanup | Listing disabled |
-| M29 | Retrospective and v1.1 planning (encrypted offline cache, optional Shizuku support if requested) | Plan committed |
+| M29 | Retrospective and v1.1 planning (encrypted offline cache) | Plan committed |
 
 ---
 
@@ -619,5 +610,3 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 | Upgrading users abandon the app at the API key step | Medium | Uninstalls, poor reviews | Explainer screen, clear instructions, beta feedback on copy |
 | NextDNS API breaking changes (the API is still labelled beta) | Medium | Features break | Typed decoding with `Unknown`, fixture tests, fast release pipeline |
 | Parity scope delays launch | Medium | Late release | Stage 4 and Stage 5 milestones are independent. Lower-value items can ship in v1.1 |
-| Few users complete the ADB grant | High | The tile and widget mostly fall back to copy and open settings | Make the fallback useful on its own, keep the grant guide short, and rely on beta feedback since the app collects no usage analytics |
-| Google Play objects to `WRITE_SECURE_SETTINGS` | Low | Private DNS switching removed from the Play build | Review the policy in M24. The fallback flow keeps the tile and widget useful |
