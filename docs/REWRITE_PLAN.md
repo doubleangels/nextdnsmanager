@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M6 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M7 is next.
+Status: **M0.1, M0.2 and M1 to M7 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). Stage 2 is complete. M8 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -580,7 +580,16 @@ Notes from M1:
 | M6 | NextDNS DTOs and repositories for every endpoint in section 3, catalogs included | Repository tests against recorded fixtures |
 | M7 | SSE log stream with resume by `id`, reconnect with backoff, dedup and lifecycle awareness | Parser tests for partial lines, comments, oversize lines, reconnects |
 
-Progress: M6 done on 2026-12-15.
+Progress: Stage 2 (M6 and M7) done on 2026-12-15.
+
+Notes from M7:
+
+- `SseParser` follows the WHATWG event stream rules at the byte level. Chunks can split anywhere, including inside a UTF-8 character or a `\r\n`. A line over 64 KiB is never buffered, and the event it belongs to is dropped whole rather than delivered cut.
+- `LogStream` emits `Connected`, `Entry`, `Reconnecting` and `Stopped` as a cold flow. It resumes with `?id=` after every reconnect and drops IDs it has already delivered.
+- Backoff starts at 1 second (or the server's `retry`), doubles with up to 50% jitter and caps at 60 seconds. `Retry-After` on a 429 wins. Only a delivered event resets the count, so a server that accepts and closes at once still backs off. 401, 403 and 404 stop the stream, and 401 and 403 also report the key as rejected.
+- There is no call timeout, because the server sends nothing until the first query (M0.2 finding 7). A connection silent for 5 minutes is replaced without reporting a failure, which also catches connections that died without closing.
+- Collecting the flow is the lifecycle. The UI collects it with `WhileSubscribed`, and cancelling the collector cancels the HTTP call at once, which a test checks.
+- A live check against the real API received a test query through `LogStream` with its event ID. That check was not committed.
 
 Notes from M6:
 
