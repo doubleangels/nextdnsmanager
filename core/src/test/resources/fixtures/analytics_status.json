@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "status": "default",
+      "queries": 6
+    },
+    {
+      "status": "blocked",
+      "queries": 3
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

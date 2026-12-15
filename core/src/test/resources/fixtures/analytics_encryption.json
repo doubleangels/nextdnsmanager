@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      "encrypted": true,
+      "queries": 9
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "id": "tiktok",
+      "website": "https://www.tiktok.com"
+    },
+    {
+      "id": "twitter",
+      "website": "https://twitter.com"
+    },
+    {
+      "id": "instagram",
+      "website": "https://www.instagram.com"
+    },
+    {
+      "id": "tinder",
+      "website": "https://tinder.com"
+    },
+    {
+      "id": "snapchat",
+      "website": "https://www.snapchat.com"
+    }
+  ]
+}

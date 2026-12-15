@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "abc123",
+      "fingerprint": "fpabc123fixture",
+      "role": "owner",
+      "name": "Home"
+    },
+    {
+      "id": "def456",
+      "fingerprint": "fpdef456fixture",
+      "role": "viewer",
+      "name": "Shared with me"
+    }
+  ]
+}

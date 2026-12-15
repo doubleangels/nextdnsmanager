@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "5juogam9",
+      "name": "nas.home.arpa",
+      "type": "A",
+      "content": "192.168.1.10"
+    },
+    {
+      "id": "2nibw9k8",
+      "name": "alias.example.org",
+      "type": "CNAME",
+      "content": "target.example.com"
+    }
+  ]
+}

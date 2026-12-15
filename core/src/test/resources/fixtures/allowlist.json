@@ -1,0 +1,12 @@
+{
+  "data": [
+    {
+      "id": "cdn.example.org",
+      "active": true
+    },
+    {
+      "id": "xn--bcher-kva.example",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "domain": "example.org",
+      "queries": 3
+    },
+    {
+      "domain": "doubleclick.net",
+      "tracker": "doubleclick",
+      "queries": 1
+    },
+    {
+      "domain": "ads.example.com",
+      "root": "example.com",
+      "queries": 1
+    },
+    {
+      "domain": "google-analytics.com",
+      "tracker": "google_analytics",
+      "queries": 1
+    },
+    {
+      "domain": "nextdns.io",
+      "queries": 1
+    },
+    {
+      "domain": "cdn.example.org",
+      "root": "example.org",
+      "queries": 1
+    },
+    {
+      "domain": "wikipedia.org",
+      "tracker": "wikimedia.org",
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

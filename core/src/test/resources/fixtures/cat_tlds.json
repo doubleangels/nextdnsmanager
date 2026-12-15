@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "aaa",
+      "spamhaus": 0
+    },
+    {
+      "id": "aarp",
+      "spamhaus": 0
+    },
+    {
+      "id": "abarth",
+      "spamhaus": 0
+    },
+    {
+      "id": "abb",
+      "spamhaus": 0
+    },
+    {
+      "id": "abbott",
+      "spamhaus": 0
+    },
+    {
+      "id": "abbvie",
+      "spamhaus": 0
+    }
+  ]
+}

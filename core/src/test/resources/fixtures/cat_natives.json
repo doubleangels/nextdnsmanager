@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "id": "apple"
+    },
+    {
+      "id": "samsung"
+    },
+    {
+      "id": "windows"
+    },
+    {
+      "id": "xiaomi"
+    },
+    {
+      "id": "alexa"
+    },
+    {
+      "id": "lg"
+    },
+    {
+      "id": "huawei"
+    },
+    {
+      "id": "roku"
+    },
+    {
+      "id": "sonos"
+    }
+  ]
+}

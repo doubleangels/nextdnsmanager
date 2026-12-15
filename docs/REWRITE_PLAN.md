@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M5 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M6 is next.
+Status: **M0.1, M0.2 and M1 to M6 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M7 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -523,7 +523,7 @@ Stages are ordered so that each depends only on earlier ones. Every milestone en
 
 ### Stage 1. Foundation
 
-Progress: M1 to M5 done on 2026-12-15.
+Progress: Stage 1 (M1 to M5) done on 2026-12-15.
 
 Notes from M5:
 
@@ -579,6 +579,18 @@ Notes from M1:
 |---|---|---|
 | M6 | NextDNS DTOs and repositories for every endpoint in section 3, catalogs included | Repository tests against recorded fixtures |
 | M7 | SSE log stream with resume by `id`, reconnect with backoff, dedup and lifecycle awareness | Parser tests for partial lines, comments, oversize lines, reconnects |
+
+Progress: M6 done on 2026-12-15.
+
+Notes from M6:
+
+- `NextDnsApi` in `:core` covers every profile-level endpoint of section 3 with typed results. `CatalogApi` covers the public catalogs and sends no key. `Catalogs` caches them for the session and does not cache failures. `ApiProfileDirectory` serves the session.
+- Responses are parsed by hand from `JsonElement` instead of with the serialization compiler plugin. Readers are tolerant: missing optional fields read as null, unknown fields are ignored, and every boolean in the security, privacy, parental and settings sections is kept, so new toggles appear without an app update (M0.2 finding 5). Display strings go through `SafeText`. IDs and domains are kept exactly, so entries the app cannot parse can still be edited or removed.
+- Recreation times the app cannot represent are reported per day in `unreadable`, not dropped, so saving the schedule never silently erases a day.
+- A 401 or 403 from any call goes to one callback, which `Session.reportKeyRejected` will receive.
+- The 35 fixtures in `core/src/test/resources/fixtures` were recorded from a temporary profile and scrubbed (their README says how). 30 tests check parsing and the method, path and body of every write.
+- The serial mutation queue with optimistic overlay (section 6.3) belongs with the first editing screens in M13, where its behaviour can be tested against the UI state it feeds.
+- New API facts, also in [API_VERIFICATION.md](API_VERIFICATION.md): `;series` must be sent unencoded, a Unicode domain is refused with code `format`, and new profiles start with logging off.
 
 ### Stage 3. App shell and design system
 

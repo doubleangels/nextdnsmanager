@@ -32,6 +32,13 @@ Section 3 of the plan holds: every profile-level feature can be built in the app
 9. **Favicons for D7.** The dashboard loads `https://favicons.nextdns.io/hex:<hex of the UTF-8 domain>.png?size=<16 × density, up to 48>&theme=light|dark`. It answers `200 image/png`. A plain domain in the path redirects (301) to the same image.
 10. **Logs `limit` is 10 to 1000.** Outside that range is `400` with codes `minimum` or `maximum` on parameter `limit`.
 
+Added during M6 fixture recording:
+
+11. **`;series` must not be encoded.** `/analytics/status;series` works and `/analytics/status%3Bseries` answers 404. The client sends a raw `;series` only through a dedicated request flag.
+12. **List entries must be punycode.** Adding `bücher.example` returns `400 format` on `/id`. `xn--bcher-kva.example` is accepted. The app always sends the ASCII form.
+13. **New profiles start with logging off.** Logs and analytics stay empty until `settings.logs.enabled` is turned on. Onboarding and the duplicate flow should say so.
+14. **One PATCH did not read back.** `PATCH /security` with `googleSafeBrowsing: true` and `cryptojacking: true` returned 204, but only `cryptojacking` read back as true. Not investigated further. The app must refetch after a toggle instead of trusting its optimistic value.
+
 ## Error format
 
 Every error body is `{"errors": [ ... ]}`. Each item has `code`, and optionally `source.pointer` (JSON pointer into the request body), `source.parameter` (query parameter) and `detail`.
@@ -45,6 +52,7 @@ Every error body is `{"errors": [ ... ]}`. Each item has `code`, and optionally 
 | `enum` | Retention not in the allowed set, unknown sharing role | 400 |
 | `minLength`, `maxLength`, `type`, `oneOf` | Profile name empty or over 255 characters | 400 |
 | `minimum`, `maximum` | Logs `limit` out of range | 400 |
+| `format` | Unicode domain in a list entry | 400 |
 | `rateLimit` | Too many writes | 429 |
 
 Account endpoints return a bare `403 Forbidden` body that is not JSON. A path containing `..` is rejected with 403 before reaching the API.
@@ -91,13 +99,13 @@ All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`
 | `domains` | `{domain, tracker?, queries}` |
 | `reasons` | `{id, name, queries}` |
 | `ips` | `{ip, network: {cellular, vpn, isp, asn}, geo: {latitude, longitude, countryCode, country, city}, queries}` |
-| `devices` | `{id, queries}`. The public docs add name and model fields for identified devices. None were identified in the test |
+| `devices` | `{id, queries}`. Unidentified devices share the ID `__UNIDENTIFIED__`. The public docs add name and model fields for identified devices. None were identified in the test |
 | `protocols` | `{protocol, queries}` |
 | `queryTypes` | `{type, name, queries}` |
 | `ipVersions` | `{version, queries}` |
 | `dnssec` | `{validated, queries}` |
 | `encryption` | `{encrypted, queries}` |
-| `destinations?type=countries` | Empty in the test. Shape to confirm with fixtures in M6 |
+| `destinations?type=countries` | `{code, name, domains, queries}` (confirmed in M6) |
 | `destinations?type=gafam` | `{company, queries}` |
 | `<name>;series` | `queries` becomes an array, and `meta.series` holds `{times, interval}` |
 

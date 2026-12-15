@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "domain": "doubleclick.net",
+      "tracker": "doubleclick",
+      "queries": 1
+    },
+    {
+      "domain": "ads.example.com",
+      "root": "example.com",
+      "queries": 1
+    },
+    {
+      "domain": "google-analytics.com",
+      "tracker": "google_analytics",
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

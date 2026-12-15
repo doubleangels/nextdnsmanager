@@ -75,7 +75,8 @@ public class ApiClient(
     /** The underlying client, for the log stream (M7), which shares the interceptors. */
     public val okHttp: OkHttpClient get() = http
 
-    public suspend fun execute(key: ApiKey, request: ApiRequest): ApiResult<ApiResponse> {
+    /** Runs [request]. A null [key] sends no key at all, for the public catalogs. */
+    public suspend fun execute(key: ApiKey?, request: ApiRequest): ApiResult<ApiResponse> {
         val httpRequest = when (val built = build(key, request)) {
             is ApiResult.Success -> built.value
             is ApiResult.Failure -> return built
@@ -90,23 +91,26 @@ public class ApiClient(
         }
     }
 
-    internal fun build(key: ApiKey, request: ApiRequest): ApiResult<Request> {
+    internal fun build(key: ApiKey?, request: ApiRequest): ApiResult<Request> {
         val url = baseUrl.newBuilder()
-        for (segment in request.path) {
+        for ((i, segment) in request.path.withIndex()) {
             when (val encoded = PathSegment.encode(segment)) {
-                is Validation.Valid -> url.addEncodedPathSegment(encoded.value)
+                is Validation.Valid -> {
+                    val last = i == request.path.lastIndex
+                    url.addEncodedPathSegment(if (last && request.series) encoded.value + SERIES else encoded.value)
+                }
                 is Validation.Invalid -> return ApiResult.Failure(AppError.Invalid(encoded.error))
             }
         }
         for ((name, value) in request.query) url.addQueryParameter(name, value)
         val body = request.body?.toString()?.toRequestBody(JSON)
             ?: if (request.method == HttpMethod.GET || request.method == HttpMethod.DELETE) null else EMPTY.toRequestBody(JSON)
-        val built = Request.Builder()
+        val builder = Request.Builder()
             .url(url.build())
             .method(request.method.name, body)
             .header("Accept", "application/json")
-            .tag(ApiKeyTag::class, ApiKeyTag(key))
-            .build()
+        if (key != null) builder.tag(ApiKeyTag::class, ApiKeyTag(key))
+        val built = builder.build()
         return ApiResult.Success(built)
     }
 
@@ -216,6 +220,7 @@ public class ApiClient(
 
     public companion object {
         public const val DEFAULT_MAX_BODY: Long = 4L * 1024 * 1024
+        private const val SERIES = ";series"
         private val JSON = "application/json; charset=utf-8".toMediaType()
         private const val EMPTY = "{}"
     }

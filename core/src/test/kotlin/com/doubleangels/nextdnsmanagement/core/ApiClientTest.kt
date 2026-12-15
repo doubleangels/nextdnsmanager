@@ -243,6 +243,16 @@ class ApiClientTest {
     }
 
     @Test
+    fun seriesSuffixIsRawAndOnlyFromTheFlag() {
+        respond(200, "{}")
+        respond(200, "{}")
+        run(ApiRequest(HttpMethod.GET, listOf("profiles", "abc123", "analytics", "status"), series = true))
+        assertEquals("/profiles/abc123/analytics/status;series", server.takeRequest().url.encodedPath)
+        run(get("profiles", "abc123", "analytics", "status;series"))
+        assertEquals("/profiles/abc123/analytics/status%3Bseries", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
     fun droppedConnectionOnGetIsRetried() {
         server.enqueue(MockResponse.Builder().onRequestStart(SocketEffect.CloseSocket()).build())
         respond(200, "{}")

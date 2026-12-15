@@ -1,0 +1,24 @@
+{
+  "data": {
+    "logs": {
+      "enabled": true,
+      "drop": {
+        "ip": false,
+        "domain": false
+      },
+      "retention": 7776000,
+      "location": "us"
+    },
+    "blockPage": {
+      "enabled": false
+    },
+    "performance": {
+      "ecs": false,
+      "cacheBoost": false,
+      "cnameFlattening": false
+    },
+    "bav": false,
+    "web3": false,
+    "csam": false
+  }
+}

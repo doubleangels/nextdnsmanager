@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "nextdns-recommended",
+      "name": null,
+      "website": null,
+      "entries": 92001,
+      "updatedOn": "2026-12-13T21:00:17.000Z",
+      "description": "NextDNS’s recommended starting point for blocking ads and trackers. Combines established community sources with exclusions maintained by NextDNS to address reported website and service breakage."
+    },
+    {
+      "id": "nextdns-youtube",
+      "name": null,
+      "website": null,
+      "entries": null,
+      "updatedOn": "2026-11-03T17:13:04.000Z",
+      "description": "Block YouTube ads in your browser, on your phone, and on your TV."
+    },
+    {
+      "id": "adguard-dns-filter",
+      "name": "AdGuard DNS filter",
+      "website": "https://github.com/AdguardTeam/AdguardSDNSFilter",
+      "entries": 205264,
+      "updatedOn": "2026-12-15T20:15:29.000Z",
+      "description": "Combines advertising and tracking rules from AdGuard, EasyList, EasyPrivacy, and regional filters into one list designed for DNS blocking across websites and mobile apps."
+    },
+    {
+      "id": "adguard-mobile-ads-filter",
+      "name": "AdGuard Mobile Ads filter",
+      "website": "https://kb.adguard.com/general/adguard-ad-filters#mobile-ads-filter",
+      "entries": 925,
+      "updatedOn": "2026-12-15T17:15:29.000Z",
+      "description": "Targets third-party advertising networks used in mobile apps and mobile websites. AdGuard’s dedicated mobile supplement extends its general web advertising filters."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      "version": 4,
+      "queries": 9
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "code": "US",
+      "name": "United States",
+      "domains": [
+        "wikipedia.org"
+      ],
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

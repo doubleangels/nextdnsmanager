@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "type": 1,
+      "name": "A",
+      "queries": 8
+    },
+    {
+      "type": 28,
+      "name": "AAAA",
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

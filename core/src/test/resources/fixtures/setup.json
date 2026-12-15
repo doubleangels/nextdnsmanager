@@ -1,0 +1,19 @@
+{
+  "data": {
+    "ipv4": [],
+    "ipv6": [
+      "2001:db8::ab:c123",
+      "2001:db8:1::ab:c123"
+    ],
+    "linkedIp": {
+      "servers": [
+        "45.90.28.10",
+        "45.90.30.10"
+      ],
+      "ip": null,
+      "ddns": null,
+      "updateToken": "0123456789abcdef"
+    },
+    "dnscrypt": "sdns://AgEAAAAAAAAAAAAOZG5zLm5leHRkbnMuaW8HL2FiYzEyMw"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "data": {
+    "threatIntelligenceFeeds": false,
+    "aiThreatDetection": false,
+    "cryptojacking": true,
+    "dnsRebinding": false,
+    "googleSafeBrowsing": false,
+    "idnHomographs": false,
+    "typosquatting": false,
+    "dga": false,
+    "nrd": false,
+    "newlyActiveDomains": false,
+    "algorithmicallyGeneratedDomains": false,
+    "freeHostingDomains": false,
+    "ddns": false,
+    "tunnelingEndpoints": false,
+    "dataDropServices": false,
+    "residentialHosting": false,
+    "untrustedCertificates": false,
+    "fastFluxNetworks": false,
+    "dnsDataExfiltration": false,
+    "dnsPayloadDelivery": false,
+    "decentralizedWebGateways": false,
+    "highRiskTlds": false,
+    "parking": false,
+    "csam": false,
+    "tlds": [
+      {
+        "id": "zip"
+      }
+    ]
+  }
+}

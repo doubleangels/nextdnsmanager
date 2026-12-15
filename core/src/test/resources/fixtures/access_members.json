@@ -1,0 +1,6 @@
+{
+  "data": [
+    {"email": "owner@example.com", "role": "owner"},
+    {"email": "friend@example.com", "role": "viewer", "pending": true}
+  ]
+}

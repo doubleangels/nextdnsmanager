@@ -67,13 +67,15 @@ public sealed interface ApiErrorCode {
     public data object BelowMinimum : ApiErrorCode { override val wire: String = "minimum" }
     public data object AboveMaximum : ApiErrorCode { override val wire: String = "maximum" }
     public data object WrongType : ApiErrorCode { override val wire: String = "type" }
+    /** A value with the wrong format, such as a Unicode domain where punycode is required. */
+    public data object WrongFormat : ApiErrorCode { override val wire: String = "format" }
     public data object RateLimit : ApiErrorCode { override val wire: String = "rateLimit" }
     public data class Unknown(override val wire: String) : ApiErrorCode
 
     public companion object {
         private val known: List<ApiErrorCode> = listOf(
             NotFound, Duplicate, Invalid, Extraneous, NotAllowedValue, TooShort, TooLong,
-            BelowMinimum, AboveMaximum, WrongType, RateLimit,
+            BelowMinimum, AboveMaximum, WrongType, WrongFormat, RateLimit,
         )
 
         public fun fromWire(value: String): ApiErrorCode = known.firstOrNull { it.wire == value } ?: Unknown(value)

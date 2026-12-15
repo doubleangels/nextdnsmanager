@@ -1,0 +1,164 @@
+{
+  "data": {
+    "id": "abc123",
+    "fingerprint": "fpabc123fixture",
+    "name": "Fixture profile",
+    "setup": {
+      "ipv4": [],
+      "ipv6": [
+        "2001:db8::ab:c123",
+        "2001:db8:1::ab:c123"
+      ],
+      "linkedIp": {
+        "servers": [
+          "45.90.28.10",
+          "45.90.30.10"
+        ],
+        "ip": null,
+        "ddns": null,
+        "updateToken": "0123456789abcdef"
+      },
+      "dnscrypt": "sdns://AgEAAAAAAAAAAAAOZG5zLm5leHRkbnMuaW8HL2FiYzEyMw"
+    },
+    "security": {
+      "threatIntelligenceFeeds": false,
+      "aiThreatDetection": false,
+      "cryptojacking": true,
+      "dnsRebinding": false,
+      "googleSafeBrowsing": false,
+      "idnHomographs": false,
+      "typosquatting": false,
+      "dga": false,
+      "nrd": false,
+      "newlyActiveDomains": false,
+      "algorithmicallyGeneratedDomains": false,
+      "freeHostingDomains": false,
+      "ddns": false,
+      "tunnelingEndpoints": false,
+      "dataDropServices": false,
+      "residentialHosting": false,
+      "untrustedCertificates": false,
+      "fastFluxNetworks": false,
+      "dnsDataExfiltration": false,
+      "dnsPayloadDelivery": false,
+      "decentralizedWebGateways": false,
+      "highRiskTlds": false,
+      "parking": false,
+      "csam": false,
+      "tlds": [
+        {
+          "id": "zip"
+        }
+      ]
+    },
+    "privacy": {
+      "disguisedTrackers": true,
+      "rotatingAdDomains": false,
+      "allowAffiliate": false,
+      "blocklists": [
+        {
+          "id": "nextdns-recommended",
+          "name": null,
+          "website": null,
+          "entries": 92001,
+          "updatedOn": "2026-12-13T21:00:17.000Z",
+          "description": "NextDNS’s recommended starting point for blocking ads and trackers. Combines established community sources with exclusions maintained by NextDNS to address reported website and service breakage."
+        }
+      ],
+      "natives": [
+        {
+          "id": "apple"
+        }
+      ]
+    },
+    "parentalControl": {
+      "safeSearch": true,
+      "youtubeRestrictedMode": true,
+      "blockBypass": false,
+      "services": [
+        {
+          "id": "tiktok",
+          "website": "https://www.tiktok.com",
+          "recreation": true,
+          "active": true
+        }
+      ],
+      "categories": [
+        {
+          "id": "gambling",
+          "recreation": false,
+          "active": true
+        }
+      ],
+      "recreation": {
+        "times": {
+          "monday": {
+            "start": "18:00:00",
+            "end": "20:30:00"
+          }
+        },
+        "timezone": "Europe/Paris"
+      }
+    },
+    "settings": {
+      "logs": {
+        "enabled": true,
+        "drop": {
+          "ip": false,
+          "domain": false
+        },
+        "retention": 7776000,
+        "location": "us"
+      },
+      "blockPage": {
+        "enabled": false
+      },
+      "performance": {
+        "ecs": false,
+        "cacheBoost": false,
+        "cnameFlattening": false
+      },
+      "bav": false,
+      "web3": false,
+      "csam": false
+    },
+    "denylist": [
+      {
+        "id": "zip",
+        "active": true
+      },
+      {
+        "id": "tracker.example.net",
+        "active": false
+      },
+      {
+        "id": "ads.example.com",
+        "active": true
+      }
+    ],
+    "allowlist": [
+      {
+        "id": "cdn.example.org",
+        "active": true
+      },
+      {
+        "id": "xn--bcher-kva.example",
+        "active": true
+      }
+    ],
+    "rewrites": [
+      {
+        "id": "5juogam9",
+        "name": "nas.home.arpa",
+        "type": "A",
+        "content": "192.168.1.10"
+      },
+      {
+        "id": "2nibw9k8",
+        "name": "alias.example.org",
+        "type": "CNAME",
+        "content": "target.example.com"
+      }
+    ]
+  }
+}

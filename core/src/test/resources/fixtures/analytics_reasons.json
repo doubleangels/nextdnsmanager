@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id": "blocklist:nextdns-recommended",
+      "name": "NextDNS Ads & Trackers Blocklist",
+      "queries": 2
+    },
+    {
+      "id": "denylist",
+      "name": "Denylist",
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

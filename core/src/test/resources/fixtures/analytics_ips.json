@@ -1,0 +1,111 @@
+{
+  "data": [
+    {
+      "ip": "192.0.2.10",
+      "network": {
+        "cellular": false,
+        "vpn": true,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 2
+    },
+    {
+      "ip": "192.0.2.11",
+      "network": {
+        "cellular": false,
+        "vpn": false,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 2
+    },
+    {
+      "ip": "192.0.2.12",
+      "network": {
+        "cellular": false,
+        "vpn": true,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 2
+    },
+    {
+      "ip": "192.0.2.13",
+      "network": {
+        "cellular": false,
+        "vpn": false,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 1
+    },
+    {
+      "ip": "192.0.2.14",
+      "network": {
+        "cellular": false,
+        "vpn": false,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 1
+    },
+    {
+      "ip": "192.0.2.15",
+      "network": {
+        "cellular": false,
+        "vpn": false,
+        "isp": "Example ISP",
+        "asn": 64496
+      },
+      "geo": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "countryCode": "US",
+        "country": "United States",
+        "city": "Exampleville"
+      },
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

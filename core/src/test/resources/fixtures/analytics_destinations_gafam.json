@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "company": "others",
+      "queries": 7
+    },
+    {
+      "company": "google",
+      "queries": 2
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

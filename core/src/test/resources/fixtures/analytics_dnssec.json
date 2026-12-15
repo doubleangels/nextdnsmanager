@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "validated": true,
+      "queries": 5
+    },
+    {
+      "validated": false,
+      "queries": 1
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    }
+  }
+}

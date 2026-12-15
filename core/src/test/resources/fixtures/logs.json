@@ -1,0 +1,120 @@
+{
+  "data": [
+    {
+      "timestamp": "2026-12-15T20:44:42.068Z",
+      "domain": "example.org",
+      "root": "example.org",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.12",
+      "status": "default",
+      "reasons": []
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.969Z",
+      "domain": "example.org",
+      "root": "example.org",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.15",
+      "status": "default",
+      "reasons": []
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.862Z",
+      "domain": "google-analytics.com",
+      "root": "google-analytics.com",
+      "tracker": "google_analytics",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.12",
+      "status": "blocked",
+      "reasons": [
+        {
+          "id": "blocklist:nextdns-recommended",
+          "name": "NextDNS Ads & Trackers Blocklist"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.741Z",
+      "domain": "nextdns.io",
+      "root": "nextdns.io",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.11",
+      "status": "default",
+      "reasons": []
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.630Z",
+      "domain": "cdn.example.org",
+      "root": "example.org",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.10",
+      "status": "default",
+      "reasons": []
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.239Z",
+      "domain": "wikipedia.org",
+      "root": "wikipedia.org",
+      "tracker": "wikimedia.org",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.13",
+      "status": "default",
+      "reasons": []
+    },
+    {
+      "timestamp": "2026-12-15T20:44:41.136Z",
+      "domain": "ads.example.com",
+      "root": "example.com",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.10",
+      "status": "blocked",
+      "reasons": [
+        {
+          "id": "denylist",
+          "name": "Denylist"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-15T20:44:40.690Z",
+      "domain": "doubleclick.net",
+      "root": "doubleclick.net",
+      "tracker": "doubleclick",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.11",
+      "status": "blocked",
+      "reasons": [
+        {
+          "id": "blocklist:nextdns-recommended",
+          "name": "NextDNS Ads & Trackers Blocklist"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-15T20:44:40.386Z",
+      "domain": "example.org",
+      "root": "example.org",
+      "encrypted": true,
+      "protocol": "DNS-over-HTTPS",
+      "clientIp": "192.0.2.14",
+      "status": "default",
+      "reasons": []
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "cursor": null
+    },
+    "stream": {
+      "id": "fixturestreamid0001"
+    }
+  }
+}

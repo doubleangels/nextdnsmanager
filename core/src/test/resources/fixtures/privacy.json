@@ -1,0 +1,22 @@
+{
+  "data": {
+    "disguisedTrackers": true,
+    "rotatingAdDomains": false,
+    "allowAffiliate": false,
+    "blocklists": [
+      {
+        "id": "nextdns-recommended",
+        "name": null,
+        "website": null,
+        "entries": 92001,
+        "updatedOn": "2026-12-13T21:00:17.000Z",
+        "description": "NextDNS’s recommended starting point for blocking ads and trackers. Combines established community sources with exclusions maintained by NextDNS to address reported website and service breakage."
+      }
+    ],
+    "natives": [
+      {
+        "id": "apple"
+      }
+    ]
+  }
+}

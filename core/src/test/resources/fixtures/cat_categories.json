@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "id": "porn"
+    },
+    {
+      "id": "gambling"
+    },
+    {
+      "id": "dating"
+    },
+    {
+      "id": "piracy"
+    },
+    {
+      "id": "mixed-content-platforms"
+    },
+    {
+      "id": "gaming"
+    },
+    {
+      "id": "social-networks"
+    },
+    {
+      "id": "remote-access-tools"
+    },
+    {
+      "id": "video-streaming"
+    },
+    {
+      "id": "messaging"
+    },
+    {
+      "id": "ai-assistants"
+    }
+  ]
+}
