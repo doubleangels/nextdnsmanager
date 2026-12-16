@@ -361,6 +361,13 @@ class NextDnsApiTest {
         serve("cat_natives"); serve("cat_services"); serve("cat_categories"); serve("cat_tlds")
         catalogs.natives(); catalogs.services(); catalogs.categories(); catalogs.tlds(); catalogs.tlds()
         assertEquals(10, server.requestCount)
+        serve("tracker")
+        catalogs.tracker("doubleclick"); catalogs.tracker("doubleclick")
+        assertEquals(11, server.requestCount)
+        catalogs.clear()
+        serve("tracker")
+        assertTrue(catalogs.tracker("doubleclick") is ApiResult.Success)
+        assertEquals(12, server.requestCount)
     }
 
     // ---- Errors ----

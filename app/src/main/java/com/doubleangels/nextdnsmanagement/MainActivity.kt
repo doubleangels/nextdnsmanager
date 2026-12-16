@@ -29,6 +29,7 @@ import com.doubleangels.nextdnsmanagement.core.validation.Validation
 import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.platform.auth.AuthResult
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
+import com.doubleangels.nextdnsmanagement.logs.LogsRoute
 import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
 import com.doubleangels.nextdnsmanagement.shell.AppRoot
 import com.doubleangels.nextdnsmanagement.shell.PlaceholderDestination
@@ -96,6 +97,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                 AppRoot(state, online, settings, this) { top, account, profile, modifier ->
                     when (top) {
                         TopLevel.Overview -> OverviewRoute(graph, account, profile, modifier)
+                        TopLevel.Logs -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
                         else -> PlaceholderDestination(top, account, profile, modifier)
                     }
                 }
@@ -194,6 +196,15 @@ class MainActivity : ComponentActivity(), ShellActions {
             authenticate(R.string.accounts_remove, R.string.app_lock_confirm_action, remove)
         } else {
             remove()
+        }
+    }
+
+    /** Runs [action] after authentication when app lock is on, at once otherwise. For destructive actions (section 7.2). */
+    private fun reauthenticate(title: Int, action: () -> Unit) {
+        if (graph.session.appLockEnabled && graph.deviceAuth.canAuthenticate()) {
+            authenticate(title, R.string.app_lock_confirm_action, action)
+        } else {
+            action()
         }
     }
 

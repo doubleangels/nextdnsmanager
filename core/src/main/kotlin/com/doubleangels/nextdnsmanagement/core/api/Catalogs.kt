@@ -21,6 +21,7 @@ public class Catalogs(private val api: CatalogApi) {
     private val services = Slot<List<CatalogItem>>()
     private val categories = Slot<List<CatalogItem>>()
     private val tlds = Slot<List<Tld>>()
+    private val trackers = HashMap<String, Slot<Tracker>>()
 
     public suspend fun blocklists(locale: String): ApiResult<List<BlocklistRef>> =
         load(synchronized(blocklists) { blocklists.getOrPut(locale) { Slot() } }) { api.blocklists(locale) }
@@ -33,9 +34,14 @@ public class Catalogs(private val api: CatalogApi) {
 
     public suspend fun tlds(): ApiResult<List<Tld>> = load(tlds) { api.tlds() }
 
+    /** What NextDNS knows about a tracker, for log insights. */
+    public suspend fun tracker(id: String): ApiResult<Tracker> =
+        load(synchronized(trackers) { trackers.getOrPut(id) { Slot() } }) { api.tracker(id) }
+
     /** Drops everything, for example when the app language changes. */
     public fun clear() {
         synchronized(blocklists) { blocklists.clear() }
+        synchronized(trackers) { trackers.clear() }
         natives.value = null
         services.value = null
         categories.value = null

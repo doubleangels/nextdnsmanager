@@ -134,7 +134,7 @@ class AppFlowTest {
         click(str(R.string.tab_logs))
         rule.onNode(hasText(str(R.string.tab_logs)) and hasClickAction()).assertIsSelected()
         scenario?.recreate()
-        waitForText(str(R.string.placeholder_title))
+        waitForText(str(R.string.logs_search))
         rule.onNode(hasText(str(R.string.tab_logs)) and hasClickAction()).assertIsSelected()
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
@@ -154,6 +154,24 @@ class AppFlowTest {
         click(str(R.string.range_day))
         rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
         waitForText(str(R.string.error_offline))
+    }
+
+    @Test
+    fun logsShowTheFailureAndKeepTheirFiltersAndMenu() {
+        launch()
+        signIn()
+        click(str(R.string.tab_logs))
+        // The test API is unreachable, so the first page fails as offline with a retry.
+        waitForText(str(R.string.error_offline))
+        assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
+        click(str(R.string.logs_status_named, str(R.string.logs_filter_all)))
+        click(str(R.string.status_blocked))
+        waitForText(str(R.string.logs_status_named, str(R.string.status_blocked)))
+        click(str(R.string.retry))
+        waitForText(str(R.string.error_offline))
+        rule.onNodeWithContentDescription(str(R.string.logs_more_options)).performClick()
+        waitForText(str(R.string.logs_download))
+        waitForText(str(R.string.logs_time_absolute))
     }
 
     @Test

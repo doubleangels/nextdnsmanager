@@ -297,6 +297,13 @@ public class NextDnsApi(
 
     public suspend fun clearLogs(profile: ProfileId): ApiResult<Unit> = delete(profile, listOf("logs"))
 
+    /** Writes every log of [profile] as CSV to [sink], through the signed download URL. Returns the bytes written. */
+    public suspend fun downloadLogs(profile: ProfileId, sink: java.io.OutputStream): ApiResult<Long> {
+        val result = client.download(key, ApiRequest(HttpMethod.GET, path(profile, "logs", "download")), sink)
+        if (result is ApiResult.Failure && result.error == AppError.KeyRejected) onKeyRejected()
+        return result
+    }
+
     // ---- Analytics ----
 
     public suspend fun analytics(profile: ProfileId, metric: AnalyticsMetric, query: AnalyticsQuery = AnalyticsQuery()): ApiResult<AnalyticsPage> =

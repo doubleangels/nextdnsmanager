@@ -48,6 +48,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(UPGRADE_NOTICE, false)
         set(value) = prefs.edit().putBoolean(UPGRADE_NOTICE, value).apply()
 
+    /** Logs show the time of day instead of "2 min ago". */
+    public var logsAbsoluteTime: Boolean
+        get() = prefs.getBoolean(LOGS_ABSOLUTE_TIME, false)
+        set(value) = prefs.edit().putBoolean(LOGS_ABSOLUTE_TIME, value).apply()
+
     /** Removes everything except the legacy marker, which stays true after a wipe. */
     override fun clear() {
         val legacy = legacyDataRemoved
@@ -56,6 +61,7 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
 
     public companion object {
         public const val FILE_NAME: String = "app"
+        private const val LOGS_ABSOLUTE_TIME = "logsAbsoluteTime"
         private const val ACTIVE_ACCOUNT = "activeAccount"
         private const val PROFILE_PREFIX = "profile."
         private const val LOCK_TIMEOUT = "lockTimeout"

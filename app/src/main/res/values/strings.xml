@@ -318,4 +318,34 @@
     <string name="overview_chart_summary">%1$s queries in this period, %2$s of them blocked. The busiest interval started %3$s with %4$s queries.</string>
     <string name="overview_others">Others</string>
     <string name="overview_row">%1$s, %2$s queries</string>
+
+    <!-- Logs (M12) -->
+    <string name="logs_status_error">Error</string>
+    <string name="logs_raw">Raw queries</string>
+    <string name="logs_live_connecting">Connecting to live logs…</string>
+    <string name="logs_live_connected">Live. New queries appear at the top.</string>
+    <string name="logs_live_reconnecting">Live logs lost the connection. Trying again in %1$d s.</string>
+    <string name="logs_live_stopped">Live logs stopped. %1$s</string>
+    <string name="logs_more_options">More log options</string>
+    <string name="logs_download">Download as CSV</string>
+    <string name="logs_downloading">Downloading logs…</string>
+    <string name="logs_saved">Logs saved</string>
+    <string name="logs_time_absolute">Show time of day</string>
+    <string name="logs_time_relative">Show time since</string>
+    <string name="logs_already_allowlist">%1$s is already on the allowlist</string>
+    <string name="logs_already_denylist">%1$s is already on the denylist</string>
+    <string name="logs_cleared">Logs cleared</string>
+    <string name="logs_empty_body">New profiles start with logging off. Queries show up here once logging is on in the profile settings.</string>
+    <string name="logs_pick">Select a query to see its details.</string>
+    <string name="logs_just_now">Just now</string>
+    <string name="logs_end">No older queries</string>
+    <string name="logs_yes">Yes</string>
+    <string name="logs_no">No</string>
+    <string name="logs_detail_company">Company</string>
+    <string name="logs_detail_category">Category</string>
+    <string name="logs_privacy_policy">Privacy policy</string>
+    <string name="logs_detail_title">Query details</string>
+    <string name="logs_add_allowlist">Add to allowlist</string>
+    <string name="logs_add_denylist">Add to denylist</string>
+    <string name="logs_status_named">Status: %1$s</string>
 </resources>

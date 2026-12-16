@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M11 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M12 is next.
+Status: **M0.1, M0.2 and M1 to M12 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M13 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -668,6 +668,20 @@ Notes from M11:
 - Errors on screen come from `errorMessage(AppError)`, which maps every error to a short translated message. Raw exception text never reaches the UI.
 - The first device test run found a real bug from M9: Navigation 3 keeps each entry's content lambda, so screens kept the session state from when they were opened, and an account switch left the old account on screen. Entries now read the shell's inputs through `rememberUpdatedState`. Device tests dump every window's semantics tree on a timeout, since CI keeps no screenshots.
 - The shell takes a `ProfileDestination` slot, so the activity supplies real screens and previews keep the placeholder. Device tests now pass an `ApiClient` pointed at a closed local port, so fake keys never reach NextDNS and every analytics call fails as offline. A new UI test checks that sections fail on their own and that filters stay usable. Three screenshot references cover the phone, a filtered dark tablet with three columns, and loading, empty and failed cards.
+
+Progress: M12 done on 2026-12-16.
+
+Notes from M12:
+
+- `LogFeed` in `:core` owns the list: the first page, paging by cursor, refresh, filters and live mode. A generation counter drops any page that comes back after the filter changed (H2). The list keeps at most 2,000 entries and stops paging once it is full.
+- Filters: search (after a 400 ms pause), status (all, blocked, allowed, default, error), device and raw queries. `status=error` was checked against the test account on 2026-12-16. Filters go to the API. Live entries are matched against the same filter on the device, because the stream takes none.
+- Live mode starts from the first page's `meta.stream.id`, so no entry is lost or shown twice between the page and the stream. It runs only while Logs is on screen (H3), reconnects with backoff and says so in a banner, and stops with the error when it gives up.
+- Download: `ApiClient.download` sends the key once, expects a redirect, checks that the target is an allowed API host, then fetches it without the key and streams it to the file the user picked in "Save as" ([#712](https://github.com/doubleangels/nextdnsmanager/issues/712)). The file is CSV with a header row. A failed download deletes the half-written file. Other requests still never follow redirects.
+- Insights: the detail pane shows the tracker (name, category, company, privacy policy) from the public trackers catalog, cached per session like the other catalogs. Adding a domain to the allowlist or denylist from a log entry says so when it is already listed.
+- Clearing logs needs confirmation, and authentication when app lock is on. Viewers do not see it or the list buttons.
+- Time shows as relative ("Just now", "5 min. ago") or as time of day, a stored preference.
+- Layout: `NavigableListDetailPaneScaffold` from adaptive 1.2.0, so phones show the list and then the entry, and wide windows show both. Search is an `OutlinedTextField`, not the `SearchBar` named in section 9.3, because the M3 search bar expands into its own results view while Logs filters the list in place.
+- Five screenshot references cover the phone list, live with filters in dark, a tablet with the detail and tracker, the empty search and the failed first page. A device test checks the offline error, retry, the status filter and the overflow menu.
 
 ### Stage 5. Android extras requested by the community
 

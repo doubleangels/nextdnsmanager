@@ -3,6 +3,8 @@ package com.doubleangels.nextdnsmanagement
 import android.content.Context
 import android.os.SystemClock
 import com.doubleangels.nextdnsmanagement.core.api.ApiProfileDirectory
+import com.doubleangels.nextdnsmanagement.core.api.CatalogApi
+import com.doubleangels.nextdnsmanagement.core.api.Catalogs
 import com.doubleangels.nextdnsmanagement.core.net.ApiClient
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.core.session.MonotonicClock
@@ -33,6 +35,9 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
         baseUrl = "https://api.nextdns.io/".toHttpUrl(),
         userAgent = "NextDNSManager/${BuildConfig.VERSION_NAME}",
     )
+
+    /** Public catalogs and tracker details, cached for the life of the process. */
+    val catalogs: Catalogs = Catalogs(CatalogApi(this.api))
 
     val session: Session = Session(
         vault = Vaults.create(context),

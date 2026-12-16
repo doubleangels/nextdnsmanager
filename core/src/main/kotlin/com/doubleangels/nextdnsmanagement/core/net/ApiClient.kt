@@ -7,7 +7,12 @@ import com.doubleangels.nextdnsmanagement.core.error.HttpErrors
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.validation.PathSegment
 import com.doubleangels.nextdnsmanagement.core.validation.Validation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -25,6 +30,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.io.OutputStream
 import java.net.UnknownHostException
 import java.time.Clock
 import java.time.Duration
@@ -48,7 +54,7 @@ import kotlin.random.Random
  */
 public class ApiClient(
     private val baseUrl: HttpUrl,
-    hosts: ApiHosts = ApiHosts.NEXTDNS,
+    private val hosts: ApiHosts = ApiHosts.NEXTDNS,
     userAgent: String = "NextDNSManager",
     base: OkHttpClient = OkHttpClient(),
     private val maxBodyBytes: Long = DEFAULT_MAX_BODY,
@@ -90,6 +96,87 @@ public class ApiClient(
             attempt++
         }
     }
+
+    /**
+     * Saves a file the API hands out as a redirect to a signed URL, such as the
+     * log download (M0.2 finding 8). This is the only redirect the app follows.
+     *
+     * - The first request carries the key and must answer 3xx.
+     * - The signed URL is fetched only if it is on an API host, over https when
+     *   the hosts require it, and without the key. It is a secret, so it never
+     *   appears in an error.
+     * - The body is streamed to [sink] in chunks, never held in memory, and stops
+     *   with an error past [maxBytes]. Nothing is retried.
+     *
+     * Returns the number of bytes written.
+     */
+    public suspend fun download(key: ApiKey, request: ApiRequest, sink: OutputStream, maxBytes: Long = MAX_DOWNLOAD): ApiResult<Long> {
+        val first = when (val built = build(key, request)) {
+            is ApiResult.Success -> built.value
+            is ApiResult.Failure -> return built
+        }
+        val target = try {
+            blocking(http, first) { response ->
+                if (response.code !in 300..399) {
+                    // Not a redirect: an error to report, or a shape this client does not expect.
+                    val outcome = read(response)
+                    return@blocking (outcome.result as? ApiResult.Failure) ?: ApiResult.Failure(AppError.Malformed("Expected a redirect"))
+                }
+                val url = response.header("Location")?.let { response.request.url.resolve(it) }
+                if (url == null || !hosts.accepts(url.scheme, url.host)) {
+                    ApiResult.Failure(AppError.Malformed("The download left the API"))
+                } else {
+                    ApiResult.Success(url)
+                }
+            }
+        } catch (e: IOException) {
+            return failure(e).result.let { it as ApiResult.Failure }
+        }
+        val url = when (target) {
+            is ApiResult.Success -> target.value
+            is ApiResult.Failure -> return target
+        }
+        // No key tag, so the interceptor sends no key. No call timeout: a large file may take a while.
+        val second = Request.Builder().url(url).get().build()
+        return try {
+            blocking(http.newBuilder().callTimeout(0, TimeUnit.MILLISECONDS).build(), second) { response ->
+                HttpErrors.fromStatus(response.code, emptyList(), null)?.let { return@blocking ApiResult.Failure(it) }
+                val source = response.body.source()
+                val buffer = ByteArray(CHUNK)
+                var total = 0L
+                while (true) {
+                    currentCoroutineContextActive()
+                    val read = source.read(buffer)
+                    if (read == -1) break
+                    total += read
+                    if (total > maxBytes) return@blocking ApiResult.Failure(AppError.Malformed("Download over $maxBytes bytes"))
+                    sink.write(buffer, 0, read)
+                }
+                sink.flush()
+                ApiResult.Success(total)
+            }
+        } catch (e: IOException) {
+            failure(e).result.let { it as ApiResult.Failure }
+        }
+    }
+
+    /**
+     * Runs [request] on the IO dispatcher and hands the open response to [use].
+     * Cancelling the coroutine cancels the call, since a blocking read ignores
+     * coroutine cancellation.
+     */
+    private suspend fun <T> blocking(client: OkHttpClient, request: Request, use: suspend (Response) -> T): T =
+        withContext(Dispatchers.IO) {
+            val call = client.newCall(request)
+            val handle = coroutineContext.job.invokeOnCompletion { call.cancel() }
+            try {
+                call.execute().use { use(it) }
+            } finally {
+                handle.dispose()
+            }
+        }
+
+    private suspend fun currentCoroutineContextActive() = currentCoroutineContext().ensureActive()
 
     internal fun build(key: ApiKey?, request: ApiRequest): ApiResult<Request> {
         val url = baseUrl.newBuilder()
@@ -220,6 +307,10 @@ public class ApiClient(
 
     public companion object {
         public const val DEFAULT_MAX_BODY: Long = 4L * 1024 * 1024
+
+        /** Two years of logs for a busy profile stay well under this. */
+        public const val MAX_DOWNLOAD: Long = 2L * 1024 * 1024 * 1024
+        private const val CHUNK = 64 * 1024
         private const val SERIES = ";series"
         private val JSON = "application/json; charset=utf-8".toMediaType()
         private const val EMPTY = "{}"

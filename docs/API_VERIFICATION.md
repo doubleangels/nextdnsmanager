@@ -113,8 +113,8 @@ All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`
 
 | Method | Path | Status | Notes |
 |---|---|---|---|
-| GET | `/profiles/:id/logs` | 200 | `{timestamp, domain, root, tracker?, encrypted, protocol, clientIp, status, reasons: [{id, name}]}` The public docs add a `device` object for identified devices. `raw`, `status`, `search`, `device` and `limit` (10 to 1000) accepted |
-| GET | `/profiles/:id/logs/download` | 302 | Finding 8 |
+| GET | `/profiles/:id/logs` | 200 | `{timestamp, domain, root, tracker?, encrypted, protocol, clientIp, status, reasons: [{id, name}]}` The public docs add a `device` object for identified devices. `raw`, `status`, `search`, `device` and `limit` (10 to 1000) accepted. `status` takes `default`, `blocked`, `allowed` and `error` (checked 2026-12-16). The first page carries `meta.stream.id` when it has rows |
+| GET | `/profiles/:id/logs/download` | 302 | Finding 8. The signed URL needs no key and answers `text/csv` with a header row (checked 2026-12-16) |
 | GET | `/profiles/:id/logs/stream` | 200 | Server-sent events (finding 7) |
 | DELETE | `/profiles/:id/logs` | 204 | |
 
