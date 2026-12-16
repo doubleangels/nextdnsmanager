@@ -40,7 +40,12 @@ import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 private enum class SettingsDialog { Timeout, Language, Wipe }
 
 @Composable
-fun AppSettingsScreen(state: AppSettingsState, actions: ShellActions, modifier: Modifier = Modifier) {
+fun AppSettingsScreen(
+    state: AppSettingsState,
+    actions: ShellActions,
+    onManageAccounts: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     Column(modifier.verticalScroll(rememberScrollState())) {
         SectionHeader(stringResource(R.string.settings_security_privacy))
@@ -68,7 +73,11 @@ fun AppSettingsScreen(state: AppSettingsState, actions: ShellActions, modifier: 
             modifier = Modifier.clickable { dialog = SettingsDialog.Language },
         )
 
-        SectionHeader(stringResource(R.string.settings_account))
+        SectionHeader(stringResource(R.string.accounts))
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.accounts_manage)) },
+            modifier = Modifier.clickable(onClick = onManageAccounts),
+        )
         ListItem(
             headlineContent = { Text(stringResource(R.string.sign_out_wipe)) },
             supportingContent = { Text(stringResource(R.string.sign_out_wipe_confirm)) },

@@ -25,7 +25,12 @@ import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 private object NoActions : ShellActions {
     override fun unlock() = Unit
     override fun signOutAndWipe() = Unit
-    override suspend fun addAccount(input: String): OnboardingError? = null
+    override suspend fun addAccount(input: String): KeyError? = null
+    override suspend fun replaceKey(account: AccountId, input: String, force: Boolean): KeyError? = null
+    override suspend fun renameAccount(account: AccountId, label: String): Boolean = true
+    override fun removeAccount(account: AccountId) = Unit
+    override fun switchAccount(account: AccountId) = Unit
+    override fun dismissUpgradeNotice() = Unit
     override fun selectProfile(id: ProfileId) = Unit
     override fun refreshProfiles() = Unit
     override fun setAppLock(enabled: Boolean) = Unit
@@ -36,6 +41,7 @@ private object NoActions : ShellActions {
 }
 
 private val account = AccountSummary(AccountId.parse("0123456789abcdef").valueOrNull()!!, "Home", "wxyz")
+private val second = AccountSummary(AccountId.parse("fedcba9876543210").valueOrNull()!!, "Parents", "k3y9")
 private val profile = ProfileSummary(ProfileId.parse("abc123").valueOrNull()!!, "Family", Role.Owner)
 private val active = SessionState.Active(
     account = account,
@@ -77,7 +83,7 @@ fun PhoneOffline() = Themed(dark = true) { MainShell(active, online = false, set
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
 fun PhoneAppSettings() = Themed {
-    MainShell(active, online = true, settings = settings, actions = NoActions, initial = TopLevel.AppSettings)
+    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings)))
 }
 
 /** Expanded width: a navigation rail. */
@@ -91,7 +97,7 @@ fun TabletOverview() = Themed { MainShell(active, online = true, settings = sett
 @Preview(device = Devices.PIXEL_FOLD)
 @Composable
 fun FoldableUnfolded() = Themed(dark = true) {
-    MainShell(active, online = true, settings = settings, actions = NoActions, initial = TopLevel.Logs)
+    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.Logs)))
 }
 
 @PreviewTest
@@ -113,3 +119,47 @@ fun Onboarding() = Themed { AppRoot(SessionState.NoAccounts, true, settings, NoA
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
 fun StorageInvalidated() = Themed { AppRoot(SessionState.StorageUnavailable(VaultFailure.KeyInvalidated), true, settings, NoActions) }
+
+/** Two accounts: the account switcher shows. A viewer role shows the view-only banner. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun ViewerWithTwoAccounts() = Themed {
+    val viewer = profile.copy(name = "School", role = Role.Viewer)
+    MainShell(
+        active.copy(accounts = listOf(account, second), profiles = Profiles.Ready(listOf(viewer), viewer)),
+        online = true,
+        settings = settings,
+        actions = NoActions,
+    )
+}
+
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun ManageAccounts() = Themed {
+    MainShell(
+        active.copy(accounts = listOf(account, second), damaged = listOf(AccountId.parse("00000000deadbeef").valueOrNull()!!)),
+        online = true,
+        settings = settings,
+        actions = NoActions,
+        initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings), Screen.ManageAccounts),
+    )
+}
+
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun Upgrade() = Themed { AppRoot(SessionState.NoAccounts, true, settings.copy(showUpgradeNotice = true), NoActions) }
+
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun OnboardingSessionOnly() = Themed(dark = true) { AppRoot(SessionState.NoAccounts, true, settings.copy(sessionOnly = true), NoActions) }
+
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun KeyRejected() = Themed {
+    AppRoot(SessionState.KeyRejected(account, listOf(account, second), emptyList()), true, settings, NoActions)
+}

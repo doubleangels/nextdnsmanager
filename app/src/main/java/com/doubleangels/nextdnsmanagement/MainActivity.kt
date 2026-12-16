@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.error.AppError
@@ -30,7 +31,7 @@ import com.doubleangels.nextdnsmanagement.platform.auth.AuthResult
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.shell.AppRoot
 import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
-import com.doubleangels.nextdnsmanagement.shell.OnboardingError
+import com.doubleangels.nextdnsmanagement.shell.KeyError
 import com.doubleangels.nextdnsmanagement.shell.ShellActions
 import kotlinx.coroutines.launch
 
@@ -84,6 +85,8 @@ class MainActivity : ComponentActivity(), ShellActions {
                     timeout = graph.session.lockTimeout,
                     language = graph.locales.current,
                     languages = AppLocales.SUPPORTED,
+                    sessionOnly = graph.session.sessionOnly,
+                    showUpgradeNotice = graph.preferences.showUpgradeNotice,
                 )
             }
             AppTheme {
@@ -163,15 +166,53 @@ class MainActivity : ComponentActivity(), ShellActions {
         }
     }
 
-    override suspend fun addAccount(input: String): OnboardingError? {
-        val key = when (val parsed = ApiKey.parse(input)) {
-            is Validation.Valid -> parsed.value
-            is Validation.Invalid -> return OnboardingError.Format
+    override suspend fun addAccount(input: String): KeyError? {
+        val key = parseKey(input) ?: return KeyError.Format
+        return graph.session.addAccount(key).toKeyError()
+    }
+
+    override suspend fun replaceKey(account: AccountId, input: String, force: Boolean): KeyError? {
+        val key = parseKey(input) ?: return KeyError.Format
+        return graph.session.replaceKey(account, key, force).toKeyError()
+    }
+
+    override suspend fun renameAccount(account: AccountId, label: String): Boolean =
+        graph.session.rename(account, label) is AccountResult.Done
+
+    /** Removing an account deletes its key, so with app lock on it asks for authentication first. */
+    override fun removeAccount(account: AccountId) {
+        val remove: () -> Unit = { graph.scope.launch { graph.session.removeAccount(account) } }
+        if (graph.session.appLockEnabled && graph.deviceAuth.canAuthenticate()) {
+            authenticate(R.string.accounts_remove, R.string.app_lock_confirm_action, remove)
+        } else {
+            remove()
         }
-        return when (val result = graph.session.addAccount(key)) {
-            is AccountResult.Done, is AccountResult.AlreadyAdded -> null
-            is AccountResult.Failed -> if (result.error == AppError.KeyRejected) OnboardingError.Rejected else OnboardingError.Network
-            is AccountResult.StorageFailed, AccountResult.NotReady, AccountResult.NoSharedProfiles -> OnboardingError.Storage
+    }
+
+    override fun switchAccount(account: AccountId) {
+        graph.session.switchAccount(account)
+    }
+
+    override fun dismissUpgradeNotice() {
+        graph.preferences.showUpgradeNotice = false
+        resumeCount++
+    }
+
+    private fun parseKey(input: String): ApiKey? = (ApiKey.parse(input) as? Validation.Valid)?.value
+
+    private fun AccountResult.toKeyError(): KeyError? {
+        // The session may have switched to session-only storage. Read it again.
+        resumeCount++
+        return when (this) {
+            is AccountResult.Done -> null
+            is AccountResult.AlreadyAdded -> KeyError.AlreadyAdded
+            is AccountResult.Failed -> when (error) {
+                AppError.KeyRejected -> KeyError.Rejected
+                is AppError.Invalid -> KeyError.Format
+                else -> KeyError.Network
+            }
+            is AccountResult.StorageFailed, AccountResult.NotReady -> KeyError.Storage
+            AccountResult.NoSharedProfiles -> KeyError.NoSharedProfiles
         }
     }
 

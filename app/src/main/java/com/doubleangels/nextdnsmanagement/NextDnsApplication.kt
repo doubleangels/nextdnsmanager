@@ -5,7 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import com.doubleangels.nextdnsmanagement.platform.legacy.LegacyData
 
-class NextDnsApplication : Application() {
+open class NextDnsApplication : Application() {
 
     lateinit var graph: AppGraph
         private set
@@ -14,14 +14,17 @@ class NextDnsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        graph = AppGraph(this)
+        graph = createGraph()
         if (!graph.preferences.legacyDataRemoved) {
-            LegacyData.remove(this)
+            if (LegacyData.remove(this)) graph.preferences.showUpgradeNotice = true
             graph.preferences.legacyDataRemoved = true
         }
         graph.session.start()
         registerActivityLifecycleCallbacks(Foreground())
     }
+
+    /** UI tests override this to put a fake profile directory in place of the API. */
+    protected open fun createGraph(): AppGraph = AppGraph(this)
 
     /** True while one of the app's activities is started. */
     val inForeground: Boolean get() = started > 0

@@ -3,20 +3,24 @@ package com.doubleangels.nextdnsmanagement.shell
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -25,6 +29,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -43,9 +51,22 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.accounts.AccountSwitcher
+import com.doubleangels.nextdnsmanagement.accounts.AddAccountScreen
+import com.doubleangels.nextdnsmanagement.accounts.ManageAccountsScreen
+import com.doubleangels.nextdnsmanagement.accounts.ReplaceKeyScreen
 import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.SessionState
 import com.doubleangels.nextdnsmanagement.design.components.MessageState
+import com.doubleangels.nextdnsmanagement.onboarding.OnboardingScreen
+import com.doubleangels.nextdnsmanagement.onboarding.SessionOnlyNotice
+import com.doubleangels.nextdnsmanagement.onboarding.UpgradeScreen
+
+/**
+ * Whether the selected profile can be changed. False for viewers and for roles
+ * the app does not know. Editing controls in M11 to M15 read it and stay disabled.
+ */
+val LocalCanEdit = compositionLocalOf { true }
 
 /** Everything the window shows, chosen by the session state. */
 @Composable
@@ -54,25 +75,32 @@ fun AppRoot(state: SessionState, online: Boolean, settings: AppSettingsState, ac
         // The platform splash stays up while the vault is read, so this frame is never seen.
         SessionState.Initializing -> Surface(Modifier.fillMaxSize()) {}
         is SessionState.StorageUnavailable -> StorageScreen(state.failure, actions::signOutAndWipe)
-        SessionState.NoAccounts -> OnboardingScreen(actions::addAccount, actions::openUrl)
+        SessionState.NoAccounts -> if (settings.showUpgradeNotice) {
+            UpgradeScreen(actions::dismissUpgradeNotice)
+        } else {
+            OnboardingScreen(actions, settings.sessionOnly)
+        }
         is SessionState.Locked -> LockScreen(state.canUnlock, actions::unlock, actions::signOutAndWipe)
-        is SessionState.KeyRejected -> KeyRejectedScreen(state.account.label, actions::signOutAndWipe)
+        is SessionState.KeyRejected -> KeyRejectedScreen(state, actions)
         is SessionState.Active -> MainShell(state, online, settings, actions)
     }
 }
 
 /**
- * The back stack of top-level destinations: Overview, then at most one other.
- * Back from any destination returns to Overview, and back from Overview leaves the
- * app. It is saved with the instance state, so it survives process death too.
+ * The back stack: Overview, then the selected top-level destination, then any
+ * account screens opened from it. Back from a destination returns to Overview,
+ * and back from Overview leaves the app. It is saved with the instance state, so
+ * it survives configuration changes and process death.
  */
-private val BackStackSaver = listSaver<SnapshotStateList<TopLevel>, String>(
-    save = { stack -> stack.map { it.name } },
-    restore = { names -> names.mapNotNull { name -> TopLevel.entries.firstOrNull { it.name == name } }.toMutableStateList() },
+private val BackStackSaver = listSaver<SnapshotStateList<Screen>, String>(
+    save = { stack -> stack.map(Screen::encode) },
+    restore = { saved -> stackOf(saved.mapNotNull(Screen::decode)) },
 )
 
-private fun List<TopLevel>.toMutableStateList(): SnapshotStateList<TopLevel> =
-    mutableStateListOf<TopLevel>().also { it.addAll(ifEmpty { listOf(TopLevel.Overview) }) }
+private val OVERVIEW: Screen = Screen.Top(TopLevel.Overview)
+
+private fun stackOf(screens: List<Screen>): SnapshotStateList<Screen> =
+    mutableStateListOf<Screen>().also { it.addAll(screens.ifEmpty { listOf(OVERVIEW) }) }
 
 @Composable
 fun MainShell(
@@ -80,24 +108,31 @@ fun MainShell(
     online: Boolean,
     settings: AppSettingsState,
     actions: ShellActions,
-    initial: TopLevel = TopLevel.Overview,
+    initial: List<Screen> = listOf(OVERVIEW),
 ) {
-    val backStack = rememberSaveable(saver = BackStackSaver) {
-        listOf(TopLevel.Overview, initial).distinct().toMutableStateList()
-    }
+    val backStack = rememberSaveable(saver = BackStackSaver) { stackOf(initial) }
     val current = backStack.last()
+
+    fun open(screen: Screen) {
+        if (screen is Screen.Top) {
+            backStack.clear()
+            backStack.addAll(listOf(OVERVIEW, screen).distinct())
+        } else {
+            backStack.add(screen)
+        }
+    }
+
+    fun back() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             TopLevel.entries.forEach { destination ->
-                val selected = destination == current
+                val selected = destination == current.top
                 item(
                     selected = selected,
-                    onClick = {
-                        if (!selected) {
-                            backStack.clear()
-                            backStack.addAll(listOf(TopLevel.Overview, destination).distinct())
-                        }
-                    },
+                    onClick = { if (current != Screen.Top(destination)) open(Screen.Top(destination)) },
                     icon = { Icon(if (selected) destination.selectedIcon else destination.icon, contentDescription = null) },
                     label = { Text(stringResource(destination.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
@@ -106,14 +141,12 @@ fun MainShell(
     ) {
         NavDisplay(
             backStack = backStack,
-            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
-            entryProvider = { destination ->
-                NavEntry(destination, contentKey = destination.name) {
-                    DestinationScaffold(destination, state, online, actions) { modifier ->
-                        when (destination) {
-                            TopLevel.AppSettings -> AppSettingsScreen(settings, actions, modifier)
-                            else -> ProfileContent(destination, state.profiles, actions, modifier)
-                        }
+            onBack = { back() },
+            entryProvider = { screen ->
+                NavEntry(screen, contentKey = Screen.encode(screen)) {
+                    ScreenContent(screen, state, online, settings, actions, open = ::open, back = ::back) {
+                        backStack.clear()
+                        backStack.add(OVERVIEW)
                     }
                 }
             },
@@ -123,33 +156,84 @@ fun MainShell(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DestinationScaffold(
-    destination: TopLevel,
+private fun ScreenContent(
+    screen: Screen,
     state: SessionState.Active,
     online: Boolean,
+    settings: AppSettingsState,
     actions: ShellActions,
-    content: @Composable (Modifier) -> Unit,
+    open: (Screen) -> Unit,
+    back: () -> Unit,
+    home: () -> Unit,
 ) {
+    val profileScreen = screen is Screen.Top && screen.top != TopLevel.AppSettings
+    val role = state.role
+    val canEdit = role?.canEdit ?: true
+    val title = when (screen) {
+        is Screen.Top -> stringResource(screen.top.label)
+        Screen.ManageAccounts -> stringResource(R.string.accounts_manage)
+        Screen.AddAccount -> stringResource(R.string.accounts_add)
+        is Screen.ReplaceKey -> stringResource(R.string.accounts_replace_key)
+    }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(destination.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                actions = { if (destination != TopLevel.AppSettings) ProfileSwitcher(state.profiles, actions) },
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    if (screen !is Screen.Top) {
+                        IconButton(onClick = back) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+                        }
+                    }
+                },
+                actions = {
+                    if (profileScreen) {
+                        AccountSwitcher(state, actions, onAdd = { open(Screen.AddAccount) }, onManage = { open(Screen.ManageAccounts) })
+                        ProfileSwitcher(state.profiles, actions)
+                    }
+                },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            AnimatedVisibility(visible = !online) { OfflineBanner() }
-            content(Modifier.fillMaxWidth().weight(1f))
+            AnimatedVisibility(visible = !online) { Banner(stringResource(R.string.offline), MaterialTheme.colorScheme.secondaryContainer) }
+            if (settings.sessionOnly) SessionOnlyNotice(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), MaterialTheme.colorScheme.surfaceContainerHighest)
+            val modifier = Modifier.fillMaxWidth().weight(1f)
+            CompositionLocalProvider(LocalCanEdit provides canEdit) {
+                when (screen) {
+                    is Screen.Top -> when (screen.top) {
+                        TopLevel.AppSettings -> AppSettingsScreen(settings, actions, onManageAccounts = { open(Screen.ManageAccounts) }, modifier)
+                        else -> ProfileContent(screen.top, state.profiles, actions, modifier)
+                    }
+                    Screen.ManageAccounts -> ManageAccountsScreen(
+                        state,
+                        actions,
+                        onAdd = { open(Screen.AddAccount) },
+                        onReplaceKey = { open(Screen.ReplaceKey(it)) },
+                        modifier = modifier,
+                    )
+                    Screen.AddAccount -> AddAccountScreen(actions, onDone = home, modifier = modifier)
+                    is Screen.ReplaceKey -> {
+                        val account = state.accounts.firstOrNull { it.id == screen.account }
+                        if (account == null) {
+                            // The account was removed meanwhile, for example from another screen.
+                            LaunchedEffect(Unit) { back() }
+                        } else {
+                            ReplaceKeyScreen(account, actions, onDone = back, modifier = modifier)
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun OfflineBanner() {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+private fun Banner(text: String, color: Color) {
+    Surface(color = color, modifier = Modifier.fillMaxWidth()) {
         Text(
-            stringResource(R.string.offline),
+            text,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -192,10 +276,21 @@ private fun ProfileSwitcher(profiles: Profiles, actions: ShellActions) {
         is Profiles.Ready -> {
             val selected = profiles.selected ?: return
             var open by rememberSaveable { mutableStateOf(false) }
+            val label: @Composable () -> Unit = {
+                if (!selected.role.canEdit) {
+                    Icon(Icons.Outlined.Visibility, contentDescription = null, Modifier.padding(end = 4.dp).size(18.dp))
+                }
+                Text(selected.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 4.dp))
+            }
+            if (profiles.list.size < 2) {
+                // Nothing to switch to: a label, not a disabled button.
+                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { label() }
+                return
+            }
             Box {
-                TextButton(onClick = { open = true }, enabled = profiles.list.size > 1) {
-                    Text(selected.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 4.dp))
-                    if (profiles.list.size > 1) Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.switch_profile))
+                TextButton(onClick = { open = true }) {
+                    label()
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.switch_profile))
                 }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     profiles.list.forEach { profile ->

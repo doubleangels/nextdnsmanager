@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M9 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M10 is next.
+Status: **M0.1, M0.2 and M1 to M10 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M11 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -609,7 +609,17 @@ Notes from M6:
 | M9 | Native shell: platform splash, BiometricPrompt, `FLAG_SECURE`, LocaleManager, connectivity, adaptive navigation ([#541](https://github.com/doubleangels/nextdnsmanager/issues/541)), state that survives fold and unfold ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682)), Firebase and flavors removed, old dependencies removed | App starts, locks and navigates on phone, tablet and foldable |
 | M10 | Onboarding and accounts: API key entry with validation, upgrade explainer, add, rename, switch and remove accounts ([#539](https://github.com/doubleangels/nextdnsmanager/issues/539)), key replacement, read-only role handling | UI tests |
 
-Progress: M8 and M9 done on 2026-12-16.
+Progress: M8, M9 and M10 done on 2026-12-16.
+
+Notes from M10:
+
+- Upgrading users are detected by the legacy preferences file that M9 deletes on first start. They see a one-time explainer (section 10.1): what changed, why a key is needed and where to find it, how it is stored, and that theme, app lock and error reporting reset. New installs go straight to sign-in.
+- One `KeyForm` serves sign-in, "Add account", key replacement and the rejected-key screen. Keys are validated locally, then checked against `GET /profiles` before anything is stored. Errors are typed: bad format, refused key, network, storage, already added, and "this key sees none of this account's profiles", which asks before using it anyway. The key is never in saved instance state.
+- Accounts: "Manage accounts" in App settings lists every account with its key suffix, and switches, renames (64 characters at most), replaces the key or removes it. Damaged vault entries are listed and can be removed. With two or more accounts the top bar shows the account switcher (monograms, the active one checked, "Add account" and "Manage accounts"). With one account only the profile switcher shows. Removing an account asks for authentication when app lock is on.
+- A rejected key shows one screen for that account: replace the key in place, switch to another account, or remove it. Other accounts are unaffected.
+- Read-only: viewers and unknown roles see a "View only" banner and an eye next to the profile name. `LocalCanEdit` carries the flag to the editing screens of M11 to M15.
+- Session-only mode (section 7.4): when the Keystore is unavailable and nothing is stored yet, `Session` switches to `MemoryVault`, which seals entries with an in-memory key and never writes to disk. Sign-in explains it and the shell shows a notice. Sign out and wipe returns to secure storage for the next attempt. Four unit tests cover it.
+- Compose UI tests run on the API 34 managed device in CI with a `TestApplication` that replaces only the profile directory, so the real activity, Keystore vault, session and navigation are exercised. They cover the upgrade explainer, key validation, navigation and back, state across recreation, adding, switching, renaming and removing accounts, view-only, replacing a rejected key, sign out and wipe, and the lock screen with and without a device screen lock.
 
 Notes from M9:
 
@@ -621,7 +631,7 @@ Notes from M9:
 - The lock screen prompts once by itself and offers an Unlock button after that. With no screen lock left it offers only "sign out and wipe" (C3). `FLAG_SECURE` and a blank Recents thumbnail are on from the first frame until the vault says app lock is off.
 - `NavigationSuiteScaffold` switches between bottom bar and rail by window size. Navigation 3 `NavDisplay` holds a back stack of Overview plus at most one destination, saved in the instance state. The activity handles size, density and orientation changes itself, so folding and unfolding never recreates it (#682). Language changes through `LocaleManager` do recreate it, and the back stack survives that.
 - App settings has app lock, the lock timeout, lock now, language, sign out and wipe, and the version. Overview, Logs, Lists and Profile show a placeholder until M11 to M15. A minimal API key screen stands in for onboarding until M10. It keeps the key in `remember`, not `rememberSaveable`, so the key never reaches the saved instance state on disk.
-- Nine screenshot references cover the phone bar, the tablet rail, an unfolded foldable, offline, app settings, both lock screens, the key screen and invalidated storage. They prove the layouts at each size. Nothing has run on a real or emulated device yet, because this environment has no KVM. M10 adds a Compose UI test on the managed device that starts, locks and navigates the app.
+- Nine screenshot references cover the phone bar, the tablet rail, an unfolded foldable, offline, app settings, both lock screens, the key screen and invalidated storage. They prove the layouts at each size. M10 added Compose UI tests that start and navigate the app on the managed device.
 - `gradle/verification-metadata.xml` still lists the removed artifacts. They are harmless and go when the file is regenerated from scratch.
 
 Notes from M8:

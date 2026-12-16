@@ -83,7 +83,7 @@ jobs:
 
       - name: Run instrumented tests
         run: >
-          ./gradlew :platform:api34DebugAndroidTest --no-daemon
+          ./gradlew :platform:api34DebugAndroidTest :app:api34DebugAndroidTest --no-daemon
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
 
       - name: Upload reports

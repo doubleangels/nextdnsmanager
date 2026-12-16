@@ -15,8 +15,10 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
+import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 
 /** The top-level destinations. The outlined icon is shown, the filled one when selected. */
 enum class TopLevel(@param:StringRes val label: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
@@ -27,6 +29,35 @@ enum class TopLevel(@param:StringRes val label: Int, val icon: ImageVector, val 
     AppSettings(R.string.nav_app_settings, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
 
+/** A screen on the back stack. [top] is the navigation item it belongs to. */
+sealed interface Screen {
+    val top: TopLevel
+
+    data class Top(override val top: TopLevel) : Screen
+    data object ManageAccounts : Screen { override val top: TopLevel = TopLevel.AppSettings }
+    data object AddAccount : Screen { override val top: TopLevel = TopLevel.AppSettings }
+    data class ReplaceKey(val account: AccountId) : Screen { override val top: TopLevel = TopLevel.AppSettings }
+
+    companion object {
+        /** A string form for the saved instance state. Account IDs are random and reveal nothing. */
+        fun encode(screen: Screen): String = when (screen) {
+            is Top -> "top:${screen.top.name}"
+            ManageAccounts -> "manage"
+            AddAccount -> "add"
+            is ReplaceKey -> "replace:${screen.account.value}"
+        }
+
+        fun decode(text: String): Screen? = when {
+            text.startsWith("top:") -> TopLevel.entries.firstOrNull { it.name == text.removePrefix("top:") }?.let(::Top)
+            text == "manage" -> ManageAccounts
+            text == "add" -> AddAccount
+            text.startsWith("replace:") -> AccountId.parse(text.removePrefix("replace:")).valueOrNull()?.let(::ReplaceKey)
+            else -> null
+        }
+    }
+}
+
+/** App-level state the session does not hold: device settings and one-time notices. */
 @Immutable
 data class AppSettingsState(
     val appLock: Boolean,
@@ -36,15 +67,24 @@ data class AppSettingsState(
     /** A tag from `AppLocales.SUPPORTED`, or null for the system language. */
     val language: String?,
     val languages: List<String>,
+    /** Keys are kept in memory only (section 7.4). */
+    val sessionOnly: Boolean = false,
+    /** The one-time explainer for users of the legacy app (section 10.1). */
+    val showUpgradeNotice: Boolean = false,
 )
 
-enum class OnboardingError { Format, Rejected, Network, Storage }
+enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
 
 /** What the shell asks of the activity. Screens stay free of Android services, so they can be previewed. */
 interface ShellActions {
     fun unlock()
     fun signOutAndWipe()
-    suspend fun addAccount(input: String): OnboardingError?
+    suspend fun addAccount(input: String): KeyError?
+    suspend fun replaceKey(account: AccountId, input: String, force: Boolean): KeyError?
+    suspend fun renameAccount(account: AccountId, label: String): Boolean
+    fun removeAccount(account: AccountId)
+    fun switchAccount(account: AccountId)
+    fun dismissUpgradeNotice()
     fun selectProfile(id: ProfileId)
     fun refreshProfiles()
     fun setAppLock(enabled: Boolean)

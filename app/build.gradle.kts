@@ -15,6 +15,21 @@ android {
         targetSdk = 37
         versionCode = 274
         versionName = "5.5.25"
+        // Replaces the API with a fake profile directory, so UI tests need no key or network.
+        testInstrumentationRunner = "com.doubleangels.nextdnsmanagement.TestRunner"
+    }
+
+    // Compose UI tests run on a Gradle Managed Device in CI: ./gradlew :app:api34DebugAndroidTest
+    testOptions {
+        managedDevices {
+            localDevices {
+                create("api34") {
+                    device = "Pixel 6"
+                    apiLevel = 34
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
     }
 
     androidResources {
@@ -82,6 +97,11 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     screenshotTestImplementation(libs.screenshot.validation.api)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }

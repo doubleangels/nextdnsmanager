@@ -6,7 +6,9 @@ import com.doubleangels.nextdnsmanagement.core.api.ApiProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.net.ApiClient
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.core.session.MonotonicClock
+import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.session.Session
+import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
 import com.doubleangels.nextdnsmanagement.platform.auth.DeviceAuth
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.platform.net.Connectivity
@@ -18,7 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** Manual dependency injection. One instance per process, owned by [NextDnsApplication]. */
-class AppGraph(context: Context) {
+class AppGraph(context: Context, directory: ProfileDirectory? = null) {
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences: AppPreferences = AppPreferences(context)
     val deviceAuth: DeviceAuth = DeviceAuth(context)
@@ -31,12 +33,13 @@ class AppGraph(context: Context) {
 
     val session: Session = Session(
         vault = Vaults.create(context),
-        directory = ApiProfileDirectory(api),
+        directory = directory ?: ApiProfileDirectory(api),
         preferences = preferences,
         clock = MonotonicClock { SystemClock.elapsedRealtime() },
         canAuthenticate = deviceAuth::canAuthenticate,
         scope = scope,
         io = Dispatchers.IO,
+        sessionOnlyVault = MemoryVault::create,
     ).also { it.lockTimeout = preferences.lockTimeout }
 
     /**

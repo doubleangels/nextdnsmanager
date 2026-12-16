@@ -15,7 +15,9 @@ public object LegacyData {
     private val CACHE_DIRS = listOf("sentry")
     private val FILE_PREFIXES = listOf("com.google.firebase", "FirebaseHeartBeat", "generatefid", "PersistedInstallation")
 
-    public fun remove(context: Context) {
+    /** Returns true if the legacy app had stored settings, which means this is an upgrade. */
+    public fun remove(context: Context): Boolean {
+        val upgraded = File(context.dataDir, "shared_prefs/$PREFERENCES.xml").exists()
         context.deleteSharedPreferences(PREFERENCES)
         File(context.dataDir, "shared_prefs").listFiles()
             ?.filter { file -> FILE_PREFIXES.any { file.name.startsWith(it) } }
@@ -28,5 +30,6 @@ public object LegacyData {
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
             if (store.containsAlias(MASTER_KEY_ALIAS)) store.deleteEntry(MASTER_KEY_ALIAS)
         }
+        return upgraded
     }
 }

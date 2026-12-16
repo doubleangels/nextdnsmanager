@@ -43,6 +43,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(LEGACY_REMOVED, false)
         set(value) = prefs.edit().putBoolean(LEGACY_REMOVED, value).apply()
 
+    /** True until an upgrading user has read the one-time explainer (section 10.1). */
+    public var showUpgradeNotice: Boolean
+        get() = prefs.getBoolean(UPGRADE_NOTICE, false)
+        set(value) = prefs.edit().putBoolean(UPGRADE_NOTICE, value).apply()
+
     /** Removes everything except the legacy marker, which stays true after a wipe. */
     override fun clear() {
         val legacy = legacyDataRemoved
@@ -55,5 +60,6 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val PROFILE_PREFIX = "profile."
         private const val LOCK_TIMEOUT = "lockTimeout"
         private const val LEGACY_REMOVED = "legacyRemoved"
+        private const val UPGRADE_NOTICE = "upgradeNotice"
     }
 }

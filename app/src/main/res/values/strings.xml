@@ -255,4 +255,41 @@
     <string name="onboarding_key_format">An API key is 16 to 128 letters, digits, hyphens or underscores.</string>
     <string name="onboarding_failed">NextDNS could not be reached. Check your connection and try again.</string>
     <string name="onboarding_storage_failed">The API key could not be stored on this device.</string>
+
+    <!-- Onboarding and accounts (M10) -->
+    <string name="upgrade_title">NextDNS Manager is now a native app</string>
+    <string name="upgrade_body">The app no longer shows the NextDNS website. It talks to the NextDNS API directly, which makes it faster and lets it work like a real Android app.</string>
+    <string name="upgrade_key_title">Sign in with an API key</string>
+    <string name="upgrade_key_body">The API replaces signing in through the website, so the app needs your API key once. You find it at the bottom of the Account page on my.nextdns.io.</string>
+    <string name="upgrade_storage_title">Stored safely</string>
+    <string name="upgrade_storage_body">The key is encrypted with a key that never leaves your device\'s secure hardware, and it is only sent to api.nextdns.io.</string>
+    <string name="upgrade_reset_title">Settings start fresh</string>
+    <string name="upgrade_reset_body">Theme, app lock and error reporting from the old version are reset. Turn app lock on again in App settings.</string>
+    <string name="upgrade_continue">Get started</string>
+    <string name="session_only">This device has no working secure storage, so your API key is kept in memory only. You\'ll need to enter it again after the app closes.</string>
+    <string name="key_already_added">This API key is already added as another account.</string>
+    <string name="key_no_shared_profiles_title">Use this key anyway?</string>
+    <string name="key_no_shared_profiles">This key can\'t see any profile of %1$s, so it may belong to another NextDNS account.</string>
+    <string name="key_use_anyway">Use this key</string>
+    <string name="accounts">Accounts</string>
+    <string name="accounts_manage">Manage accounts</string>
+    <string name="accounts_add">Add account</string>
+    <string name="accounts_switch">Switch account</string>
+    <string name="accounts_switch_to">Switch to this account</string>
+    <string name="accounts_switch_to_named">Switch to %1$s</string>
+    <string name="accounts_rename">Rename</string>
+    <string name="accounts_name">Account name</string>
+    <string name="accounts_replace_key">Replace API key</string>
+    <string name="accounts_replace_key_body">Enter the new API key for %1$s. The account keeps its name and settings.</string>
+    <string name="accounts_remove">Remove account</string>
+    <string name="accounts_remove_confirm">Remove %1$s from this device? Its API key is deleted. Your NextDNS settings are not changed.</string>
+    <string name="accounts_key_suffix">API key ending in %1$s</string>
+    <string name="accounts_active">Active</string>
+    <string name="accounts_damaged">An account that can\'t be read</string>
+    <string name="accounts_damaged_body">Its stored key is damaged. Remove it and add the account again.</string>
+    <string name="accounts_more">More options for %1$s</string>
+    <string name="accounts_add_body">Add another NextDNS account with its own API key. You can switch between accounts from the top bar.</string>
+    <string name="accounts_name_invalid">Enter a name of up to 64 characters.</string>
+    <string name="navigate_back">Back</string>
+    <string name="view_only">View only. Your role on this profile does not allow changes.</string>
 </resources>

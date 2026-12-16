@@ -20,6 +20,7 @@ import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 import com.doubleangels.nextdnsmanagement.core.vault.AesGcmVaultCipher
 import com.doubleangels.nextdnsmanagement.core.vault.ProfileIndexEntry
 import com.doubleangels.nextdnsmanagement.core.vault.StoredAccount
+import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
 import com.doubleangels.nextdnsmanagement.core.vault.Vault
 import com.doubleangels.nextdnsmanagement.core.vault.VaultFailure
 import com.doubleangels.nextdnsmanagement.core.vault.VaultResult
@@ -44,6 +45,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.InvalidKeyException
+import java.security.KeyStoreException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
@@ -116,11 +118,11 @@ class SessionTest {
     private val kids = profile("kids1", "Kids", Role.Editor)
     private val work = profile("work1", "Work", Role.Viewer)
 
-    private fun TestScope.session(): Session {
+    private fun TestScope.session(fallback: (() -> Vault)? = null): Session {
         // Not backgroundScope: advanceUntilIdle skips background work, and the session's work must run.
         val dispatcher = StandardTestDispatcher(testScheduler)
         val appScope = CoroutineScope(SupervisorJob() + dispatcher)
-        return Session(vault, directory, preferences, MonotonicClock { now }, { deviceSecure }, appScope, dispatcher)
+        return Session(vault, directory, preferences, MonotonicClock { now }, { deviceSecure }, appScope, dispatcher, fallback)
     }
 
     private fun TestScope.started(): Session = session().also { it.start(); advanceUntilIdle() }
@@ -568,5 +570,52 @@ class SessionTest {
         directory.responses[keyA2] = ApiResult.Success(listOf(home))
         assertEquals(AccountResult.StorageFailed(VaultFailure.KeyInvalidated), session.replaceKey(a.id, keyA2))
         assertEquals("A", session.active.account.label)
+    }
+
+    // ---- Session-only mode ----
+
+    @Test
+    fun unavailableStorageFallsBackToMemoryAndWritesNothing() = runTest {
+        keyFailure = KeyStoreException("no keystore")
+        val session = session(fallback = { MemoryVault.create() }).also { it.start(); advanceUntilIdle() }
+        directory.responses[keyA] = ApiResult.Success(listOf(home))
+        assertTrue(session.addAccount(keyA) is AccountResult.Done)
+        advanceUntilIdle()
+        assertTrue(session.sessionOnly)
+        assertEquals("Home", session.active.account.label)
+        assertNull(storage.bytes)
+    }
+
+    @Test
+    fun withoutFallbackUnavailableStorageFails() = runTest {
+        keyFailure = KeyStoreException("no keystore")
+        val session = started()
+        directory.responses[keyA] = ApiResult.Success(listOf(home))
+        assertEquals(AccountResult.StorageFailed(VaultFailure.Unavailable), session.addAccount(keyA))
+        assertFalse(session.sessionOnly)
+    }
+
+    @Test
+    fun otherStorageFailuresNeverFallBack() = runTest {
+        keyFailure = InvalidKeyException("invalidated")
+        val session = session(fallback = { MemoryVault.create() }).also { it.start(); advanceUntilIdle() }
+        directory.responses[keyA] = ApiResult.Success(listOf(home))
+        assertEquals(AccountResult.StorageFailed(VaultFailure.KeyInvalidated), session.addAccount(keyA))
+        assertFalse(session.sessionOnly)
+    }
+
+    @Test
+    fun wipeLeavesSessionOnlyModeAndTriesSecureStorageAgain() = runTest {
+        keyFailure = KeyStoreException("no keystore")
+        val session = session(fallback = { MemoryVault.create() }).also { it.start(); advanceUntilIdle() }
+        directory.responses[keyA] = ApiResult.Success(listOf(home))
+        session.addAccount(keyA)
+        session.signOutAndWipe()
+        assertFalse(session.sessionOnly)
+        assertEquals(SessionState.NoAccounts, session.state.value)
+        keyFailure = null
+        assertTrue(session.addAccount(keyA) is AccountResult.Done)
+        assertNotNull(storage.bytes)
+        assertFalse(session.sessionOnly)
     }
 }

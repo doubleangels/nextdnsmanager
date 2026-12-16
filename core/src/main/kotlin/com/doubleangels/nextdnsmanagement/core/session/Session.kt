@@ -43,13 +43,14 @@ import kotlinx.coroutines.withContext
  *   the end even if the caller is cancelled, so the vault and the state agree.
  */
 public class Session(
-    private val vault: Vault,
+    vault: Vault,
     private val directory: ProfileDirectory,
     private val preferences: SessionPreferences,
     clock: MonotonicClock,
     private val canAuthenticate: () -> Boolean,
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
+    private val sessionOnlyVault: (() -> Vault)? = null,
 ) {
     private val guard = Any()
     private val changes = Mutex()
@@ -60,6 +61,9 @@ public class Session(
 
     // All fields below are guarded by [guard].
     private var started = false
+    private val primaryVault: Vault = vault
+    private var store: Vault = vault
+    private var sessionOnlyMode = false
     private var loaded = false
     private var storageFailure: VaultFailure? = null
     private var accounts: List<StoredAccount> = emptyList()
@@ -79,6 +83,13 @@ public class Session(
 
     public val appLockEnabled: Boolean get() = synchronized(guard) { lock.enabled }
 
+    /**
+     * True when secure storage does not work on this device, so keys are kept in
+     * memory only and must be entered again after the process ends. Never true
+     * while a stored account exists: one vault is never mixed with the other.
+     */
+    public val sessionOnly: Boolean get() = synchronized(guard) { sessionOnlyMode }
+
     /** Reads the vault. Call once, at process start. */
     public fun start() {
         synchronized(guard) {
@@ -86,11 +97,11 @@ public class Session(
             started = true
         }
         scope.launch {
-            val result = withContext(io) { vault.load() }
+            val result = withContext(io) { store.load() }
             synchronized(guard) {
                 loaded = true
                 when (result) {
-                    is VaultResult.Failed -> storageFailure = result.failure
+                    is VaultResult.Failed -> if (!useSessionOnly(result.failure)) storageFailure = result.failure
                     is VaultResult.Ok -> {
                         val contents = result.value
                         lock.restore(contents.appLock)
@@ -137,7 +148,7 @@ public class Session(
     /** Turns app lock on or off. The caller authenticates first. Every vault entry is sealed again. */
     public suspend fun setAppLock(enabled: Boolean): VaultResult<Unit> = change {
         if (synchronized(guard) { !isUsable() }) return@change VaultResult.Failed(VaultFailure.Unavailable)
-        val result = withContext(io) { vault.setAppLock(enabled) }
+        val result = withContext(io) { store.setAppLock(enabled) }
         if (result is VaultResult.Ok) {
             synchronized(guard) {
                 if (enabled) lock.enable() else lock.disable()
@@ -165,7 +176,13 @@ public class Session(
         currentCoroutineContext().ensureActive()
         commit {
             val label = list.firstOrNull()?.name?.let(::cleanLabel)?.takeIf { it.isNotEmpty() } ?: DEFAULT_LABEL
-            when (val stored = withContext(io) { vault.addAccount(label, apiKey) }) {
+            var target = synchronized(guard) { store }
+            var stored = withContext(io) { target.addAccount(label, apiKey) }
+            if (stored is VaultResult.Failed && synchronized(guard) { useSessionOnly(stored.failure) }) {
+                target = synchronized(guard) { store }
+                stored = withContext(io) { target.addAccount(label, apiKey) }
+            }
+            when (stored) {
                 is VaultResult.Failed -> AccountResult.StorageFailed(stored.failure)
                 is VaultResult.Ok -> {
                     val account = stored.value
@@ -200,7 +217,7 @@ public class Session(
         if (!force && known.isNotEmpty() && list.none { it.id in known }) return@change AccountResult.NoSharedProfiles
         currentCoroutineContext().ensureActive()
         commit {
-            when (val stored = withContext(io) { vault.replaceKey(id, apiKey) }) {
+            when (val stored = withContext(io) { store.replaceKey(id, apiKey) }) {
                 is VaultResult.Failed -> AccountResult.StorageFailed(stored.failure)
                 is VaultResult.Ok -> {
                     val account = stored.value
@@ -228,7 +245,7 @@ public class Session(
         }
         if (synchronized(guard) { !isUsable() || accounts.none { it.id == id } }) return@change AccountResult.NotReady
         commit {
-            when (val stored = withContext(io) { vault.rename(id, clean) }) {
+            when (val stored = withContext(io) { store.rename(id, clean) }) {
                 is VaultResult.Failed -> AccountResult.StorageFailed(stored.failure)
                 is VaultResult.Ok -> synchronized(guard) {
                     accounts = accounts.map { if (it.id == id) stored.value else it }
@@ -245,7 +262,7 @@ public class Session(
             return@change AccountResult.NotReady
         }
         commit {
-            when (val removed = withContext(io) { vault.removeAccount(id) }) {
+            when (val removed = withContext(io) { store.removeAccount(id) }) {
                 is VaultResult.Failed -> AccountResult.StorageFailed(removed.failure)
                 is VaultResult.Ok -> synchronized(guard) {
                     val summary = accounts.firstOrNull { it.id == id }?.summary()
@@ -300,8 +317,14 @@ public class Session(
     /** Deletes every account and the vault key. The recovery path from any state, including a lock that can never open. */
     public suspend fun signOutAndWipe(): Unit = change {
         commit {
-            withContext(io) { vault.wipe() }
+            withContext(io) {
+                store.wipe()
+                if (store !== primaryVault) primaryVault.wipe()
+            }
             synchronized(guard) {
+                // The next sign-in tries secure storage again.
+                store = primaryVault
+                sessionOnlyMode = false
                 loaded = true
                 accounts = emptyList()
                 damaged = emptyList()
@@ -322,6 +345,18 @@ public class Session(
 
     /** Runs a vault write and its state update to the end, even if the caller is cancelled meanwhile. */
     private suspend fun <T> commit(block: suspend () -> T): T = withContext(NonCancellable) { block() }
+
+    /**
+     * Must hold [guard]. Switches to the in-memory vault when secure storage is
+     * unavailable and nothing is stored yet. Returns whether it switched.
+     */
+    private fun useSessionOnly(failure: VaultFailure): Boolean {
+        val fallback = sessionOnlyVault ?: return false
+        if (failure != VaultFailure.Unavailable || sessionOnlyMode || accounts.isNotEmpty() || damaged.isNotEmpty()) return false
+        store = fallback()
+        sessionOnlyMode = true
+        return true
+    }
 
     private fun isUsable(): Boolean = loaded && storageFailure == null && !lock.isLocked && accounts.isNotEmpty()
 
@@ -386,7 +421,7 @@ public class Session(
             if (accounts.none { it.id == account } || index.filter { it.account == account } == rows) return
             true
         }
-        if (changed && withContext(io) { vault.writeIndex(account, rows) } is VaultResult.Ok) {
+        if (changed && withContext(io) { store.writeIndex(account, rows) } is VaultResult.Ok) {
             synchronized(guard) { index = index.filter { it.account != account } + rows }
         }
     }
