@@ -72,7 +72,7 @@ class ValuesTest {
     fun profileNames() {
         assertResult("Home", ProfileName.parse("  Home  "), null, { it.value }, "Home")
         assertResult("multi", ProfileName.parse("Kids\n  phone"), null, { it.value }, "Kids phone")
-        assertResult("bidi", ProfileName.parse("‮evil"), null, { it.value }, "evil")
+        assertResult("bidi", ProfileName.parse("\u202Eevil"), null, { it.value }, "evil")
         assertResult("emoji", ProfileName.parse("🏠 Home"), null, { it.value }, "🏠 Home")
         assertResult("", ProfileName.parse("   "), Empty)
         assertResult("only invisible", ProfileName.parse("​‎"), Empty)
@@ -146,7 +146,7 @@ class ValuesTest {
             "example.net" to "example.net",
             "visit example.net today!" to "example.net",
             "Title of page\nhttps://bücher.example/" to "xn--bcher-kva.example",
-            "‮https://example.com" to "example.com",
+            "\u202Ehttps://example.com" to "example.com",
         )
         for ((input, expected) in cases) assertResult(input, SharedText.domainFrom(input), null, { it.ascii }, expected)
         assertResult("no domain", SharedText.domainFrom("hello world"), NotADomain)

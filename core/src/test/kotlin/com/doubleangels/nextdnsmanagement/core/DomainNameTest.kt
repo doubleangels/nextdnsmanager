@@ -41,7 +41,7 @@ class DomainNameTest {
         Case("xn--bcher-kva.example", "xn--bcher-kva.example"),
         Case("https://例え.テスト/", "xn--r8jz45g.xn--zckzah"),
         // Bidi and invisible characters are removed, not kept
-        Case("‮example.com", "example.com"),
+        Case("\u202Eexample.com", "example.com"),
         Case("exam​ple.com", "example.com"),
         Case("﻿example.com‎", "example.com"),
         // Rejected

@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M7 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). Stage 2 is complete. M8 is next.
+Status: **M0.1, M0.2 and M1 to M8 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M9 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -608,6 +608,18 @@ Notes from M6:
 | M8 | Design system: dynamic, fallback and contrast schemes, status roles, typography, shapes, icons with monochrome launcher layer, shared components, text selection behaviour ([#666](https://github.com/doubleangels/nextdnsmanager/issues/666)) | Screenshot tests for all schemes |
 | M9 | Native shell: platform splash, BiometricPrompt, `FLAG_SECURE`, LocaleManager, connectivity, adaptive navigation ([#541](https://github.com/doubleangels/nextdnsmanager/issues/541)), state that survives fold and unfold ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682)), Firebase and flavors removed, old dependencies removed | App starts, locks and navigates on phone, tablet and foldable |
 | M10 | Onboarding and accounts: API key entry with validation, upgrade explainer, add, rename, switch and remove accounts ([#539](https://github.com/doubleangels/nextdnsmanager/issues/539)), key replacement, read-only role handling | UI tests |
+
+Progress: M8 done on 2026-12-16.
+
+Notes from M8:
+
+- The design system lives in `app/.../design`, next to the legacy UI, which M9 replaces. `AppTheme` provides the Material 3 scheme, the status roles, monospace text styles, reduced motion and explicit text selection colours.
+- The six fallback schemes (light and dark at standard, medium and high contrast) were generated with `@material/material-color-utilities` 0.4.0, the engine behind Material Theme Builder, using its Content scheme from the brand colour `#007bff`. The light primary container is `#0070EA`, close to the brand. On Android 14+ the contrast level follows `UiModeManager.getContrast()` and updates live.
+- Status roles (`blocked`, `allowed`, `neutral`) are computed at runtime from whichever scheme is in use, dynamic included. Red and green turn at most 15° toward the primary hue, then lightness is pushed until text pairs reach 4.5:1 (standard), 6:1 (medium) or 7:1 (high) and strong colours reach 3:1 or 4.5:1 against the surface. A unit test sweeps 72 wallpaper hues at three chroma levels, every contrast level, light and dark, and checks every pair.
+- Shared components: `StatusLabel` (icon, word and colour), `MonoText` (monospace, bidi isolated, selectable, for #666), `SwitchRow` (the whole row toggles), `MessageState` (empty and error with one action), `Skeleton`, `ConfirmDialog` (explicit verb), `WebHandoffCard` and `AccountAvatar`.
+- Icons stay on `material-icons-extended` (outlined, filled when selected). It matches Material Symbols Outlined for every icon the app uses and avoids a font download. The launcher icon already has a monochrome layer.
+- Screenshot tests use Compose Preview Screenshot Testing (`com.android.compose.screenshot` 0.0.1-alpha16), which works with AGP 9.4. Ten references cover the six fallback schemes, dynamic light and dark from sample wallpapers, 200% font and right-to-left. CI runs `validateGmsDebugScreenshotTest` and uploads the diffs when it fails. Update the references with `./gradlew :app:updateGmsDebugScreenshotTest` after an intended change.
+- Test sources held raw bidi control characters as inputs. They are now `\u` escapes, so no source file contains a hidden bidi character (lint `BidiSpoofing` and GitHub's warning).
 
 ### Stage 4. Parity features
 

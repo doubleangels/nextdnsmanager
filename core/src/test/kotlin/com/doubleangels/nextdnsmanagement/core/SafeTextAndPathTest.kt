@@ -11,8 +11,8 @@ class SafeTextAndPathTest {
     @Test
     fun stripRemovesBidiControlAndInvisible() {
         val cases = mapOf(
-            "‮moc.elgoog" to "moc.elgoog",
-            "a⁦b⁩c" to "abc",
+            "\u202Emoc.elgoog" to "moc.elgoog",
+            "a\u2066b\u2069c" to "abc",
             "a‍b" to "ab",
             "tab\there" to "tab here",
             "line\nbreak" to "line break",

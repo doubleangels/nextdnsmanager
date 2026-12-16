@@ -255,7 +255,7 @@ class NextDnsApiTest {
 
     @Test
     fun logDeviceIsParsedWhenPresent() {
-        respond(200, """{"data":[{"timestamp":"2026-12-15T20:44:41.862Z","domain":"a.example","device":{"id":"D1","name":"Phone‮","model":"Pixel"}}]}""")
+        respond(200, """{"data":[{"timestamp":"2026-12-15T20:44:41.862Z","domain":"a.example","device":{"id":"D1","name":"Phone\u202E","model":"Pixel"}}]}""")
         val entry = run { api.logs(p) }.entries.single()
         assertEquals("Phone", entry.device!!.name)
         assertEquals("default", entry.status)

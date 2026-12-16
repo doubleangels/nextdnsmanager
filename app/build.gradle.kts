@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.sentry)
     alias(libs.plugins.google.services)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.compose.screenshot)
 }
 
 android {
@@ -53,6 +54,8 @@ android {
         }
     }
 
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -97,6 +100,8 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
+    screenshotTestImplementation(libs.screenshot.validation.api)
+    screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
 
 val sentryUploadEnabled = providers.environmentVariable("SENTRY_AUTH_TOKEN").isPresent

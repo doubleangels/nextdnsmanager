@@ -41,7 +41,7 @@ jobs:
       # Dependency verification (gradle/verification-metadata.xml) runs as part of
       # every task below. An unknown or changed artifact fails the build.
       - name: Unit tests and :core coverage (at least 85% of lines)
-        run: ./gradlew test :core:jacocoTestCoverageVerification --no-daemon
+        run: ./gradlew test :core:jacocoTestCoverageVerification :app:validateGmsDebugScreenshotTest --no-daemon
 
       - name: Android Lint
         run: ./gradlew lint lintGmsRelease lintFossRelease --no-daemon
@@ -57,6 +57,7 @@ jobs:
           path: |
             **/build/reports/
             **/build/test-results/
+            **/build/outputs/screenshotTest-results/
           retention-days: 7
 
   instrumented:

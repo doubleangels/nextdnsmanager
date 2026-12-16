@@ -47,7 +47,7 @@ class RouteAndErrorTest {
             "v1/$a/abc%2F123/logs" to ValidationError.InvalidFormat,
             "v1/short/abc123/logs" to ValidationError.InvalidFormat,
             "v1/$a/abc123/" + "x".repeat(300) to ValidationError.TooLong,
-            "v1/$a/‮abc123/logs" to ValidationError.InvalidFormat,
+            "v1/$a/\u202Eabc123/logs" to ValidationError.InvalidFormat,
         )
         for ((input, expected) in cases) assertResult(input.toString(), RouteCodec.decode(input), expected)
     }

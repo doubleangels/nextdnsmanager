@@ -512,7 +512,7 @@ class SessionTest {
     fun renameValidatesAndStores() = runTest {
         val a = stored("A", keyA, home)
         val session = started()
-        assertEquals(AccountResult.Failed(AppError.Invalid(ValidationError.Empty)), session.rename(a.id, " ‮\n "))
+        assertEquals(AccountResult.Failed(AppError.Invalid(ValidationError.Empty)), session.rename(a.id, " \u202E\n "))
         assertEquals(AccountResult.Failed(AppError.Invalid(ValidationError.TooLong)), session.rename(a.id, "x".repeat(65)))
         assertEquals(AccountResult.NotReady, session.rename(AccountId.generate(), "Other"))
         val renamed = session.rename(a.id, "  Family\tDNS ") as AccountResult.Done
