@@ -132,6 +132,14 @@
     <string name="lists_add_to_denylist">Add to denylist</string>
     <string name="lists_add_to_allowlist">Add to allowlist</string>
     <string name="lists_domain">Domain</string>
+    <string name="lists_tab_count">%1$s (%2$d)</string>
+    <string name="lists_add_or_search">Add or search a domain</string>
+    <string name="lists_search">Search domains</string>
+    <string name="lists_add">Add</string>
+    <string name="lists_no_match">No domains match.</string>
+    <string name="lists_remove">Remove</string>
+    <string name="lists_removed">%1$s removed</string>
+    <string name="undo">Undo</string>
 
     <!-- Profile -->
     <string name="profile_id">ID %1$s</string>
@@ -348,4 +356,27 @@
     <string name="logs_add_allowlist">Add to allowlist</string>
     <string name="logs_add_denylist">Add to denylist</string>
     <string name="logs_status_named">Status: %1$s</string>
+    <string name="section_setup">Setup</string>
+    <string name="section_setup_body">Endpoints, linked IP and Private DNS</string>
+    <string name="section_security">Security</string>
+    <string name="section_security_body">Threat protection and blocked TLDs</string>
+    <string name="section_privacy">Privacy</string>
+    <string name="section_privacy_body">Blocklists and tracking protection</string>
+    <string name="section_parental">Parental control</string>
+    <string name="section_parental_body">Apps, categories and recreation time</string>
+    <string name="section_settings">Settings</string>
+    <string name="section_settings_body">Logs, block page, performance and rewrites</string>
+    <string name="error_list_full">This list is full. Remove entries before adding more.</string>
+    <plurals name="error_list_full_limit">
+        <item quantity="one">This list is full at %1$d entry. Remove entries before adding more.</item>
+        <item quantity="other">This list is full at %1$d entries. Remove entries before adding more.</item>
+    </plurals>
+    <string name="error_duplicate">This is already on the list.</string>
+    <string name="validation_empty">Enter a domain.</string>
+    <string name="validation_too_long">This is too long.</string>
+    <string name="validation_too_short">This is too short.</string>
+    <string name="validation_characters">Use letters, digits, hyphens and dots only.</string>
+    <string name="validation_not_domain">Enter a full domain, such as example.com.</string>
+    <string name="validation_ip">Enter a domain, not an IP address.</string>
+    <string name="validation_format">This is not a valid domain.</string>
 </resources>

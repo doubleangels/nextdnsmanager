@@ -54,6 +54,8 @@ Every error body is `{"errors": [ ... ]}`. Each item has `code`, and optionally 
 | `minimum`, `maximum` | Logs `limit` out of range | 400 |
 | `format` | Unicode domain in a list entry | 400 |
 | `rateLimit` | Too many writes | 429 |
+| `listLimitExceeded` | A denylist or allowlist over 5,000 entries. The body also carries `list` and `limit` (checked 2026-12-16) | 400 |
+| `contentTooLarge` | A request body over 1 MiB. The body carries `limitBytes` | 413 |
 
 Account endpoints return a bare `403 Forbidden` body that is not JSON. A path containing `..` is rejected with 403 before reaching the API.
 

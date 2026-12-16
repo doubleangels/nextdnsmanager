@@ -1,0 +1,320 @@
+package com.doubleangels.nextdnsmanagement.lists
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doubleangels.nextdnsmanagement.AppGraph
+import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.core.analytics.Section
+import com.doubleangels.nextdnsmanagement.core.api.ListEntry
+import com.doubleangels.nextdnsmanagement.core.api.ListKind
+import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
+import com.doubleangels.nextdnsmanagement.core.edit.EditState
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
+import com.doubleangels.nextdnsmanagement.design.components.MessageState
+import com.doubleangels.nextdnsmanagement.design.components.MonoText
+import com.doubleangels.nextdnsmanagement.design.components.Skeleton
+import com.doubleangels.nextdnsmanagement.design.components.errorMessage
+import com.doubleangels.nextdnsmanagement.design.components.validationMessage
+import com.doubleangels.nextdnsmanagement.shell.LocalCanEdit
+import java.net.IDN
+
+/** What the Lists screen asks of its owner. Defaults do nothing, for previews. */
+interface ListsActions {
+    fun refresh(kind: ListKind) {}
+    fun add(kind: ListKind, text: String): AddOutcome = AddOutcome.Unavailable
+    fun setActive(kind: ListKind, domain: String, active: Boolean) {}
+    fun remove(kind: ListKind, entry: ListEntry) {}
+    fun undo(removal: Removal) {}
+    fun removalShown(id: Long) {}
+    fun failureShown(kind: ListKind, id: Long) {}
+}
+
+@Composable
+fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, modifier: Modifier = Modifier) {
+    val model = viewModel { ListsViewModel(graph) }
+    val state by model.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(account, profile.id) {
+        model.show(profile.id)
+        onStopOrDispose { }
+    }
+    val actions = remember(model) {
+        object : ListsActions {
+            override fun refresh(kind: ListKind) { model.refresh(kind) }
+            override fun add(kind: ListKind, text: String) = model.add(kind, text)
+            override fun setActive(kind: ListKind, domain: String, active: Boolean) = model.setActive(kind, domain, active)
+            override fun remove(kind: ListKind, entry: ListEntry) = model.remove(kind, entry)
+            override fun undo(removal: Removal) = model.undo(removal)
+            override fun removalShown(id: Long) = model.removalShown(id)
+            override fun failureShown(kind: ListKind, id: Long) { model.failureShown(kind, id) }
+        }
+    }
+    ListsScreen(state, actions, modifier)
+}
+
+/** Both lists side by side on wide windows, and as tabs on narrow ones (section 9.2). */
+@Composable
+fun ListsScreen(state: ListsUiState, actions: ListsActions, modifier: Modifier = Modifier, initialTab: ListKind = ListKind.Denylist) {
+    val snackbar = remember { SnackbarHostState() }
+    Messages(state, actions, snackbar)
+    Box(modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (maxWidth >= 840.dp) {
+                Row(Modifier.fillMaxSize()) {
+                    ListKind.entries.forEachIndexed { index, kind ->
+                        if (index > 0) VerticalDivider()
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            Text(
+                                tabLabel(kind, state[kind]),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                            )
+                            ListPane(kind, state[kind], actions)
+                        }
+                    }
+                }
+            } else {
+                var tab by rememberSaveable { mutableStateOf(initialTab) }
+                Column(Modifier.fillMaxSize()) {
+                    PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+                        ListKind.entries.forEach { kind ->
+                            Tab(selected = tab == kind, onClick = { tab = kind }, text = { Text(tabLabel(kind, state[kind])) })
+                        }
+                    }
+                    ListPane(tab, state[tab], actions)
+                }
+            }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun tabLabel(kind: ListKind, list: EditState<List<ListEntry>>): String {
+    val name = stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist else R.string.lists_allowlist)
+    val count = list.shown.valueOrNull?.size ?: return name
+    return stringResource(R.string.lists_tab_count, name, count)
+}
+
+/** Shows refused edits, and offers to undo a removal. */
+@Composable
+private fun Messages(state: ListsUiState, actions: ListsActions, snackbar: SnackbarHostState) {
+    ListKind.entries.forEach { kind ->
+        val failure = state[kind].failure
+        val text = failure?.let { errorMessage(it.error) }
+        LaunchedEffect(kind, failure?.id) {
+            if (failure != null && text != null) {
+                snackbar.showSnackbar(text)
+                actions.failureShown(kind, failure.id)
+            }
+        }
+    }
+    val removal = state.removal
+    val removed = removal?.let { stringResource(R.string.lists_removed, displayDomain(it.entry.domain)) }
+    val undo = stringResource(R.string.undo)
+    LaunchedEffect(removal?.id) {
+        if (removal != null && removed != null) {
+            val result = snackbar.showSnackbar(removed, actionLabel = undo, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) actions.undo(removal) else actions.removalShown(removal.id)
+        }
+    }
+}
+
+@Composable
+private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: ListsActions) {
+    val canEdit = LocalCanEdit.current
+    // One field both filters the list and adds to it, so a duplicate shows before it is added.
+    var text by rememberSaveable(kind) { mutableStateOf("") }
+    var error by remember(kind) { mutableStateOf<AddOutcome?>(null) }
+    val entries = list.shown.valueOrNull.orEmpty()
+    val query = text.trim().lowercase()
+    val shown = if (query.isEmpty()) entries else entries.filter { query in it.domain || query in displayDomain(it.domain) }
+
+    fun submit() {
+        val outcome = actions.add(kind, text)
+        error = outcome.takeUnless { it == AddOutcome.Added }
+        if (outcome == AddOutcome.Added) text = ""
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist_help else R.string.lists_allowlist_help),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        Row(
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = {
+                    text = it
+                    error = null
+                },
+                label = { Text(stringResource(if (canEdit) R.string.lists_add_or_search else R.string.lists_search)) },
+                singleLine = true,
+                isError = error is AddOutcome.Invalid,
+                supportingText = when (val e = error) {
+                    is AddOutcome.Invalid -> ({ Text(validationMessage(e.error)) })
+                    AddOutcome.AlreadyListed -> ({ Text(stringResource(R.string.error_duplicate)) })
+                    else -> null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = if (canEdit) ImeAction.Done else ImeAction.Search),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.weight(1f),
+            )
+            if (canEdit) {
+                Button(
+                    onClick = ::submit,
+                    enabled = text.isNotBlank() && list.base is Section.Ready,
+                    modifier = Modifier.padding(top = 10.dp).sizeIn(minHeight = 48.dp),
+                ) {
+                    Text(stringResource(R.string.lists_add))
+                }
+            }
+        }
+        PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { actions.refresh(kind) }, modifier = Modifier.weight(1f)) {
+            when (val base = list.base) {
+                Section.Loading -> Skeleton(Modifier.fillMaxWidth().padding(16.dp), lines = 6)
+                is Section.Failed -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MessageState(
+                        icon = Icons.Outlined.ErrorOutline,
+                        title = errorMessage(base.error),
+                        body = "",
+                        actionLabel = stringResource(R.string.retry),
+                        onAction = { actions.refresh(kind) },
+                    )
+                }
+                is Section.Ready -> if (shown.isEmpty()) {
+                    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        if (entries.isEmpty()) {
+                            MessageState(icon = Icons.Outlined.Inbox, title = stringResource(R.string.lists_empty), body = "")
+                        } else {
+                            MessageState(icon = Icons.Outlined.SearchOff, title = stringResource(R.string.lists_no_match), body = "")
+                        }
+                    }
+                } else {
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 80.dp)) {
+                        items(shown, key = { it.domain }) { entry ->
+                            EntryRow(kind, entry, canEdit, actions)
+                            HorizontalDivider()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions: ListsActions) {
+    val shownDomain = displayDomain(entry.domain)
+    val row = @Composable { modifier: Modifier ->
+        ListItem(
+            headlineContent = { MonoText(shownDomain, maxLines = 2) },
+            supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
+            trailingContent = {
+                Switch(
+                    checked = entry.active,
+                    onCheckedChange = if (canEdit) ({ actions.setActive(kind, entry.domain, it) }) else null,
+                    enabled = canEdit,
+                )
+            },
+            modifier = modifier,
+        )
+    }
+    if (!canEdit) {
+        row(Modifier)
+        return
+    }
+    val removeLabel = stringResource(R.string.lists_remove)
+    val state = rememberSwipeToDismissBoxState()
+    SwipeToDismissBox(
+        state = state,
+        backgroundContent = {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
+                contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd,
+            ) {
+                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            }
+        },
+        onDismiss = { actions.remove(kind, entry) },
+    ) {
+        // Swiping is not available to everyone, so removing is also an accessibility action.
+        row(Modifier.semantics { customActions = listOf(CustomAccessibilityAction(removeLabel) { actions.remove(kind, entry); true }) })
+    }
+}
+
+/** The readable form of an entry: `xn--bcher-kva.example` shows as `bücher.example`. */
+private fun displayDomain(ascii: String): String =
+    if (ascii.split('.').none { it.startsWith("xn--") }) {
+        ascii
+    } else {
+        try {
+            IDN.toUnicode(ascii, IDN.USE_STD3_ASCII_RULES)
+        } catch (_: IllegalArgumentException) {
+            ascii
+        }
+    }

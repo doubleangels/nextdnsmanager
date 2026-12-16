@@ -210,6 +210,16 @@ public class NextDnsApi(
             put("active", active)
         }) { }
 
+    /**
+     * Adds back an entry exactly as the API listed it, for undoing a removal.
+     * The ID came from the API, so it is sent as is, even when [DomainName] would reject it.
+     */
+    public suspend fun restoreEntry(profile: ProfileId, kind: ListKind, entry: ListEntry): ApiResult<Unit> =
+        send(HttpMethod.POST, path(profile, kind.wire), buildJsonObject {
+            put("id", entry.domain)
+            put("active", entry.active)
+        }) { }
+
     /** [domain] is the entry's ID exactly as listed, so entries the app cannot parse can still be changed. */
     public suspend fun setEntryActive(profile: ProfileId, kind: ListKind, domain: String, active: Boolean): ApiResult<Unit> =
         patch(profile, listOf(kind.wire, domain), buildJsonObject { put("active", active) })

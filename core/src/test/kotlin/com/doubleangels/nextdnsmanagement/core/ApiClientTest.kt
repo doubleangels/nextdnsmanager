@@ -23,6 +23,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -142,6 +143,19 @@ class ApiClientTest {
         val result = run(ApiRequest(HttpMethod.GET, listOf("profiles", "abc123", "logs"), query = listOf("limit" to "2")))
         assertEquals(ApiResult.Failure(AppError.Rejected(listOf(ApiProblem(ApiErrorCode.BelowMinimum, parameter = "limit")))), result)
         assertEquals("limit=2", server.takeRequest().url.encodedQuery)
+    }
+
+    @Test
+    fun listLimitAndBodySizeProblems() {
+        // Bodies as the API sent them on 2026-12-16.
+        respond(400, """{"errors":[{"code":"listLimitExceeded","list":"denylist","limit":5000}]}""")
+        val full = (run(get("profiles")) as ApiResult.Failure).error as AppError.Rejected
+        assertTrue(full.isListFull)
+        assertEquals(ApiProblem(ApiErrorCode.ListLimitExceeded, limit = 5000), full.problems.single())
+        respond(413, """{"errors":[{"code":"contentTooLarge","limitBytes":1048576}]}""")
+        val large = (run(get("profiles")) as ApiResult.Failure).error as AppError.Rejected
+        assertEquals(ApiErrorCode.ContentTooLarge, large.problems.single().code)
+        assertFalse(large.isListFull)
     }
 
     @Test

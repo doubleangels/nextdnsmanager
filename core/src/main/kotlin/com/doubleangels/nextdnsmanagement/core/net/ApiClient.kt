@@ -277,6 +277,7 @@ public class ApiClient(
                 code = ApiErrorCode.fromWire(code),
                 pointer = (source?.get("pointer") as? JsonPrimitive)?.content,
                 parameter = (source?.get("parameter") as? JsonPrimitive)?.content,
+                limit = (obj["limit"] as? JsonPrimitive)?.takeUnless { it.isString }?.content?.toIntOrNull(),
             )
         }
     }

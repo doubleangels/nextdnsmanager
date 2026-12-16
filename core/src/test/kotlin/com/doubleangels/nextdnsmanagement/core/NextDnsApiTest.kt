@@ -437,6 +437,10 @@ class NextDnsApiTest {
         assertEquals("""{"id":"xn--bcher-kva.example","active":false}""", add.body!!.utf8())
 
         respond(204)
+        run { api.restoreEntry(p, ListKind.Denylist, ListEntry("under_score.example", active = false)) }
+        assertEquals("""{"id":"under_score.example","active":false}""", taken().body!!.utf8())
+
+        respond(204)
         run { api.setEntryActive(p, ListKind.Denylist, "ads.example.com", true) }
         val patch = taken()
         assertEquals("PATCH /profiles/abc123/denylist/ads.example.com", patch.line())

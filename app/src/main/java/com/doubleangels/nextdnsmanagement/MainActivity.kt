@@ -32,7 +32,9 @@ import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.logs.LogsRoute
 import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
 import com.doubleangels.nextdnsmanagement.shell.AppRoot
+import com.doubleangels.nextdnsmanagement.lists.ListsRoute
 import com.doubleangels.nextdnsmanagement.shell.PlaceholderDestination
+import com.doubleangels.nextdnsmanagement.shell.Screen
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
 import com.doubleangels.nextdnsmanagement.shell.KeyError
@@ -94,11 +96,12 @@ class MainActivity : ComponentActivity(), ShellActions {
                 )
             }
             AppTheme {
-                AppRoot(state, online, settings, this) { top, account, profile, modifier ->
-                    when (top) {
-                        TopLevel.Overview -> OverviewRoute(graph, account, profile, modifier)
-                        TopLevel.Logs -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
-                        else -> PlaceholderDestination(top, account, profile, modifier)
+                AppRoot(state, online, settings, this) { screen, account, profile, modifier ->
+                    when (screen) {
+                        Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
+                        Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
+                        Screen.Top(TopLevel.Lists) -> ListsRoute(graph, account, profile, modifier)
+                        else -> PlaceholderDestination(screen, account, profile, modifier)
                     }
                 }
             }

@@ -32,6 +32,9 @@ public sealed interface AppError {
      */
     public data class Rejected(val problems: List<ApiProblem>) : AppError {
         public val isDuplicate: Boolean get() = problems.any { it.code == ApiErrorCode.Duplicate }
+
+        /** True when a list would go over its limit. [ApiProblem.limit] says how many entries it holds. */
+        public val isListFull: Boolean get() = problems.any { it.code == ApiErrorCode.ListLimitExceeded }
     }
 
     /** The response did not match the expected shape. */
@@ -51,6 +54,8 @@ public data class ApiProblem(
     val pointer: String? = null,
     /** Query parameter name, such as `limit`. */
     val parameter: String? = null,
+    /** The limit the request went over, for `listLimitExceeded`. */
+    val limit: Int? = null,
 )
 
 /** Error codes seen in M0.2. Unknown codes are kept so new ones still show something. */
@@ -70,12 +75,16 @@ public sealed interface ApiErrorCode {
     /** A value with the wrong format, such as a Unicode domain where punycode is required. */
     public data object WrongFormat : ApiErrorCode { override val wire: String = "format" }
     public data object RateLimit : ApiErrorCode { override val wire: String = "rateLimit" }
+    /** A denylist or allowlist would go over its limit (5,000 entries in December 2026). */
+    public data object ListLimitExceeded : ApiErrorCode { override val wire: String = "listLimitExceeded" }
+    /** The request body was over the server's size limit (1 MiB). Sent with HTTP 413. */
+    public data object ContentTooLarge : ApiErrorCode { override val wire: String = "contentTooLarge" }
     public data class Unknown(override val wire: String) : ApiErrorCode
 
     public companion object {
         private val known: List<ApiErrorCode> = listOf(
             NotFound, Duplicate, Invalid, Extraneous, NotAllowedValue, TooShort, TooLong,
-            BelowMinimum, AboveMaximum, WrongType, WrongFormat, RateLimit,
+            BelowMinimum, AboveMaximum, WrongType, WrongFormat, RateLimit, ListLimitExceeded, ContentTooLarge,
         )
 
         public fun fromWire(value: String): ApiErrorCode = known.firstOrNull { it.wire == value } ?: Unknown(value)

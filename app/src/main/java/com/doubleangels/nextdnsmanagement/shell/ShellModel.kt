@@ -8,7 +8,11 @@ import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
@@ -29,6 +33,15 @@ enum class TopLevel(@param:StringRes val label: Int, val icon: ImageVector, val 
     AppSettings(R.string.nav_app_settings, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
 
+/** The parts of a profile under the Profile destination (section 9.2). */
+enum class ProfileSection(@param:StringRes val label: Int, @param:StringRes val description: Int, val icon: ImageVector) {
+    Setup(R.string.section_setup, R.string.section_setup_body, Icons.Outlined.Dns),
+    Security(R.string.section_security, R.string.section_security_body, Icons.Outlined.Security),
+    Privacy(R.string.section_privacy, R.string.section_privacy_body, Icons.Outlined.VisibilityOff),
+    ParentalControl(R.string.section_parental, R.string.section_parental_body, Icons.Outlined.FamilyRestroom),
+    Settings(R.string.section_settings, R.string.section_settings_body, Icons.Outlined.Tune),
+}
+
 /** A screen on the back stack. [top] is the navigation item it belongs to. */
 sealed interface Screen {
     val top: TopLevel
@@ -37,6 +50,10 @@ sealed interface Screen {
     data object ManageAccounts : Screen { override val top: TopLevel = TopLevel.AppSettings }
     data object AddAccount : Screen { override val top: TopLevel = TopLevel.AppSettings }
     data class ReplaceKey(val account: AccountId) : Screen { override val top: TopLevel = TopLevel.AppSettings }
+    data class Section(val section: ProfileSection) : Screen { override val top: TopLevel = TopLevel.Profile }
+
+    /** True for screens that show the selected profile, with the account and profile switchers. */
+    val showsProfile: Boolean get() = (this is Top && top != TopLevel.AppSettings) || this is Section
 
     companion object {
         /** A string form for the saved instance state. Account IDs are random and reveal nothing. */
@@ -45,12 +62,14 @@ sealed interface Screen {
             ManageAccounts -> "manage"
             AddAccount -> "add"
             is ReplaceKey -> "replace:${screen.account.value}"
+            is Section -> "section:${screen.section.name}"
         }
 
         fun decode(text: String): Screen? = when {
             text.startsWith("top:") -> TopLevel.entries.firstOrNull { it.name == text.removePrefix("top:") }?.let(::Top)
             text == "manage" -> ManageAccounts
             text == "add" -> AddAccount
+            text.startsWith("section:") -> ProfileSection.entries.firstOrNull { it.name == text.removePrefix("section:") }?.let(::Section)
             text.startsWith("replace:") -> AccountId.parse(text.removePrefix("replace:")).valueOrNull()?.let(::ReplaceKey)
             else -> null
         }

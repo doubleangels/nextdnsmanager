@@ -76,13 +76,13 @@ val LocalCanEdit = compositionLocalOf { true }
  * Draws a profile destination once the selected profile is known. The activity
  * supplies the real screens. Previews and tests use [PlaceholderDestination].
  */
-typealias ProfileDestination = @Composable (destination: TopLevel, account: AccountId, profile: ProfileSummary, modifier: Modifier) -> Unit
+typealias ProfileDestination = @Composable (screen: Screen, account: AccountId, profile: ProfileSummary, modifier: Modifier) -> Unit
 
-/** Profile screens not yet rebuilt (M12 to M15) show this. */
-val PlaceholderDestination: ProfileDestination = { destination, _, _, modifier ->
+/** Profile screens not yet rebuilt (M13 to M15) show this. */
+val PlaceholderDestination: ProfileDestination = { screen, _, _, modifier ->
     Box(modifier, contentAlignment = Alignment.Center) {
         MessageState(
-            icon = destination.icon,
+            icon = if (screen is Screen.Section) screen.section.icon else screen.top.icon,
             title = stringResource(R.string.placeholder_title),
             body = stringResource(R.string.placeholder_body),
         )
@@ -203,7 +203,7 @@ private fun ScreenContent(
     back: () -> Unit,
     home: () -> Unit,
 ) {
-    val profileScreen = screen is Screen.Top && screen.top != TopLevel.AppSettings
+    val profileScreen = screen.showsProfile
     val role = state.role
     val canEdit = role?.canEdit ?: true
     val title = when (screen) {
@@ -211,6 +211,7 @@ private fun ScreenContent(
         Screen.ManageAccounts -> stringResource(R.string.accounts_manage)
         Screen.AddAccount -> stringResource(R.string.accounts_add)
         is Screen.ReplaceKey -> stringResource(R.string.accounts_replace_key)
+        is Screen.Section -> stringResource(screen.section.label)
     }
     Scaffold(
         topBar = {
@@ -241,8 +242,10 @@ private fun ScreenContent(
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
                         TopLevel.AppSettings -> AppSettingsScreen(settings, actions, onManageAccounts = { open(Screen.ManageAccounts) }, modifier)
-                        else -> ProfileContent(screen.top, state, actions, destination, modifier)
+                        TopLevel.Profile -> ProfileHub(onOpen = { open(Screen.Section(it)) }, modifier)
+                        else -> ProfileContent(screen, state, actions, destination, modifier)
                     }
+                    is Screen.Section -> ProfileContent(screen, state, actions, destination, modifier)
                     Screen.ManageAccounts -> ManageAccountsScreen(
                         state,
                         actions,
@@ -281,7 +284,7 @@ private fun Banner(text: String, color: Color) {
 
 /** Waits for the profiles, then hands the selected one to [destination]. */
 @Composable
-private fun ProfileContent(top: TopLevel, state: SessionState.Active, actions: ShellActions, destination: ProfileDestination, modifier: Modifier) {
+private fun ProfileContent(screen: Screen, state: SessionState.Active, actions: ShellActions, destination: ProfileDestination, modifier: Modifier) {
     when (val profiles = state.profiles) {
         Profiles.Loading -> Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         is Profiles.Failed -> Box(modifier, contentAlignment = Alignment.Center) {
@@ -300,7 +303,7 @@ private fun ProfileContent(top: TopLevel, state: SessionState.Active, actions: S
                     MessageState(icon = Icons.Outlined.CloudOff, title = stringResource(R.string.no_profiles), body = "")
                 }
             } else {
-                destination(top, state.account.id, selected, modifier)
+                destination(screen, state.account.id, selected, modifier)
             }
         }
     }

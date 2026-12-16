@@ -175,6 +175,22 @@ class AppFlowTest {
     }
 
     @Test
+    fun listsFailOfflineAndTheProfileHubOpensSections() {
+        launch()
+        signIn()
+        click(str(R.string.tab_lists))
+        // Both lists fail as offline, so adding is not possible yet.
+        waitForText(str(R.string.error_offline))
+        click(str(R.string.tab_profile))
+        click(str(R.string.section_security))
+        rule.onNode(hasText(str(R.string.tab_profile)) and hasClickAction()).assertIsSelected()
+        scenario?.recreate()
+        waitForText(str(R.string.section_security))
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitForText(str(R.string.section_privacy_body))
+    }
+
+    @Test
     fun addsSwitchesRenamesAndRemovesAccounts() {
         launch()
         signIn()
