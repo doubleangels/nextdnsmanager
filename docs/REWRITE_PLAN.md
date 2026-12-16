@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M10 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M11 is next.
+Status: **M0.1, M0.2 and M1 to M11 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M12 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -653,6 +653,21 @@ Notes from M8:
 | M13 | Lists, security, privacy and parental parity | Live catalogs, TLD picker, recreation schedule, typed toggles, list limits |
 | M14 | Setup parity | Private DNS status reading (section 6.5), endpoints, Private DNS guidance including the "configured but not working" state ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)), linked IP, DDNS, guides |
 | M15 | Settings and profile parity | Retention, location, CA status, age verification (stored as `bav`), rewrites, sharing, create, duplicate, delete, leave, role awareness |
+
+Progress: M11 done on 2026-12-16.
+
+Notes from M11:
+
+- `OverviewLoader` in `:core` loads 13 breakdowns and the status series with at most four requests at a time (section 6.3) and emits after each one, so every card fills in as it arrives and fails on its own with its own retry. A refresh keeps the old values on screen until the new ones land. GET retries stay in the client.
+- Filters: 24h, 7d, 30d and 90d as segmented buttons, plus a date range picker for a custom range of up to two years back. A custom range runs from local midnight of the first day to the end of the last day, or now, with a bucket size that keeps the chart at 60 points or fewer. The device filter narrows every card except the device list that feeds it. "Group by root domain" sends `root=true` to the two domain lists only, because the API answers 400 to parameters it does not know.
+- Reason drill-down: tapping a block reason opens a sheet with the domains it blocked. It uses `GET /analytics/domains?status=blocked&reason=<id>`, which is undocumented. It was checked against the test account on 2026-12-16: `reason=denylist` returned no rows and the recommended blocklist returned its one blocked domain ([API_VERIFICATION.md](API_VERIFICATION.md)).
+- Client IPs show the ISP, city and country, with VPN and cellular tags. Devices without an ID read "Unidentified devices".
+- The device filter sits in the Overview's filter row, not the top bar (section 9.2). The top bar already holds the account and profile switchers, and a filter that only applies to analytics belongs next to the range. Logs (M12) gets its own.
+- `OverviewViewModel` lives as long as the activity, so moving between destinations does not reload. It reloads when the Overview comes back after a minute or more, starts from nothing on another profile or account, and drops everything when the session leaves `Active` (lock, sign-out, rejected key). Requests run in the account's scope, so a switch cancels them.
+- The chart is drawn on a `Canvas`. TalkBack reads a summary instead (total, blocked, busiest interval). The table view comes in M21. Bars always carry the count as text.
+- Errors on screen come from `errorMessage(AppError)`, which maps every error to a short translated message. Raw exception text never reaches the UI.
+- The first device test run found a real bug from M9: Navigation 3 keeps each entry's content lambda, so screens kept the session state from when they were opened, and an account switch left the old account on screen. Entries now read the shell's inputs through `rememberUpdatedState`. Device tests dump every window's semantics tree on a timeout, since CI keeps no screenshots.
+- The shell takes a `ProfileDestination` slot, so the activity supplies real screens and previews keep the placeholder. Device tests now pass an `ApiClient` pointed at a closed local port, so fake keys never reach NextDNS and every analytics call fails as offline. A new UI test checks that sections fail on their own and that filters stay usable. Three screenshot references cover the phone, a filtered dark tablet with three columns, and loading, empty and failed cards.
 
 ### Stage 5. Android extras requested by the community
 

@@ -91,7 +91,7 @@ Account endpoints return a bare `403 Forbidden` body that is not JSON. A path co
 
 ### Analytics
 
-All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`, `to`, `device`, `status` and `root` parameters were accepted.
+All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`, `to`, `device`, `status` and `root` parameters were accepted. Unknown parameters answer 400 with `extraneous`. Checked again on 2026-12-16 for M11: `domains` also takes an undocumented `reason` parameter that narrows to one blocking reason, `root=true` is accepted on `domains`, and `logs` rejects `reason`.
 
 | Path | Item shape |
 |---|---|

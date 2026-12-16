@@ -94,7 +94,7 @@ class AppFlowTest {
     private fun signIn(key: String = FakeDirectory.OWNER) {
         waitForText(str(R.string.onboarding_title))
         enterKey(key, str(R.string.onboarding_continue))
-        waitForText(str(R.string.placeholder_title))
+        waitForText(str(R.string.overview_queries_over_time))
     }
 
     private fun openManageAccounts() {
@@ -123,7 +123,7 @@ class AppFlowTest {
         enterKey(FakeDirectory.REJECTED, str(R.string.onboarding_continue))
         waitForText(str(R.string.onboarding_invalid_key))
         enterKey(FakeDirectory.OWNER, str(R.string.onboarding_continue))
-        waitForText(str(R.string.placeholder_title))
+        waitForText(str(R.string.overview_queries_over_time))
         waitForText("Home")
     }
 
@@ -139,6 +139,21 @@ class AppFlowTest {
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
         rule.onNode(hasText(str(R.string.tab_overview)) and hasClickAction()).assertIsSelected()
+    }
+
+    @Test
+    fun overviewSectionsFailOnTheirOwnAndOfferARetry() {
+        launch()
+        signIn()
+        // The test API is unreachable, so every section fails as offline, each with its own retry.
+        waitForText(str(R.string.error_offline))
+        assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
+        // Filters stay usable while sections fail.
+        click(str(R.string.overview_group_root))
+        rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsSelected()
+        click(str(R.string.range_day))
+        rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
+        waitForText(str(R.string.error_offline))
     }
 
     @Test
@@ -190,7 +205,7 @@ class AppFlowTest {
         app.graph.session.onForeground()
         waitForText(str(R.string.key_rejected, "Home"))
         enterKey(FakeDirectory.OWNER_ROTATED, str(R.string.accounts_replace_key))
-        waitForText(str(R.string.placeholder_title))
+        waitForText(str(R.string.overview_queries_over_time))
         waitForNoText(str(R.string.key_rejected, "Home"))
     }
 

@@ -7,10 +7,13 @@ import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.model.Role
+import com.doubleangels.nextdnsmanagement.core.net.ApiClient
+import com.doubleangels.nextdnsmanagement.core.net.ApiHosts
 import com.doubleangels.nextdnsmanagement.core.net.ApiResult
 import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** Starts [TestApplication] instead of the real one. */
 class TestRunner : AndroidJUnitRunner() {
@@ -18,9 +21,21 @@ class TestRunner : AndroidJUnitRunner() {
         super.newApplication(cl, TestApplication::class.java.name, context)
 }
 
-/** The real app with [FakeDirectory] in place of the NextDNS API. The vault is the real Keystore vault. */
+/**
+ * The real app with [FakeDirectory] in place of the NextDNS API. The vault is the
+ * real Keystore vault. Every other API call goes to a closed local port and fails
+ * as offline, so fake keys never reach NextDNS.
+ */
 class TestApplication : NextDnsApplication() {
-    override fun createGraph(): AppGraph = AppGraph(this, FakeDirectory)
+    override fun createGraph(): AppGraph = AppGraph(
+        this,
+        FakeDirectory,
+        ApiClient(
+            baseUrl = "http://127.0.0.1:9/".toHttpUrl(),
+            hosts = ApiHosts(setOf("127.0.0.1"), requireHttps = false),
+            maxRetries = 0,
+        ),
+    )
 }
 
 /**

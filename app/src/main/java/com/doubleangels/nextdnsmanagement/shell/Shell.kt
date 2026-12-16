@@ -35,6 +35,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,9 +56,12 @@ import com.doubleangels.nextdnsmanagement.accounts.AccountSwitcher
 import com.doubleangels.nextdnsmanagement.accounts.AddAccountScreen
 import com.doubleangels.nextdnsmanagement.accounts.ManageAccountsScreen
 import com.doubleangels.nextdnsmanagement.accounts.ReplaceKeyScreen
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
+import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.SessionState
 import com.doubleangels.nextdnsmanagement.design.components.MessageState
+import com.doubleangels.nextdnsmanagement.design.components.errorMessage
 import com.doubleangels.nextdnsmanagement.onboarding.OnboardingScreen
 import com.doubleangels.nextdnsmanagement.onboarding.SessionOnlyNotice
 import com.doubleangels.nextdnsmanagement.onboarding.UpgradeScreen
@@ -68,9 +72,32 @@ import com.doubleangels.nextdnsmanagement.onboarding.UpgradeScreen
  */
 val LocalCanEdit = compositionLocalOf { true }
 
+/**
+ * Draws a profile destination once the selected profile is known. The activity
+ * supplies the real screens. Previews and tests use [PlaceholderDestination].
+ */
+typealias ProfileDestination = @Composable (destination: TopLevel, account: AccountId, profile: ProfileSummary, modifier: Modifier) -> Unit
+
+/** Profile screens not yet rebuilt (M12 to M15) show this. */
+val PlaceholderDestination: ProfileDestination = { destination, _, _, modifier ->
+    Box(modifier, contentAlignment = Alignment.Center) {
+        MessageState(
+            icon = destination.icon,
+            title = stringResource(R.string.placeholder_title),
+            body = stringResource(R.string.placeholder_body),
+        )
+    }
+}
+
 /** Everything the window shows, chosen by the session state. */
 @Composable
-fun AppRoot(state: SessionState, online: Boolean, settings: AppSettingsState, actions: ShellActions) {
+fun AppRoot(
+    state: SessionState,
+    online: Boolean,
+    settings: AppSettingsState,
+    actions: ShellActions,
+    destination: ProfileDestination = PlaceholderDestination,
+) {
     when (state) {
         // The platform splash stays up while the vault is read, so this frame is never seen.
         SessionState.Initializing -> Surface(Modifier.fillMaxSize()) {}
@@ -82,7 +109,7 @@ fun AppRoot(state: SessionState, online: Boolean, settings: AppSettingsState, ac
         }
         is SessionState.Locked -> LockScreen(state.canUnlock, actions::unlock, actions::signOutAndWipe)
         is SessionState.KeyRejected -> KeyRejectedScreen(state, actions)
-        is SessionState.Active -> MainShell(state, online, settings, actions)
+        is SessionState.Active -> MainShell(state, online, settings, actions, destination = destination)
     }
 }
 
@@ -109,6 +136,7 @@ fun MainShell(
     settings: AppSettingsState,
     actions: ShellActions,
     initial: List<Screen> = listOf(OVERVIEW),
+    destination: ProfileDestination = PlaceholderDestination,
 ) {
     val backStack = rememberSaveable(saver = BackStackSaver) { stackOf(initial) }
     val current = backStack.last()
@@ -139,12 +167,20 @@ fun MainShell(
             }
         },
     ) {
+        // NavDisplay keeps each entry's content lambda for as long as the entry lives, so
+        // values captured directly would go stale: an account switch would leave the old
+        // account on screen. Entries read the latest values through these instead.
+        val latestState by rememberUpdatedState(state)
+        val latestOnline by rememberUpdatedState(online)
+        val latestSettings by rememberUpdatedState(settings)
+        val latestActions by rememberUpdatedState(actions)
+        val latestDestination by rememberUpdatedState(destination)
         NavDisplay(
             backStack = backStack,
             onBack = { back() },
             entryProvider = { screen ->
                 NavEntry(screen, contentKey = Screen.encode(screen)) {
-                    ScreenContent(screen, state, online, settings, actions, open = ::open, back = ::back) {
+                    ScreenContent(screen, latestState, latestOnline, latestSettings, latestActions, latestDestination, open = ::open, back = ::back) {
                         backStack.clear()
                         backStack.add(OVERVIEW)
                     }
@@ -162,6 +198,7 @@ private fun ScreenContent(
     online: Boolean,
     settings: AppSettingsState,
     actions: ShellActions,
+    destination: ProfileDestination,
     open: (Screen) -> Unit,
     back: () -> Unit,
     home: () -> Unit,
@@ -204,7 +241,7 @@ private fun ScreenContent(
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
                         TopLevel.AppSettings -> AppSettingsScreen(settings, actions, onManageAccounts = { open(Screen.ManageAccounts) }, modifier)
-                        else -> ProfileContent(screen.top, state.profiles, actions, modifier)
+                        else -> ProfileContent(screen.top, state, actions, destination, modifier)
                     }
                     Screen.ManageAccounts -> ManageAccountsScreen(
                         state,
@@ -242,27 +279,28 @@ private fun Banner(text: String, color: Color) {
     }
 }
 
-/** Profile screens are rebuilt in M11 to M15. Until then each one shows a placeholder. */
+/** Waits for the profiles, then hands the selected one to [destination]. */
 @Composable
-private fun ProfileContent(destination: TopLevel, profiles: Profiles, actions: ShellActions, modifier: Modifier) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        when (profiles) {
-            Profiles.Loading -> CircularProgressIndicator()
-            is Profiles.Failed -> MessageState(
+private fun ProfileContent(top: TopLevel, state: SessionState.Active, actions: ShellActions, destination: ProfileDestination, modifier: Modifier) {
+    when (val profiles = state.profiles) {
+        Profiles.Loading -> Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        is Profiles.Failed -> Box(modifier, contentAlignment = Alignment.Center) {
+            MessageState(
                 icon = Icons.Outlined.ErrorOutline,
                 title = stringResource(R.string.profiles_failed),
-                body = "",
+                body = errorMessage(profiles.error),
                 actionLabel = stringResource(R.string.retry),
                 onAction = actions::refreshProfiles,
             )
-            is Profiles.Ready -> if (profiles.list.isEmpty()) {
-                MessageState(icon = Icons.Outlined.CloudOff, title = stringResource(R.string.no_profiles), body = "")
+        }
+        is Profiles.Ready -> {
+            val selected = profiles.selected
+            if (selected == null) {
+                Box(modifier, contentAlignment = Alignment.Center) {
+                    MessageState(icon = Icons.Outlined.CloudOff, title = stringResource(R.string.no_profiles), body = "")
+                }
             } else {
-                MessageState(
-                    icon = destination.icon,
-                    title = stringResource(R.string.placeholder_title),
-                    body = stringResource(R.string.placeholder_body),
-                )
+                destination(top, state.account.id, selected, modifier)
             }
         }
     }

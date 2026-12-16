@@ -292,4 +292,30 @@
     <string name="accounts_name_invalid">Enter a name of up to 64 characters.</string>
     <string name="navigate_back">Back</string>
     <string name="view_only">View only. Your role on this profile does not allow changes.</string>
+    <!-- Errors and Overview (M11) -->
+    <string name="error_offline">No connection. Check your network and try again.</string>
+    <string name="error_timeout">NextDNS took too long to answer. Try again.</string>
+    <string name="error_tls">A secure connection could not be made. Check the date and time, or sign in to the Wi-Fi network.</string>
+    <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
+    <string name="error_server">NextDNS had a problem (%1$d). Try again later.</string>
+    <string name="error_key_rejected">NextDNS refused the API key.</string>
+    <string name="error_not_found">NextDNS could not find this.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="overview_range">Time range</string>
+    <string name="overview_range_custom">Pick a date range</string>
+    <string name="overview_range_clear">Back to the last 7 days</string>
+    <string name="overview_range_apply">Apply</string>
+    <string name="overview_all_devices">All devices</string>
+    <string name="overview_device_named">Device: %1$s</string>
+    <string name="overview_group_root">Group by root domain</string>
+    <string name="overview_blocked_domains">Blocked domains</string>
+    <string name="overview_client_ips">Client IPs</string>
+    <string name="overview_vpn">VPN</string>
+    <string name="overview_cellular">Cellular</string>
+    <string name="overview_tap_reason">Tap a reason to see what it blocked</string>
+    <string name="overview_reason_blocked">Domains blocked by this reason</string>
+    <string name="overview_blocked_share">%1$s of all queries</string>
+    <string name="overview_chart_summary">%1$s queries in this period, %2$s of them blocked. The busiest interval started %3$s with %4$s queries.</string>
+    <string name="overview_others">Others</string>
+    <string name="overview_row">%1$s, %2$s queries</string>
 </resources>

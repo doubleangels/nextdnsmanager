@@ -19,14 +19,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
-/** Manual dependency injection. One instance per process, owned by [NextDnsApplication]. */
-class AppGraph(context: Context, directory: ProfileDirectory? = null) {
+/**
+ * Manual dependency injection. One instance per process, owned by [NextDnsApplication].
+ * Device tests pass their own [directory] and [apiClient], so no test ever calls NextDNS.
+ */
+class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient: ApiClient? = null) {
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences: AppPreferences = AppPreferences(context)
     val deviceAuth: DeviceAuth = DeviceAuth(context)
     val connectivity: Connectivity = Connectivity(context)
     val locales: AppLocales = AppLocales(context)
-    val api: ApiClient = ApiClient(
+    val api: ApiClient = apiClient ?: ApiClient(
         baseUrl = "https://api.nextdns.io/".toHttpUrl(),
         userAgent = "NextDNSManager/${BuildConfig.VERSION_NAME}",
     )

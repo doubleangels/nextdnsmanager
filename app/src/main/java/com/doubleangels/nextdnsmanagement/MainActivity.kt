@@ -29,7 +29,10 @@ import com.doubleangels.nextdnsmanagement.core.validation.Validation
 import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.platform.auth.AuthResult
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
+import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
 import com.doubleangels.nextdnsmanagement.shell.AppRoot
+import com.doubleangels.nextdnsmanagement.shell.PlaceholderDestination
+import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
 import com.doubleangels.nextdnsmanagement.shell.KeyError
 import com.doubleangels.nextdnsmanagement.shell.ShellActions
@@ -90,7 +93,12 @@ class MainActivity : ComponentActivity(), ShellActions {
                 )
             }
             AppTheme {
-                AppRoot(state, online, settings, this)
+                AppRoot(state, online, settings, this) { top, account, profile, modifier ->
+                    when (top) {
+                        TopLevel.Overview -> OverviewRoute(graph, account, profile, modifier)
+                        else -> PlaceholderDestination(top, account, profile, modifier)
+                    }
+                }
             }
         }
     }

@@ -52,6 +52,8 @@ public data class AnalyticsQuery(
     val to: String? = null,
     val device: String? = null,
     val status: String? = null,
+    /** A blocking reason ID such as `blocklist:nextdns-recommended`. Undocumented, verified in M11. */
+    val reason: String? = null,
     val root: Boolean = false,
     val limit: Int? = null,
     val cursor: String? = null,
@@ -321,6 +323,7 @@ public class NextDnsApi(
         query.to?.let { add("to" to it) }
         query.device?.let { add("device" to it) }
         query.status?.let { add("status" to it) }
+        query.reason?.let { add("reason" to it) }
         if (query.root) add("root" to "true")
         query.limit?.let { add("limit" to it.toString()) }
         query.cursor?.let { add("cursor" to it) }
