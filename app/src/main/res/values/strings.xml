@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!--
+    Strings of the legacy screens are kept, with their translations, until the screens that
+    reuse them are rebuilt (M10 to M15). Leftovers are removed at the string freeze (M23).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">App Lock</string>
     <string name="app_lock_confirm_action">Use biometric or device credentials to confirm this action</string>
     <string name="app_lock_instructions">Require biometrics or PIN to access this app.</string>
@@ -25,8 +29,6 @@
     <string name="unlock_description">Authenticate to access and change your settings.</string>
     <string name="unlock_title">Unlock</string>
     <string name="version">Version</string>
-    <string name="whitelist_domains">If you enable Sentry, please whitelist these domains in your NextDNS configuration.</string>
-    <string name="whitelist_instructions">Please consider opting in to Sentry error tracking. This doesn\'t collect any personal information and helps me make the app better.</string>
 
     <!-- Common -->
     <string name="add">Add</string>
@@ -216,11 +218,41 @@
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_dynamic_color_help">Use colors from your wallpaper.</string>
     <string name="settings_security_privacy">Security and privacy</string>
-    <string name="settings_error_reporting">Error reporting</string>
     <string name="settings_account">Account</string>
     <string name="settings_api_key">API key</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_confirm">Remove the API key from this device? Your NextDNS settings are not changed.</string>
     <string name="settings_tools">Tools</string>
     <string name="settings_about">About</string>
+
+    <!-- Shell (M9) -->
+    <string name="nav_app_settings">App settings</string>
+    <string name="placeholder_title">Being rebuilt</string>
+    <string name="placeholder_body">This screen returns in a later update of the new app.</string>
+    <string name="offline">You\'re offline</string>
+    <string name="lock_locked">NextDNS Manager is locked</string>
+    <string name="lock_no_screen_lock">This device no longer has a screen lock, so the app can\'t be unlocked. Sign out and wipe to remove the stored keys, then add your API key again.</string>
+    <string name="lock_now">Lock now</string>
+    <string name="lock_timeout">Lock after leaving the app</string>
+    <string name="lock_timeout_immediately">Immediately</string>
+    <string name="lock_timeout_30s">After 30 seconds</string>
+    <string name="lock_timeout_1m">After 1 minute</string>
+    <string name="lock_timeout_5m">After 5 minutes</string>
+    <string name="lock_timeout_15m">After 15 minutes</string>
+    <string name="lock_needs_screen_lock">Set up a screen lock on this device to use app lock.</string>
+    <string name="sign_out_wipe">Sign out and wipe</string>
+    <string name="sign_out_wipe_confirm">Remove every stored API key and app setting from this device? Your NextDNS settings are not changed.</string>
+    <string name="storage_corrupt">The data stored on this device can\'t be read.</string>
+    <string name="storage_key_invalidated">The screen lock on this device changed, so the stored API keys can no longer be decrypted.</string>
+    <string name="storage_device_locked">Unlock your device to continue.</string>
+    <string name="storage_unavailable">This device has no secure storage for API keys.</string>
+    <string name="storage_recover">Sign out and wipe to start again. Your NextDNS settings are not changed.</string>
+    <string name="key_rejected">NextDNS no longer accepts the API key of %1$s.</string>
+    <string name="profiles_failed">Profiles could not be loaded.</string>
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="onboarding_key_label">API key</string>
+    <string name="onboarding_key_format">An API key is 16 to 128 letters, digits, hyphens or underscores.</string>
+    <string name="onboarding_failed">NextDNS could not be reached. Check your connection and try again.</string>
+    <string name="onboarding_storage_failed">The API key could not be stored on this device.</string>
 </resources>

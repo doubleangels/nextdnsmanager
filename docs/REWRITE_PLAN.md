@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M8 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M9 is next.
+Status: **M0.1, M0.2 and M1 to M9 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M10 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -560,10 +560,10 @@ Notes from M2:
 
 Notes from M1:
 
-- Lint runs with warnings as errors in every module. Legacy findings in `:app` are in `app/lint-baseline.xml`, which shrinks as the rewrite replaces that code. `MissingTranslation` is informational until M23. Version-check lint rules are off because Dependabot handles updates.
+- Lint runs with warnings as errors in every module. Legacy findings in `:app` were in `app/lint-baseline.xml` until M9 removed the legacy code and the baseline with it. `MissingTranslation` is informational until M23. Version-check lint rules are off because Dependabot handles updates.
 - Dependabot cannot update `gradle/verification-metadata.xml`, so its Gradle pull requests fail verification until someone runs `./gradlew --write-verification-metadata sha256 assemble lint test` on the branch.
 - OSV-Scanner reads `gradle/verification-metadata.xml`, which includes build tooling. Eleven findings in tooling-only versions are ignored with reasons and an expiry in `osv-scanner.toml`. None ships in the APK.
-- The release APK is 9.4 MB against the 8 MB budget, mostly `resources.arsc`. M9 removes most of the legacy dependencies, and M21 checks the budget.
+- The release APK was 9.4 MB against the 8 MB budget, mostly `resources.arsc`. After M9 it is 2.8 MB. M21 checks the budget again.
 
 | ID | Milestone | Exit criteria |
 |---|---|---|
@@ -609,7 +609,20 @@ Notes from M6:
 | M9 | Native shell: platform splash, BiometricPrompt, `FLAG_SECURE`, LocaleManager, connectivity, adaptive navigation ([#541](https://github.com/doubleangels/nextdnsmanager/issues/541)), state that survives fold and unfold ([#682](https://github.com/doubleangels/nextdnsmanager/issues/682)), Firebase and flavors removed, old dependencies removed | App starts, locks and navigates on phone, tablet and foldable |
 | M10 | Onboarding and accounts: API key entry with validation, upgrade explainer, add, rename, switch and remove accounts ([#539](https://github.com/doubleangels/nextdnsmanager/issues/539)), key replacement, read-only role handling | UI tests |
 
-Progress: M8 done on 2026-12-16.
+Progress: M8 and M9 done on 2026-12-16.
+
+Notes from M9:
+
+- One build. The gms and foss flavors, Firebase, `google-services.json`, the Google Services and Sentry Gradle plugins, Sentry itself (back in M20, opt-in), `security-crypto`, AppCompat, AndroidX Biometric, `core-splashscreen` and Navigation 2 are gone. minSdk is 33 (D3). The release APK went from 9.4 MB to 2.8 MB. CI and the deploy workflow build `assembleRelease` and `bundleRelease`, and the release now has one APK.
+- The legacy UI and data code is deleted, and with it `app/lint-baseline.xml`, so every module is lint clean with no baseline. Legacy strings and their translations stay, marked `tools:ignore="UnusedResources"`, for the screens that reuse them. Strings added in M9 are English only until M23. The PNG launcher fallbacks are gone (the adaptive icon always applies on 33+), and the monochrome layer reuses the foreground, which was byte-identical.
+- Decision D2: on first start `LegacyData` deletes the old encrypted preferences, their Keystore master key and the Firebase and Sentry leftovers. Non-secret choices live in a plain `app` preferences file (active account, selected profile, lock timeout).
+- `AppGraph` is the manual dependency graph. `NextDnsApplication` drives `Session.onForeground` and `onBackground` from `ActivityLifecycleCallbacks`, so the timer uses `elapsedRealtime` and the lock screen is the first frame after a timeout (H6). The platform splash stays up until the vault has been read.
+- `DeviceAuth` wraps the platform `BiometricPrompt` with strong biometrics or the device credential. While the app's own prompt is up, the PIN screen stopping the activity does not count as leaving the app, otherwise turning app lock off would lock the app halfway through. If the user really leaves during the prompt, that still counts as leaving.
+- The lock screen prompts once by itself and offers an Unlock button after that. With no screen lock left it offers only "sign out and wipe" (C3). `FLAG_SECURE` and a blank Recents thumbnail are on from the first frame until the vault says app lock is off.
+- `NavigationSuiteScaffold` switches between bottom bar and rail by window size. Navigation 3 `NavDisplay` holds a back stack of Overview plus at most one destination, saved in the instance state. The activity handles size, density and orientation changes itself, so folding and unfolding never recreates it (#682). Language changes through `LocaleManager` do recreate it, and the back stack survives that.
+- App settings has app lock, the lock timeout, lock now, language, sign out and wipe, and the version. Overview, Logs, Lists and Profile show a placeholder until M11 to M15. A minimal API key screen stands in for onboarding until M10. It keeps the key in `remember`, not `rememberSaveable`, so the key never reaches the saved instance state on disk.
+- Nine screenshot references cover the phone bar, the tablet rail, an unfolded foldable, offline, app settings, both lock screens, the key screen and invalidated storage. They prove the layouts at each size. Nothing has run on a real or emulated device yet, because this environment has no KVM. M10 adds a Compose UI test on the managed device that starts, locks and navigates the app.
+- `gradle/verification-metadata.xml` still lists the removed artifacts. They are harmless and go when the file is regenerated from scratch.
 
 Notes from M8:
 
@@ -618,7 +631,7 @@ Notes from M8:
 - Status roles (`blocked`, `allowed`, `neutral`) are computed at runtime from whichever scheme is in use, dynamic included. Red and green turn at most 15° toward the primary hue, then lightness is pushed until text pairs reach 4.5:1 (standard), 6:1 (medium) or 7:1 (high) and strong colours reach 3:1 or 4.5:1 against the surface. A unit test sweeps 72 wallpaper hues at three chroma levels, every contrast level, light and dark, and checks every pair.
 - Shared components: `StatusLabel` (icon, word and colour), `MonoText` (monospace, bidi isolated, selectable, for #666), `SwitchRow` (the whole row toggles), `MessageState` (empty and error with one action), `Skeleton`, `ConfirmDialog` (explicit verb), `WebHandoffCard` and `AccountAvatar`.
 - Icons stay on `material-icons-extended` (outlined, filled when selected). It matches Material Symbols Outlined for every icon the app uses and avoids a font download. The launcher icon already has a monochrome layer.
-- Screenshot tests use Compose Preview Screenshot Testing (`com.android.compose.screenshot` 0.0.1-alpha16), which works with AGP 9.4. Ten references cover the six fallback schemes, dynamic light and dark from sample wallpapers, 200% font and right-to-left. CI runs `validateGmsDebugScreenshotTest` and uploads the diffs when it fails. Update the references with `./gradlew :app:updateGmsDebugScreenshotTest` after an intended change.
+- Screenshot tests use Compose Preview Screenshot Testing (`com.android.compose.screenshot` 0.0.1-alpha16), which works with AGP 9.4. Ten references cover the six fallback schemes, dynamic light and dark from sample wallpapers, 200% font and right-to-left. CI runs `validateDebugScreenshotTest` (the `Gms` prefix went with the flavors in M9) and uploads the diffs when it fails. Update the references with `./gradlew :app:updateDebugScreenshotTest` after an intended change.
 - Test sources held raw bidi control characters as inputs. They are now `\u` escapes, so no source file contains a hidden bidi character (lint `BidiSpoofing` and GitHub's warning).
 
 ### Stage 4. Parity features

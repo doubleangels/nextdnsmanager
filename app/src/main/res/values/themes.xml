@@ -1,17 +1,15 @@
 <resources>
 
-    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/main</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/AppTheme</item>
-    </style>
-
-    <!-- The UI is Jetpack Compose with Material 3; this theme only covers the window. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/main</item>
+    <!--
+        The UI is Jetpack Compose with Material 3. This theme covers the window and the
+        platform splash screen (API 31+), which stays up until the vault has been read.
+    -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/main</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/window</item>
     </style>
 
 </resources>

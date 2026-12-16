@@ -131,7 +131,7 @@ fun MessageState(
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (actionLabel != null) {
             Spacer(Modifier.height(4.dp))
             FilledTonalButton(onClick = onAction, modifier = Modifier.sizeIn(minHeight = 48.dp)) { Text(actionLabel) }
@@ -192,7 +192,7 @@ fun WebHandoffCard(title: String, body: String, linkLabel: String, onOpen: () ->
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = onOpen, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                 Text(linkLabel)
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))

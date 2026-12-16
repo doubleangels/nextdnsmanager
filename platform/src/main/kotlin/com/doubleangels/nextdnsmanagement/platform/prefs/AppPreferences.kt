@@ -1,0 +1,59 @@
+package com.doubleangels.nextdnsmanagement.platform.prefs
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
+import com.doubleangels.nextdnsmanagement.core.model.ProfileId
+import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
+import com.doubleangels.nextdnsmanagement.core.session.SessionPreferences
+import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
+
+/**
+ * Non-secret choices in a plain preferences file. Nothing here identifies the user:
+ * account IDs are random and profile IDs mean nothing without the key, which lives
+ * only in the vault. Values that fail to parse read as unset.
+ */
+public class AppPreferences(private val prefs: SharedPreferences) : SessionPreferences {
+
+    public constructor(context: Context) : this(context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+
+    override fun activeAccount(): AccountId? =
+        prefs.getString(ACTIVE_ACCOUNT, null)?.let { AccountId.parse(it).valueOrNull() }
+
+    override fun setActiveAccount(id: AccountId?) {
+        prefs.edit().apply { if (id == null) remove(ACTIVE_ACCOUNT) else putString(ACTIVE_ACCOUNT, id.value) }.apply()
+    }
+
+    override fun selectedProfile(account: AccountId): ProfileId? =
+        prefs.getString(PROFILE_PREFIX + account.value, null)?.let { ProfileId.parse(it).valueOrNull() }
+
+    override fun setSelectedProfile(account: AccountId, profile: ProfileId?) {
+        val key = PROFILE_PREFIX + account.value
+        prefs.edit().apply { if (profile == null) remove(key) else putString(key, profile.value) }.apply()
+    }
+
+    public var lockTimeout: LockTimeout
+        get() = prefs.getString(LOCK_TIMEOUT, null)
+            ?.let { name -> LockTimeout.entries.firstOrNull { it.name == name } }
+            ?: LockTimeout.Immediately
+        set(value) = prefs.edit().putString(LOCK_TIMEOUT, value.name).apply()
+
+    /** True once the data of the legacy app has been removed (decision D2). */
+    public var legacyDataRemoved: Boolean
+        get() = prefs.getBoolean(LEGACY_REMOVED, false)
+        set(value) = prefs.edit().putBoolean(LEGACY_REMOVED, value).apply()
+
+    /** Removes everything except the legacy marker, which stays true after a wipe. */
+    override fun clear() {
+        val legacy = legacyDataRemoved
+        prefs.edit().clear().putBoolean(LEGACY_REMOVED, legacy).apply()
+    }
+
+    public companion object {
+        public const val FILE_NAME: String = "app"
+        private const val ACTIVE_ACCOUNT = "activeAccount"
+        private const val PROFILE_PREFIX = "profile."
+        private const val LOCK_TIMEOUT = "lockTimeout"
+        private const val LEGACY_REMOVED = "legacyRemoved"
+    }
+}

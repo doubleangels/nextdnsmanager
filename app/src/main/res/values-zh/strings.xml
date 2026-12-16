@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">应用锁</string>
     <string name="app_lock_instructions">访问此应用需要生物识别或 PIN 码。</string>
     <string name="text_copied">文本已复制！</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">请验证身份以访问并更改您的设置。</string>
     <string name="unlock_title">解锁</string>
     <string name="version">版本</string>
-    <string name="whitelist_domains">如果您启用了 Sentry，请在您的NextDNS 配置中将这些域名加入白名单。</string>
-    <string name="whitelist_instructions">请考虑加入 Sentry 错误跟踪。这不会收集任何个人信息，并且有助于我使应用程序变得更好。</string>
 </resources>

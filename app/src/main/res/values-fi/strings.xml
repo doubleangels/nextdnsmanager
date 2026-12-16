@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Sovelluksen lukitus</string>
     <string name="app_lock_instructions">Sovelluksen avaamiseen vaaditaan biometria tai PIN-koodi.</string>
     <string name="text_copied">Teksti kopioitu!</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">Tunnistaudu päästäksesi käsiksi ja muuttaaksesi asetuksiasi.</string>
     <string name="unlock_title">Avaa</string>
     <string name="version">Versio</string>
-    <string name="whitelist_domains">Jos otat Sentryn käyttöön, ole hyvä ja salli nämä verkkotunnukset NextDNS-asetuksessasi.</string>
-    <string name="whitelist_instructions">Harkitse valintaa Sentry-virheiden seurantaan. Tämä ei kerää henkilökohtaisia tietoja ja auttaa minua tekemään sovelluksesta paremman.</string>
 </resources>

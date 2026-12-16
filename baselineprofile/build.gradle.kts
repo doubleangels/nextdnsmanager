@@ -10,7 +10,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        minSdk = 32
+        minSdk = 33
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -22,12 +22,6 @@ android {
 
     targetProjectPath = ":app"
 
-    // Mirrors the app's flavors until they are removed in M9.
-    flavorDimensions += "version"
-    productFlavors {
-        create("gms") { dimension = "version" }
-        create("foss") { dimension = "version" }
-    }
 }
 
 baselineProfile {

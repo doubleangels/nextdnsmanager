@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Bloqueio da aplicação</string>
     <string name="app_lock_instructions">É necessário utilizar biometria ou um PIN para aceder a esta aplicação.</string>
     <string name="text_copied">Texto copiado!</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">Autentique-se para aceder e alterar as suas definições.</string>
     <string name="unlock_title">Desbloquear</string>
     <string name="version">Versão</string>
-    <string name="whitelist_domains">Se você habilitar o Sentry, por favor whitelist esses domínios na sua configuração de NextDNS.</string>
-    <string name="whitelist_instructions">Por favor, considere optar pelo rastreamento de erros do Sentry. Isso não coleta nenhuma informação pessoal e me ajuda a melhorar o aplicativo.</string>
 </resources>

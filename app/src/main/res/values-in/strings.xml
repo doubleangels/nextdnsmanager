@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Kunci Aplikasi</string>
     <string name="app_lock_instructions">Memerlukan biometrik atau PIN untuk mengakses aplikasi ini.</string>
     <string name="text_copied">Teks disalin!</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">Otentikasi untuk mengakses dan mengubah pengaturan Anda.</string>
     <string name="unlock_title">Buka kunci</string>
     <string name="version">Versi</string>
-    <string name="whitelist_domains">Jika Anda mengaktifkan Sentry, harap masukkan domain-domain berikut ke dalam konfigurasi NextDNS Anda.</string>
-    <string name="whitelist_instructions">Harap pertimbangkan untuk mengaktifkan pelacakan kesalahan Sentry. Ini tidak mengumpulkan informasi pribadi dan membantu saya membuat aplikasi menjadi lebih baik.</string>
 </resources>

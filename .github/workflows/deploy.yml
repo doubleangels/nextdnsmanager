@@ -27,9 +27,9 @@ jobs:
         run: ./gradlew test --no-daemon
 
       - name: Run Android Lint
-        run: ./gradlew lintGmsRelease lintFossRelease --no-daemon
+        run: ./gradlew lintRelease --no-daemon
 
-  build-gms-apk:
+  build-apk:
     needs: ["validate"]
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
@@ -42,15 +42,13 @@ jobs:
       - name: Setup Android build
         uses: ./.github/actions/setup-android-build
 
-      - name: Build GMS release APK
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: ./gradlew assembleGmsRelease --no-daemon --parallel --build-cache
+      - name: Build release APK
+        run: ./gradlew assembleRelease --no-daemon --parallel --build-cache
 
-      - name: Sign GMS APK for GitHub release
+      - name: Sign APK for GitHub release
         uses: r0adkll/sign-android-release@v1
         with:
-          releaseDirectory: app/build/outputs/apk/gms/release
+          releaseDirectory: app/build/outputs/apk/release
           signingKeyBase64: ${{ secrets.SIGNING_KEY }}
           alias: ${{ secrets.ALIAS }}
           keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -58,16 +56,16 @@ jobs:
         env:
           BUILD_TOOLS_VERSION: "37.0.0"
 
-      - name: Rename GMS APK file
-        run: mv app/build/outputs/apk/gms/release/app-gms-release-unsigned-signed.apk app/build/outputs/apk/gms/release/app-release.apk
+      - name: Rename APK file
+        run: mv app/build/outputs/apk/release/app-release-unsigned-signed.apk app/build/outputs/apk/release/app-release.apk
 
-      - name: Upload GMS APK to artifacts
+      - name: Upload APK to artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
           name: github-release-apk
-          path: app/build/outputs/apk/gms/release/app-release.apk
+          path: app/build/outputs/apk/release/app-release.apk
 
-  build-foss-apk:
+  build-bundle:
     needs: ["validate"]
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
@@ -80,69 +78,29 @@ jobs:
       - name: Setup Android build
         uses: ./.github/actions/setup-android-build
 
-      - name: Build FOSS release APK
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: ./gradlew assembleFossRelease --no-daemon --parallel --build-cache
-
-      - name: Sign FOSS APK for GitHub release
-        uses: r0adkll/sign-android-release@v1
-        with:
-          releaseDirectory: app/build/outputs/apk/foss/release
-          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
-          alias: ${{ secrets.ALIAS }}
-          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
-        env:
-          BUILD_TOOLS_VERSION: "37.0.0"
-
-      - name: Rename FOSS APK file
-        run: mv app/build/outputs/apk/foss/release/app-foss-release-unsigned-signed.apk app/build/outputs/apk/foss/release/app-release-foss.apk
-
-      - name: Upload FOSS APK to artifacts
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: github-foss-release-apk
-          path: app/build/outputs/apk/foss/release/app-release-foss.apk
-
-  build-gms-bundle:
-    needs: ["validate"]
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Android build
-        uses: ./.github/actions/setup-android-build
-
-      - name: Build GMS release bundle
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: ./gradlew bundleGmsRelease --no-daemon --parallel --build-cache
+      - name: Build release bundle
+        run: ./gradlew bundleRelease --no-daemon --parallel --build-cache
 
       - name: Sign bundle for Google Play release
         uses: r0adkll/sign-android-release@v1
         with:
-          releaseDirectory: app/build/outputs/bundle/gmsRelease
+          releaseDirectory: app/build/outputs/bundle/release
           signingKeyBase64: ${{ secrets.SIGNING_KEY }}
           alias: ${{ secrets.ALIAS }}
           keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
 
       - name: Rename Google Play bundle file
-        run: mv app/build/outputs/bundle/gmsRelease/app-gms-release.aab app/build/outputs/bundle/gmsRelease/app-release.aab
+        run: mv app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload bundle to artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
           name: google-play-bundle
-          path: app/build/outputs/bundle/gmsRelease/app-release.aab
+          path: app/build/outputs/bundle/release/app-release.aab
 
   publish:
-    needs: ["build-gms-apk", "build-foss-apk", "build-gms-bundle"]
+    needs: ["build-apk", "build-bundle"]
     # Requires a "production" environment in repo Settings → Environments with required reviewers.
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     environment: production
@@ -157,16 +115,10 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - name: Download GMS APK from artifacts
+      - name: Download APK from artifacts
         uses: actions/download-artifact@v8.0.2
         with:
           name: github-release-apk
-          path: .
-
-      - name: Download FOSS APK from artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: github-foss-release-apk
           path: .
 
       - name: Download bundle from artifacts
@@ -214,7 +166,7 @@ jobs:
           name: v${{ steps.android_version.outputs.version-name }}
           footer: ${{ steps.git_merges.outputs.footer }}
 
-      - name: Upload GMS APK to GitHub release
+      - name: Upload APK to GitHub release
         uses: shogo82148/actions-upload-release-asset@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -222,17 +174,6 @@ jobs:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: app-release.apk
           asset_name: app-release.apk
-          asset_content_type: application/vnd.android.package-archive
-          overwrite: true
-
-      - name: Upload FOSS APK to GitHub release
-        uses: shogo82148/actions-upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: app-release-foss.apk
-          asset_name: app-release-foss.apk
           asset_content_type: application/vnd.android.package-archive
           overwrite: true
 
@@ -272,31 +213,14 @@ jobs:
       - name: Push Fastlane metadata to Play Store
         run: bundle exec fastlane supply --skip_upload_apk true --skip_upload_aab true --skip_upload_changelogs true --json_key service_account.json --package_name com.doubleangels.nextdnsmanagement --track production
 
-      - name: Read app version for Sentry release
-        id: version
-        run: |
-          VERSION_NAME=$(grep 'versionName' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
-          echo "release=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
-
-      - name: Finalize Sentry release
-        uses: getsentry/action-release@v3.7.1
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: doubleangels
-          SENTRY_PROJECT: nextdns-manager
-        with:
-          environment: production
-          release: ${{ steps.version.outputs.release }}
-
   delete-workflow-runs:
     permissions:
       actions: write
     needs:
       [
         "validate",
-        "build-gms-apk",
-        "build-foss-apk",
-        "build-gms-bundle",
+        "build-apk",
+        "build-bundle",
         "publish",
       ]
     runs-on: ubuntu-latest

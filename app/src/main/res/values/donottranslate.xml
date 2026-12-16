@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="donation_url">https://donate.stripe.com/4gw8yhbvH0mg6SQ7ss</string>
     <string name="github_issues_url">https://github.com/doubleangels/nextdnsmanager/issues</string>
     <string name="github_url">https://github.com/doubleangels/nextdnsmanager</string>
@@ -10,6 +10,4 @@
     <string name="tally_feedback_url">https://tally.so/r/3Nbp4b</string>
     <string name="tally_incorrect_translation_url">https://tally.so/r/3NRPvj</string>
     <string name="versions_url">https://github.com/doubleangels/nextdnsmanager/releases</string>
-    <string name="whitelist_domain_1">*.o244019.sentry.io</string>
-    <string name="whitelist_domain_2">*.o244019.ingest.sentry.io</string>
 </resources>

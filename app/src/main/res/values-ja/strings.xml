@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">アプリロック</string>
     <string name="app_lock_instructions">このアプリにアクセスするには生体認証またはPINコードが必要です。</string>
     <string name="text_copied">テキストをコピーしました！</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">設定にアクセスし、変更するには認証してください。</string>
     <string name="unlock_title">解除</string>
     <string name="version">バージョン</string>
-    <string name="whitelist_domains">Sentryを有効にする場合は、NextDNS設定でこれらのドメインをホワイトリストに登録してください。</string>
-    <string name="whitelist_instructions">Sentry error trackingへの参加を検討してください。これは個人情報を収集するものではなく、アプリを改善するのに役立ちます。</string>
 </resources>

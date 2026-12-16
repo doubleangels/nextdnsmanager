@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Uygulama Kilidi</string>
     <string name="app_lock_instructions">Bu uygulamaya erişmek için biyometrik doğrulama veya PIN gereklidir.</string>
     <string name="text_copied">Metin kopyalandı!</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">Ayarlarınıza erişmek ve değiştirmek için kimlik doğrulaması yapın.</string>
     <string name="unlock_title">Kilidi aç</string>
     <string name="version">Versiyon</string>
-    <string name="whitelist_domains">Sentry\'yi etkinleştirirseniz, lütfen bu alanları NextDNS yapılandırmanızda beyaz listeye alın.</string>
-    <string name="whitelist_instructions">Lütfen Sentry hata izleme sistemine katılmayı düşünün. Bu kişisel bilgi toplamaz ve uygulamayı daha iyi hale getirmeme yardımcı olur.</string>
 </resources>

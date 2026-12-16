@@ -2,4 +2,6 @@
 <resources>
     <color name="main">#007bff</color>
     <color name="main_dark">#212529</color>
+    <!-- The fallback scheme's background, so the window matches the first Compose frame. -->
+    <color name="window">#F9F9FF</color>
 </resources>

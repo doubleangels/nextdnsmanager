@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">App-Sperre</string>
     <string name="app_lock_instructions">Biometrie oder PIN erforderlich, um auf diese App zuzugreifen.</string>
     <string name="text_copied">Text kopiert!</string>
@@ -25,6 +25,4 @@
     <string name="unlock_description">Authentifizieren Sie sich, um auf Ihre Einstellungen zuzugreifen und sie zu ändern.</string>
     <string name="unlock_title">Entsperren</string>
     <string name="version">Version</string>
-    <string name="whitelist_domains">Wenn Sie Sentry aktivieren, können Sie diese Domains in Ihrer NextDNS-Konfiguration auf die Whitelist setzen.</string>
-    <string name="whitelist_instructions">Bitte erwägen Sie, die Fehlerverfolgung von Sentry zu aktivieren. Dies sammelt keine persönlichen Informationen und hilft mir, die App zu verbessern.</string>
 </resources>
