@@ -1,7 +1,10 @@
 package com.doubleangels.nextdnsmanagement
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsSelected
@@ -59,12 +62,23 @@ class AppFlowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
-    private fun waitForText(text: String, substring: Boolean = false) {
-        rule.waitUntil(TIMEOUT) { rule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForText(text: String, substring: Boolean = false) = waitOrDump("text \"$text\" to show") {
+        rule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun waitForNoText(text: String) {
-        rule.waitUntil(TIMEOUT) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
+    private fun waitForNoText(text: String) = waitOrDump("text \"$text\" to go") {
+        rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
+    }
+
+    /** On a timeout, fails with the session state and every window's semantics tree, since CI has no screenshots. */
+    private fun waitOrDump(what: String, condition: () -> Boolean) {
+        try {
+            rule.waitUntil(TIMEOUT, condition)
+        } catch (e: ComposeTimeoutException) {
+            val roots = rule.onAllNodes(isRoot())
+            val trees = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString() }
+            throw AssertionError("Waited for $what. Session: ${app.graph.session.state.value}\n$trees", e)
+        }
     }
 
     private fun click(text: String) {
