@@ -3,6 +3,7 @@ package com.doubleangels.nextdnsmanagement.core.api
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.InviteEmail
+import com.doubleangels.nextdnsmanagement.core.model.LogLocation
 import com.doubleangels.nextdnsmanagement.core.model.LogRetention
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.model.ProfileName
@@ -118,6 +119,39 @@ public class NextDnsApi(
     public suspend fun profileConfiguration(profile: ProfileId): ApiResult<JsonObject> =
         get(path(profile)) { it.data().obj("profile") }
 
+    /**
+     * Copies [source] into a new profile called [name], following the recipe
+     * of finding 4. Rewrites are added afterwards. Once the profile exists the
+     * result is a success, with the number of rewrites that could not be added.
+     */
+    public suspend fun duplicateProfile(source: ProfileId, name: ProfileName): ApiResult<Duplicated> {
+        val configuration = when (val result = profileConfiguration(source)) {
+            is ApiResult.Success -> result.value
+            is ApiResult.Failure -> return result
+        }
+        val copy = ProfileCopy.of(configuration).named(name)
+        val created = when (val result = createProfile(copy.body)) {
+            is ApiResult.Success -> result.value
+            is ApiResult.Failure -> return result
+        }
+        var missing = 0
+        for ((index, rewrite) in copy.rewrites.withIndex()) {
+            val sent = send(HttpMethod.POST, path(created.id, "rewrites"), buildJsonObject {
+                put("name", rewrite.name)
+                put("content", rewrite.content)
+            }) { }
+            if (sent is ApiResult.Failure) {
+                // A rate limit refuses the rest too, so stop and report them all.
+                if (sent.error is AppError.RateLimited) {
+                    missing += copy.rewrites.size - index
+                    break
+                }
+                missing++
+            }
+        }
+        return ApiResult.Success(Duplicated(created, missing))
+    }
+
     // ---- Setup and sharing ----
 
     public suspend fun setup(profile: ProfileId): ApiResult<Setup> = get(path(profile, "setup")) { Wire.setup(it.data()) }
@@ -145,6 +179,15 @@ public class NextDnsApi(
     }
 
     public suspend fun members(profile: ProfileId): ApiResult<List<Member>> = get(path(profile, "access")) { Wire.members(it.data()) }
+
+    /** Changes a member's role. Verified on a pending invite (finding 21). */
+    public suspend fun setMemberRole(profile: ProfileId, email: String, role: Role): ApiResult<Unit> {
+        if (role !in Role.invitable) return ApiResult.Failure(AppError.Invalid(ValidationError.NotAllowedValue))
+        return patch(profile, listOf("access", email), buildJsonObject { put("role", role.wire) })
+    }
+
+    /** Removes a member or cancels an invite. */
+    public suspend fun removeMember(profile: ProfileId, email: String): ApiResult<Unit> = delete(profile, listOf("access", email))
 
     public suspend fun invite(profile: ProfileId, email: InviteEmail, role: Role): ApiResult<Unit> {
         if (role !in Role.invitable) return ApiResult.Failure(AppError.Invalid(ValidationError.NotAllowedValue))
@@ -274,9 +317,11 @@ public class NextDnsApi(
         retention: LogRetention? = null,
         dropIp: Boolean? = null,
         dropDomain: Boolean? = null,
+        location: LogLocation? = null,
     ): ApiResult<Unit> = patch(profile, listOf("settings", "logs"), buildJsonObject {
         enabled?.let { put("enabled", it) }
         retention?.let { put("retention", it.seconds) }
+        location?.let { put("location", it.wire) }
         if (dropIp != null || dropDomain != null) {
             putJsonObject("drop") {
                 dropIp?.let { put("ip", it) }

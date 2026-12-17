@@ -1,0 +1,690 @@
+package com.doubleangels.nextdnsmanagement.profile
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.PostAdd
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role as SemanticsRole
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doubleangels.nextdnsmanagement.AppGraph
+import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.core.api.Member
+import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
+import com.doubleangels.nextdnsmanagement.core.api.Rewrite
+import com.doubleangels.nextdnsmanagement.core.api.Settings
+import com.doubleangels.nextdnsmanagement.core.edit.EditState
+import com.doubleangels.nextdnsmanagement.core.model.AccountId
+import com.doubleangels.nextdnsmanagement.core.model.InviteEmail
+import com.doubleangels.nextdnsmanagement.core.model.LogLocation
+import com.doubleangels.nextdnsmanagement.core.model.LogRetention
+import com.doubleangels.nextdnsmanagement.core.model.ProfileId
+import com.doubleangels.nextdnsmanagement.core.model.ProfileName
+import com.doubleangels.nextdnsmanagement.core.model.RewriteAnswer
+import com.doubleangels.nextdnsmanagement.core.model.Role
+import com.doubleangels.nextdnsmanagement.core.net.ApiResult
+import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
+import com.doubleangels.nextdnsmanagement.core.validation.DomainName
+import com.doubleangels.nextdnsmanagement.core.validation.Validation
+import com.doubleangels.nextdnsmanagement.design.components.errorMessage
+import com.doubleangels.nextdnsmanagement.design.components.validationMessage
+import com.doubleangels.nextdnsmanagement.platform.cert.BlockPageCertificate
+import com.doubleangels.nextdnsmanagement.platform.cert.CertificateStatus
+import com.doubleangels.nextdnsmanagement.shell.LocalCanEdit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Everything the Settings section shows. [members] is null unless the user owns the profile. */
+data class ProfileSettings(val settings: Settings, val rewrites: List<Rewrite>, val members: List<Member>?)
+
+/** Fetches the three parts in turn. Only owners ask for members, so others never see a refusal for it. */
+internal suspend fun NextDnsApi.profileSettings(profile: ProfileId, owner: Boolean): ApiResult<ProfileSettings> {
+    val settings = when (val r = settings(profile)) {
+        is ApiResult.Success -> r.value
+        is ApiResult.Failure -> return r
+    }
+    val rewrites = when (val r = rewrites(profile)) {
+        is ApiResult.Success -> r.value
+        is ApiResult.Failure -> return r
+    }
+    val members = if (!owner) {
+        null
+    } else {
+        when (val r = members(profile)) {
+            is ApiResult.Success -> r.value
+            is ApiResult.Failure -> return r
+        }
+    }
+    return ApiResult.Success(ProfileSettings(settings, rewrites, members))
+}
+
+interface SettingsActions {
+    fun refresh() {}
+    fun failureShown(id: Long) {}
+    fun setLogsEnabled(on: Boolean) {}
+    fun setRetention(retention: LogRetention) {}
+    fun setLocation(location: LogLocation) {}
+    fun setDropIp(on: Boolean) {}
+    fun setDropDomain(on: Boolean) {}
+    fun setBlockPage(on: Boolean) {}
+    fun setEcs(on: Boolean) {}
+    fun setCacheBoost(on: Boolean) {}
+    fun setCnameFlattening(on: Boolean) {}
+    fun setToggle(name: String, on: Boolean) {}
+    fun addRewrite(name: DomainName, answer: RewriteAnswer) {}
+    fun removeRewrite(rewrite: Rewrite) {}
+    fun invite(email: InviteEmail, role: Role) {}
+    fun setMemberRole(member: Member, role: Role) {}
+    fun removeMember(member: Member) {}
+    fun rename(name: ProfileName) {}
+    fun duplicate(name: ProfileName) {}
+    fun create(name: ProfileName) {}
+    fun delete() {}
+    fun outcomeShown(id: Long) {}
+}
+
+@Composable
+fun SettingsRoute(
+    graph: AppGraph,
+    account: AccountId,
+    profile: ProfileSummary,
+    reauthenticate: (Int, () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val owner = profile.role == Role.Owner
+    // Keyed on ownership, because the fetch differs.
+    val model = viewModel(key = "settings:$owner") { ResourceViewModel(graph) { profileSettings(it, owner) } }
+    val ops = viewModel(key = "profile-ops") { ProfileOpsViewModel(graph) }
+    val state by model.state.collectAsStateWithLifecycle()
+    val opsState by ops.state.collectAsStateWithLifecycle()
+    var certificate by remember { mutableStateOf(CertificateStatus.Unknown) }
+    LifecycleStartEffect(account, profile.id) {
+        model.show(profile.id)
+        onStopOrDispose { }
+    }
+    // Read again on each start, since the user may have just installed it.
+    LifecycleStartEffect(Unit) {
+        certificate = CertificateStatus.Unknown
+        onStopOrDispose { }
+    }
+    LaunchedEffect(certificate) {
+        if (certificate == CertificateStatus.Unknown) certificate = withContext(Dispatchers.IO) { BlockPageCertificate.status() }
+    }
+    val actions = remember(model, ops, profile) {
+        object : SettingsActions {
+            fun settings(change: (Settings) -> Settings, send: suspend NextDnsApi.(ProfileId) -> ApiResult<*>) =
+                model.edit(apply = { it.copy(settings = change(it.settings)) }, send = send)
+
+            fun logs(change: (com.doubleangels.nextdnsmanagement.core.api.LogSettings) -> com.doubleangels.nextdnsmanagement.core.api.LogSettings) =
+                { s: Settings -> s.copy(logs = change(s.logs)) }
+
+            override fun refresh() { model.refresh() }
+            override fun failureShown(id: Long) { model.failureShown(id) }
+            override fun setLogsEnabled(on: Boolean) = settings(logs { it.copy(enabled = on) }) { setLogs(it, enabled = on) }
+            override fun setRetention(retention: LogRetention) =
+                settings(logs { it.copy(retentionSeconds = retention.seconds) }) { setLogs(it, retention = retention) }
+            override fun setLocation(location: LogLocation) =
+                settings(logs { it.copy(location = location.wire) }) { setLogs(it, location = location) }
+            override fun setDropIp(on: Boolean) = settings(logs { it.copy(dropIp = on) }) { setLogs(it, dropIp = on) }
+            override fun setDropDomain(on: Boolean) = settings(logs { it.copy(dropDomain = on) }) { setLogs(it, dropDomain = on) }
+            override fun setBlockPage(on: Boolean) = settings({ it.copy(blockPage = on) }) { setBlockPage(it, on) }
+            override fun setEcs(on: Boolean) =
+                settings({ it.copy(performance = it.performance.copy(ecs = on)) }) { setPerformance(it, ecs = on) }
+            override fun setCacheBoost(on: Boolean) =
+                settings({ it.copy(performance = it.performance.copy(cacheBoost = on)) }) { setPerformance(it, cacheBoost = on) }
+            override fun setCnameFlattening(on: Boolean) =
+                settings({ it.copy(performance = it.performance.copy(cnameFlattening = on)) }) { setPerformance(it, cnameFlattening = on) }
+            override fun setToggle(name: String, on: Boolean) =
+                settings({ it.copy(toggles = it.toggles + (name to on)) }) { setSetting(it, name, on) }
+
+            override fun addRewrite(name: DomainName, answer: RewriteAnswer) {
+                val type = when (answer) {
+                    is RewriteAnswer.Ipv4 -> "A"
+                    is RewriteAnswer.Ipv6 -> "AAAA"
+                    is RewriteAnswer.Hostname -> "CNAME"
+                }
+                model.edit(
+                    apply = { it.copy(rewrites = it.rewrites + Rewrite("", name.ascii, type, answer.wire)) },
+                    send = { addRewrite(it, name, answer) },
+                )
+                // The server picks the ID, so fetch it before the new row can be removed.
+                model.refresh()
+            }
+            override fun removeRewrite(rewrite: Rewrite) = model.edit(
+                apply = { s -> s.copy(rewrites = s.rewrites.filterNot { it.id == rewrite.id }) },
+                send = { removeRewrite(it, rewrite.id) },
+            )
+
+            override fun invite(email: InviteEmail, role: Role) {
+                model.edit(
+                    apply = { s -> s.copy(members = s.members.orEmpty().filterNot { it.email == email.value } + Member(email.value, role.wire, pending = true)) },
+                    send = { invite(it, email, role) },
+                )
+                model.refresh()
+            }
+            override fun setMemberRole(member: Member, role: Role) = model.edit(
+                apply = { s -> s.copy(members = s.members?.map { if (it.email == member.email) it.copy(role = role.wire) else it }) },
+                send = { setMemberRole(it, member.email, role) },
+            )
+            override fun removeMember(member: Member) = model.edit(
+                apply = { s -> s.copy(members = s.members?.filterNot { it.email == member.email }) },
+                send = { removeMember(it, member.email) },
+            )
+
+            override fun rename(name: ProfileName) = ops.rename(profile.id, name)
+            override fun duplicate(name: ProfileName) = ops.duplicate(profile.id, name)
+            override fun create(name: ProfileName) = ops.create(name)
+            override fun delete() = reauthenticate(R.string.settings_delete_title) { ops.delete(profile.id, profile.name) }
+            override fun outcomeShown(id: Long) = ops.outcomeShown(id)
+        }
+    }
+    SettingsScreen(state, profile, certificate, opsState, actions, modifier)
+}
+
+@Composable
+fun SettingsScreen(
+    state: EditState<ProfileSettings>,
+    profile: ProfileSummary,
+    certificate: CertificateStatus,
+    ops: OpsState,
+    actions: SettingsActions,
+    modifier: Modifier = Modifier,
+) {
+    val canEdit = LocalCanEdit.current
+    val snackbar = remember { SnackbarHostState() }
+    val outcome = ops.outcome
+    val message = outcome?.let { outcomeMessage(it) }
+    LaunchedEffect(outcome?.id) {
+        if (outcome != null && message != null) {
+            snackbar.showSnackbar(message)
+            actions.outcomeShown(outcome.id)
+        }
+    }
+    Box(modifier.fillMaxSize()) {
+        ResourceContent(state, actions::refresh, actions::failureShown) { data ->
+            val settings = data.settings
+            LogsGroup(settings, canEdit, actions)
+            BlockPageGroup(settings.blockPage, certificate, canEdit, actions)
+
+            GroupHeading(stringResource(R.string.profile_performance))
+            ToggleRow(stringResource(R.string.settings_ecs), stringResource(R.string.settings_ecs_body), settings.performance.ecs, canEdit, actions::setEcs)
+            ToggleRow(
+                stringResource(R.string.settings_cache_boost),
+                stringResource(R.string.settings_cache_boost_body),
+                settings.performance.cacheBoost,
+                canEdit,
+                actions::setCacheBoost,
+            )
+            ToggleRow(
+                stringResource(R.string.settings_cname),
+                stringResource(R.string.settings_cname_body),
+                settings.performance.cnameFlattening,
+                canEdit,
+                actions::setCnameFlattening,
+            )
+
+            GroupHeading(stringResource(R.string.settings_more))
+            ToggleRow(
+                stringResource(R.string.settings_bav),
+                stringResource(R.string.settings_bav_body),
+                settings.toggles["bav"] == true,
+                canEdit,
+            ) { actions.setToggle("bav", it) }
+            ToggleRow(
+                stringResource(R.string.settings_web3),
+                stringResource(R.string.settings_web3_body),
+                settings.toggles["web3"] == true,
+                canEdit,
+            ) { actions.setToggle("web3", it) }
+
+            RewritesGroup(data.rewrites, canEdit, actions)
+            data.members?.let { MembersGroup(it, actions) }
+            ProfileGroup(profile, canEdit, ops.busy, actions)
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun outcomeMessage(outcome: OpsOutcome): String = when (outcome) {
+    is OpsOutcome.Created -> stringResource(R.string.settings_created, outcome.name)
+    is OpsOutcome.Duplicated -> if (outcome.rewritesMissing == 0) {
+        stringResource(R.string.settings_duplicated, outcome.name)
+    } else {
+        pluralStringResource(R.plurals.settings_duplicated_missing, outcome.rewritesMissing, outcome.name, outcome.rewritesMissing)
+    }
+    is OpsOutcome.Renamed -> stringResource(R.string.settings_renamed)
+    is OpsOutcome.Deleted -> stringResource(R.string.settings_deleted, outcome.name)
+    is OpsOutcome.Failed -> errorMessage(outcome.error)
+}
+
+@Composable
+private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsActions) {
+    val logs = settings.logs
+    GroupHeading(stringResource(R.string.profile_logs))
+    ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, actions::setLogsEnabled)
+    if (!logs.enabled) return
+    val retention = logs.retentionSeconds?.let(LogRetention::fromSeconds)
+    ChoiceRow(
+        title = stringResource(R.string.profile_logs_retention),
+        value = retention?.let { stringResource(it.label) } ?: stringResource(R.string.settings_unknown),
+        choices = LogRetention.entries.map { it to stringResource(it.label) },
+        selected = retention,
+        canEdit = canEdit,
+        onPick = actions::setRetention,
+    )
+    val location = LogLocation.fromWire(logs.location)
+    ChoiceRow(
+        title = stringResource(R.string.profile_logs_location),
+        value = location?.let { stringResource(it.label) } ?: logs.location ?: stringResource(R.string.settings_unknown),
+        choices = LogLocation.entries.map { it to stringResource(it.label) },
+        selected = location,
+        canEdit = canEdit,
+        onPick = actions::setLocation,
+    )
+    ToggleRow(stringResource(R.string.profile_logs_drop_ip), null, logs.dropIp, canEdit, actions::setDropIp)
+    ToggleRow(stringResource(R.string.profile_logs_drop_domain), null, logs.dropDomain, canEdit, actions::setDropDomain)
+}
+
+@Composable
+private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, canEdit: Boolean, actions: SettingsActions) {
+    val uri = LocalUriHandler.current
+    GroupHeading(stringResource(R.string.settings_block_page))
+    ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, actions::setBlockPage)
+    if (!enabled) return
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_certificate)) },
+        supportingContent = {
+            Text(
+                stringResource(
+                    when (certificate) {
+                        CertificateStatus.Installed -> R.string.settings_certificate_installed
+                        CertificateStatus.NotInstalled -> R.string.settings_certificate_missing
+                        CertificateStatus.Unknown -> R.string.settings_certificate_unknown
+                    },
+                ),
+            )
+        },
+    )
+    if (certificate != CertificateStatus.Installed) {
+        OutlinedButton(
+            onClick = { uri.openUri(CERTIFICATE_URL) },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).sizeIn(minHeight = 48.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+            Text(stringResource(R.string.settings_certificate_get), Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun RewritesGroup(rewrites: List<Rewrite>, canEdit: Boolean, actions: SettingsActions) {
+    var adding by rememberSaveable { mutableStateOf(false) }
+    GroupHeading(stringResource(R.string.profile_rewrites))
+    Explanation(stringResource(if (rewrites.isEmpty()) R.string.settings_rewrites_none else R.string.profile_rewrites_help))
+    rewrites.forEach { rewrite ->
+        val name = (DomainName.parse(rewrite.name, minLabels = 1) as? Validation.Valid)?.value?.unicode ?: rewrite.name
+        RemovableRow(
+            title = name,
+            supporting = "${rewrite.type} ${rewrite.content}",
+            removeLabel = stringResource(R.string.settings_rewrite_remove, name),
+            // A row still waiting for its ID cannot be removed yet.
+            canEdit = canEdit && rewrite.id.isNotEmpty(),
+        ) { actions.removeRewrite(rewrite) }
+    }
+    AddButton(stringResource(R.string.profile_add_rewrite), canEdit) { adding = true }
+    if (adding) RewriteDialog(onAdd = actions::addRewrite, onDismiss = { adding = false })
+}
+
+@Composable
+private fun RewriteDialog(onAdd: (DomainName, RewriteAnswer) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var answer by rememberSaveable { mutableStateOf("") }
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val parsedName = DomainName.parse(name, minLabels = 1)
+    val parsedAnswer = RewriteAnswer.parse(answer)
+    val save = {
+        tried = true
+        if (parsedName is Validation.Valid && parsedAnswer is Validation.Valid) {
+            onAdd(parsedName.value, parsedAnswer.value)
+            onDismiss()
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_add_rewrite)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ValidatedField(name, { name = it }, stringResource(R.string.settings_rewrite_domain), parsedName, tried, KeyboardType.Uri, ImeAction.Next) { }
+                ValidatedField(answer, { answer = it }, stringResource(R.string.profile_rewrite_answer), parsedAnswer, tried, KeyboardType.Uri, ImeAction.Done) { save() }
+            }
+        },
+        confirmButton = { TextButton(onClick = save) { Text(stringResource(R.string.add)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun MembersGroup(members: List<Member>, actions: SettingsActions) {
+    var inviting by rememberSaveable { mutableStateOf(false) }
+    GroupHeading(stringResource(R.string.settings_sharing))
+    Explanation(stringResource(if (members.isEmpty()) R.string.settings_sharing_none else R.string.settings_sharing_body))
+    members.forEach { member ->
+        val role = Role.fromWire(member.role)
+        ListItem(
+            headlineContent = { Text(member.email) },
+            supportingContent = {
+                Text(
+                    listOfNotNull(
+                        stringResource(role.label),
+                        if (member.pending) stringResource(R.string.settings_member_pending) else null,
+                    ).joinToString(" · "),
+                )
+            },
+            trailingContent = {
+                Row {
+                    RoleMenu(member, role, actions)
+                    IconButton(onClick = { actions.removeMember(member) }) {
+                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.settings_member_remove, member.email))
+                    }
+                }
+            },
+        )
+    }
+    AddButton(stringResource(R.string.settings_invite), canEdit = true) { inviting = true }
+    if (inviting) InviteDialog(onInvite = actions::invite, onDismiss = { inviting = false })
+}
+
+@Composable
+private fun RoleMenu(member: Member, role: Role, actions: SettingsActions) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.settings_member_role, member.email))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Role.invitable.forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(choice.label)) },
+                    onClick = {
+                        open = false
+                        if (choice != role) actions.setMemberRole(member, choice)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InviteDialog(onInvite: (InviteEmail, Role) -> Unit, onDismiss: () -> Unit) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var editor by rememberSaveable { mutableStateOf(false) }
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val parsed = InviteEmail.parse(email)
+    val send = {
+        tried = true
+        if (parsed is Validation.Valid) {
+            onInvite(parsed.value, if (editor) Role.Editor else Role.Viewer)
+            onDismiss()
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_invite)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ValidatedField(email, { email = it }, stringResource(R.string.settings_invite_email), parsed, tried, KeyboardType.Email, ImeAction.Done) { send() }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !editor, onClick = { editor = false }, label = { Text(stringResource(R.string.role_viewer)) })
+                    FilterChip(selected = editor, onClick = { editor = true }, label = { Text(stringResource(R.string.role_editor)) })
+                }
+                Text(
+                    stringResource(if (editor) R.string.settings_role_editor_body else R.string.settings_role_viewer_body),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = send) { Text(stringResource(R.string.settings_invite_send)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private enum class NameDialog { Rename, Duplicate, Create }
+
+@Composable
+private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, busy: Boolean, actions: SettingsActions) {
+    val uri = LocalUriHandler.current
+    var dialog by rememberSaveable { mutableStateOf<NameDialog?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val owner = profile.role == Role.Owner
+    GroupHeading(stringResource(R.string.settings_profile))
+    ListItem(
+        headlineContent = { Text(profile.name) },
+        supportingContent = { Text(stringResource(profile.role.label)) },
+        trailingContent = if (canEdit) {
+            {
+                IconButton(onClick = { dialog = NameDialog.Rename }, enabled = !busy) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.profile_rename))
+                }
+            }
+        } else {
+            null
+        },
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        OutlinedButton(onClick = { dialog = NameDialog.Duplicate }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+            Icon(Icons.Outlined.ContentCopy, contentDescription = null)
+            Text(stringResource(R.string.settings_duplicate), Modifier.padding(start = 8.dp))
+        }
+        OutlinedButton(onClick = { dialog = NameDialog.Create }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+            Icon(Icons.Outlined.PostAdd, contentDescription = null)
+            Text(stringResource(R.string.settings_create), Modifier.padding(start = 8.dp))
+        }
+        if (owner) {
+            OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.settings_delete), Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.error)
+            }
+        } else {
+            // Leaving needs a second account to verify (API_VERIFICATION.md), so it stays on the website.
+            OutlinedButton(onClick = { uri.openUri("https://my.nextdns.io/${profile.id.value}/settings") }, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                Text(stringResource(R.string.settings_leave), Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+    Explanation(stringResource(R.string.settings_profile_body))
+
+    when (dialog) {
+        NameDialog.Rename -> NameEntryDialog(R.string.profile_rename, profile.name, R.string.save, actions::rename) { dialog = null }
+        NameDialog.Duplicate ->
+            NameEntryDialog(R.string.settings_duplicate, stringResource(R.string.settings_copy_of, profile.name), R.string.settings_duplicate, actions::duplicate) {
+                dialog = null
+            }
+        NameDialog.Create -> NameEntryDialog(R.string.settings_create, "", R.string.settings_create_confirm, actions::create, R.string.settings_create_body) {
+            dialog = null
+        }
+        null -> Unit
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.settings_delete_title)) },
+            text = { Text(stringResource(R.string.settings_delete_body, profile.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    actions.delete()
+                }) { Text(stringResource(R.string.settings_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun NameEntryDialog(
+    title: Int,
+    initial: String,
+    confirm: Int,
+    onSave: (ProfileName) -> Unit,
+    body: Int? = null,
+    onDismiss: () -> Unit,
+) {
+    var text by rememberSaveable { mutableStateOf(initial) }
+    var tried by rememberSaveable { mutableStateOf(false) }
+    val parsed = ProfileName.parse(text)
+    val save = {
+        tried = true
+        if (parsed is Validation.Valid) {
+            onSave(parsed.value)
+            onDismiss()
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                body?.let { Text(stringResource(it)) }
+                ValidatedField(text, { text = it }, stringResource(R.string.settings_profile_name), parsed, tried, KeyboardType.Text, ImeAction.Done) { save() }
+            }
+        },
+        confirmButton = { TextButton(onClick = save) { Text(stringResource(confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun <T> ValidatedField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    parsed: Validation<T>,
+    tried: Boolean,
+    keyboard: KeyboardType,
+    ime: ImeAction,
+    onIme: () -> Unit,
+) {
+    val error = (parsed as? Validation.Invalid)?.takeIf { tried || value.isNotEmpty() }?.let { validationMessage(it.error) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.take(300)) },
+        label = { Text(label) },
+        supportingText = error?.let { { Text(it) } },
+        isError = error != null,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ime),
+        keyboardActions = KeyboardActions(onAny = { onIme() }),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun <T> ChoiceRow(
+    title: String,
+    value: String,
+    choices: List<Pair<T, String>>,
+    selected: T?,
+    canEdit: Boolean,
+    onPick: (T) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        ListItem(
+            headlineContent = { Text(title) },
+            supportingContent = { Text(value) },
+            modifier = if (canEdit) Modifier.clickable(role = SemanticsRole.DropdownList) { open = true } else Modifier,
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            choices.forEach { (choice, label) ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = {
+                        open = false
+                        if (choice != selected) onPick(choice)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private const val CERTIFICATE_URL = "https://nextdns.io/ca"
+
+private val LogRetention.label: Int
+    get() = when (this) {
+        LogRetention.OneHour -> R.string.retention_1h
+        LogRetention.SixHours -> R.string.retention_6h
+        LogRetention.OneDay -> R.string.retention_1d
+        LogRetention.OneWeek -> R.string.retention_1w
+        LogRetention.OneMonth -> R.string.retention_1m
+        LogRetention.ThreeMonths -> R.string.retention_3m
+        LogRetention.SixMonths -> R.string.retention_6m
+        LogRetention.OneYear -> R.string.retention_1y
+        LogRetention.TwoYears -> R.string.retention_2y
+    }
+
+private val LogLocation.label: Int
+    get() = when (this) {
+        LogLocation.UnitedStates -> R.string.location_us
+        LogLocation.EuropeanUnion -> R.string.location_eu
+        LogLocation.Switzerland -> R.string.location_ch
+    }
+
+internal val Role.label: Int
+    get() = when (this) {
+        Role.Owner -> R.string.role_owner
+        Role.Editor -> R.string.role_editor
+        Role.Viewer -> R.string.role_viewer
+        is Role.Unknown -> R.string.role_unknown
+    }

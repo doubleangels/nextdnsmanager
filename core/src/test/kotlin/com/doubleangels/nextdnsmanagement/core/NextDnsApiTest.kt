@@ -15,6 +15,7 @@ import com.doubleangels.nextdnsmanagement.core.error.ApiProblem
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.InviteEmail
+import com.doubleangels.nextdnsmanagement.core.model.LogLocation
 import com.doubleangels.nextdnsmanagement.core.model.LogRetention
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.model.ProfileName
@@ -32,6 +33,7 @@ import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -544,6 +546,68 @@ class NextDnsApiTest {
         val r = taken()
         assertEquals("PATCH /profiles/abc123/parentalControl", r.line())
         assertEquals("""{"recreation":{"times":{"friday":{"start":"18:00:00","end":"00:00:00"}},"timezone":"Europe/Paris"}}""", r.body!!.utf8())
+    }
+
+    @Test
+    fun duplicateFollowsTheRecipe() {
+        serve("profile")
+        respond(200, """{"data":{"id":"new123","fingerprint":"f","role":"owner","name":"Copy"}}""")
+        val rewrites = Json.parseToJsonElement(fixture("profile")).jsonObject["data"]!!.jsonObject["rewrites"]!!.jsonArray
+        repeat(rewrites.size) { respond(200, """{"data":{"id":"r$it","name":"a","type":"A","content":"192.0.2.1"}}""") }
+        val result = run { api.duplicateProfile(p, ProfileName.parse("Copy").valueOrNull()!!) }
+        assertEquals("new123", result.profile.id.value)
+        assertEquals(0, result.rewritesMissing)
+        assertEquals("GET /profiles/abc123", taken().line())
+        val create = taken()
+        assertEquals("POST /profiles", create.line())
+        val body = Json.parseToJsonElement(create.body!!.utf8()).jsonObject
+        assertEquals("\"Copy\"", body["name"].toString())
+        for (gone in listOf("id", "fingerprint", "setup", "rewrites")) assertFalse(gone, body.containsKey(gone))
+        val blocklists = body["privacy"]!!.jsonObject["blocklists"]!!.jsonArray
+        assertTrue(blocklists.all { it.jsonObject.keys == setOf("id") })
+        val services = body["parentalControl"]!!.jsonObject["services"]!!.jsonArray
+        assertTrue(services.all { it.jsonObject.keys.all { k -> k in setOf("id", "active", "recreation") } })
+        assertTrue(body["security"]!!.jsonObject["tlds"]!!.jsonArray.all { it.jsonObject.keys == setOf("id") })
+        repeat(rewrites.size) { assertEquals("POST /profiles/new123/rewrites", taken().line()) }
+    }
+
+    @Test
+    fun duplicateReportsRewritesItCouldNotAdd() {
+        val config = """{"data":{"id":"abc123","name":"Home","settings":{},"rewrites":[
+            {"id":"1","name":"a.example","type":"A","content":"192.0.2.1"},
+            {"id":"2","name":"b.example","type":"A","content":"192.0.2.2"},
+            {"id":"3","name":"c.example","type":"A","content":"192.0.2.3"}]}}"""
+        respond(200, config)
+        respond(200, """{"data":{"id":"new123","fingerprint":"f","role":"owner","name":"Copy"}}""")
+        respond(200, """{"errors":[{"code":"invalid"}]}""")
+        respond(429, """{"errors":[{"code":"rateLimit"}]}""")
+        val result = run { api.duplicateProfile(p, ProfileName.parse("Copy").valueOrNull()!!) }
+        assertEquals("One refused, then the rate limit stops the rest", 3, result.rewritesMissing)
+
+        respond(429, """{"errors":[{"code":"rateLimit"}]}""")
+        respond(429, """{"errors":[{"code":"rateLimit"}]}""")
+        respond(429, """{"errors":[{"code":"rateLimit"}]}""")
+        assertTrue(fail { api.duplicateProfile(p, ProfileName.parse("Copy").valueOrNull()!!) } is AppError.RateLimited)
+    }
+
+    @Test
+    fun memberWritesAndLogLocation() {
+        respond(204)
+        run { api.setMemberRole(p, "nobody@example.com", Role.Editor) }
+        taken().let {
+            assertEquals("PATCH /profiles/abc123/access/nobody%40example.com", it.line())
+            assertEquals("""{"role":"editor"}""", it.body!!.utf8())
+        }
+        respond(204)
+        run { api.removeMember(p, "nobody@example.com") }
+        assertEquals("DELETE /profiles/abc123/access/nobody%40example.com", taken().line())
+        assertEquals(AppError.Invalid(ValidationError.NotAllowedValue), fail { api.setMemberRole(p, "x@example.com", Role.Owner) })
+
+        respond(204)
+        run { api.setLogs(p, location = LogLocation.Switzerland) }
+        assertEquals("""{"location":"ch"}""", taken().body!!.utf8())
+        assertEquals(LogLocation.EuropeanUnion, LogLocation.fromWire("eu"))
+        assertEquals(null, LogLocation.fromWire("gb"))
     }
 
     @Test

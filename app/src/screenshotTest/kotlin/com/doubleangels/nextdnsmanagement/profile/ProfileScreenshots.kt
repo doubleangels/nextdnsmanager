@@ -14,6 +14,14 @@ import com.doubleangels.nextdnsmanagement.core.api.RecreationSchedule
 import com.doubleangels.nextdnsmanagement.core.api.Security
 import com.doubleangels.nextdnsmanagement.core.api.LinkedIp
 import com.doubleangels.nextdnsmanagement.core.api.Setup
+import com.doubleangels.nextdnsmanagement.core.api.LogSettings
+import com.doubleangels.nextdnsmanagement.core.api.Member
+import com.doubleangels.nextdnsmanagement.core.api.Performance
+import com.doubleangels.nextdnsmanagement.core.api.Rewrite
+import com.doubleangels.nextdnsmanagement.core.api.Settings
+import com.doubleangels.nextdnsmanagement.core.model.Role
+import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
+import com.doubleangels.nextdnsmanagement.platform.cert.CertificateStatus
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
@@ -39,6 +47,7 @@ private object NoSecurity : SecurityActions
 private object NoPrivacy : PrivacyActions
 private object NoParental : ParentalActions
 private object NoSetup : SetupActions
+private object NoSettings : SettingsActions
 
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=600dp")
@@ -132,3 +141,50 @@ fun SetupFailingViewOnlyDark() = Themed(dark = true, canEdit = false) {
 @Preview(device = "spec:width=1280dp,height=800dp")
 @Composable
 fun SetupAutomaticTablet() = Themed { SetupScreen(EditState(base = Section.Ready(setup)), profileId, PrivateDnsStatus.Automatic, NoSetup) }
+
+private val profileSettings = ProfileSettings(
+    settings = Settings(
+        logs = LogSettings(enabled = true, dropIp = false, dropDomain = false, retentionSeconds = 7_776_000, location = "eu"),
+        blockPage = true,
+        performance = Performance(ecs = true, cacheBoost = true, cnameFlattening = true),
+        toggles = mapOf("bav" to false, "web3" to true, "csam" to false),
+    ),
+    rewrites = listOf(Rewrite("r1", "nas.home.arpa", "A", "192.168.1.10"), Rewrite("r2", "xn--bcher-kva.example", "CNAME", "books.example")),
+    members = listOf(Member("alex@example.com", "editor", pending = false), Member("sam@example.com", "viewer", pending = true)),
+)
+
+/** An owner sees sharing and delete. Tall enough for every group. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2150dp")
+@Composable
+fun SettingsOwnerPhone() = Themed {
+    SettingsScreen(
+        EditState(base = Section.Ready(profileSettings)),
+        ProfileSummary(profileId, "Home", Role.Owner),
+        CertificateStatus.NotInstalled,
+        OpsState(),
+        NoSettings,
+    )
+}
+
+/** A viewer: no sharing, values as text, and leaving goes to the website. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=1750dp")
+@Composable
+fun SettingsViewerDark() = Themed(dark = true, canEdit = false) {
+    SettingsScreen(
+        EditState(base = Section.Ready(profileSettings.copy(members = null))),
+        ProfileSummary(profileId, "School", Role.Viewer),
+        CertificateStatus.Installed,
+        OpsState(),
+        NoSettings,
+    )
+}
+
+@PreviewTest
+@Preview(device = "spec:width=1280dp,height=800dp")
+@Composable
+fun SettingsLoggingOffTablet() = Themed {
+    val off = profileSettings.copy(settings = profileSettings.settings.copy(logs = profileSettings.settings.logs.copy(enabled = false), blockPage = false))
+    SettingsScreen(EditState(base = Section.Ready(off)), ProfileSummary(profileId, "Home", Role.Editor), CertificateStatus.Unknown, OpsState(), NoSettings)
+}

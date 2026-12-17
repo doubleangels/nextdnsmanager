@@ -489,6 +489,25 @@ class SessionTest {
     }
 
     @Test
+    fun reloadSelectsANewProfileOnceListed() = runTest {
+        val a = stored("A", keyA, home)
+        val session = started()
+        assertEquals(home, session.ready.selected)
+        directory.responses[keyA] = ApiResult.Success(listOf(home, kids))
+        session.reloadProfiles(select = kids.id)
+        advanceUntilIdle()
+        assertEquals(listOf(home, kids), session.ready.list)
+        assertEquals(kids, session.ready.selected)
+        assertEquals(kids.id, preferences.selected[a.id])
+
+        // Deleting the selected profile falls back to the first one left.
+        directory.responses[keyA] = ApiResult.Success(listOf(home))
+        session.reloadProfiles()
+        advanceUntilIdle()
+        assertEquals(home, session.ready.selected)
+    }
+
+    @Test
     fun offlineStartAndFailedRefresh() = runTest {
         stored("A", keyA, home)
         directory.responses[keyA] = ApiResult.Failure(AppError.Offline)

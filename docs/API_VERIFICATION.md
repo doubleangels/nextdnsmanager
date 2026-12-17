@@ -47,6 +47,7 @@ Added during M13 (2026-12-16, on new profiles that were then deleted):
 18. **Categories take PATCH.** `PATCH /parentalControl/categories/:id` with `active` and `recreation` answers 204 and reads back, as for services.
 19. **The update URL links an IP with no key.** `GET https://link-ip.nextdns.io/<profile>/<updateToken>` answers 200 with the linked IP as plain text (served as `text/html`) and `GET /setup` then shows it. The host has IPv4 addresses only, so it links an IPv4 address. A new profile has an empty `ipv4` list, two `ipv6` addresses, two `linkedIp.servers`, a 16-character alphanumeric `updateToken` and a `dnscrypt` stamp starting with `sdns://`. Checked on a temporary profile on 2026-12-17.
 20. **DDNS answers in a 200 body.** A malformed hostname answers `invalid`, and a well-formed one that does not resolve to the linked IP answers `different`. Neither is saved. `{"ddns": null}` clears it and answers 200 with the `linkedIp` object.
+21. **Settings, sharing and rewrites, checked 2026-12-17 on temporary profiles.** Log `location` takes `us`, `eu` and `ch` (others answer 400 `enum`) and now reads back. `PATCH /access/:email` with `role` (`editor` or `viewer`, `owner` answers `enum`) and `DELETE /access/:email` answer 204, with the email percent-encoded (`%40`). Deleting an unknown member also answers 204. The owner is not in the `access` list. An invite to the reserved `example.com` domain answered `500 internalServerError` yet listed a pending member, so the app fetches the list again after any invite failure. Rewrites to an IPv6 address get type `AAAA`, and two rewrites may share a name.
 
 ## Error format
 
@@ -82,7 +83,8 @@ Account endpoints return a bare `403 Forbidden` body that is not JSON. A path co
 | GET | `/profiles/:id` | 200 | Full configuration including `setup` |
 | GET | `/profiles/:id/setup` | 200 | `{ipv4, ipv6, linkedIp: {servers, ip, ddns, updateToken}, dnscrypt}` |
 | PATCH | `/profiles/:id/setup/linkedIp` | 200 | Invalid DDNS returns `invalid`, and one not pointing to the linked IP returns `different`, both in a 200 body (finding 20) |
-| GET | `/profiles/:id/access` | 200 | List of members |
+| GET | `/profiles/:id/access` | 200 | List of members, without the owner |
+| PATCH, DELETE | `/profiles/:id/access/:email` | 204 | Change role, remove member or cancel invite (finding 21) |
 | POST | `/profiles/:id/access` | 200 / 400 | Invalid email: `invalid` in 200. Unknown role: 400 `enum`. A valid invite was not sent |
 | GET, PATCH | `/profiles/:id/security` | 200, 204 | 24 toggles plus `tlds` (finding 5) |
 | POST, DELETE | `/profiles/:id/security/tlds[/:tld]` | 204 | |
@@ -96,7 +98,7 @@ Account endpoints return a bare `403 Forbidden` body that is not JSON. A path co
 | PUT | `/profiles/:id/denylist` | 204 | Replaces the whole list |
 | GET, POST, PATCH, DELETE | `/profiles/:id/allowlist[/:domain]` | 200, 204 | Same behaviour as the denylist |
 | GET, PATCH | `/profiles/:id/settings` | 200, 204 | `logs`, `blockPage`, `performance`, `bav`, `web3`, `csam` (finding 6) |
-| PATCH | `/profiles/:id/settings/logs` | 204 / 400 | Retention must be an allowed value (400 `enum` otherwise). `location` change accepted on a new profile but not read back |
+| PATCH | `/profiles/:id/settings/logs` | 204 / 400 | Retention and `location` (`us`, `eu`, `ch`) must be allowed values (400 `enum` otherwise). Both read back (finding 21) |
 | PATCH | `/profiles/:id/settings/blockPage` | 204 | |
 | PATCH | `/profiles/:id/settings/performance` | 204 | `ecs`, `cacheBoost`, `cnameFlattening` |
 | GET, POST, DELETE | `/profiles/:id/rewrites[/:id]` | 200, 204 | POST returns `{id, name, type, content}`. `type` is `A` for an IP and `CNAME` for a hostname |

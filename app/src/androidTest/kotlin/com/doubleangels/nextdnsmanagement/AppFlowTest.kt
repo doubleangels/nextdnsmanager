@@ -192,6 +192,9 @@ class AppFlowTest {
         click(str(R.string.section_setup))
         waitForText(str(R.string.error_offline))
         waitForText(str(R.string.retry))
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        click(str(R.string.section_settings))
+        waitForText(str(R.string.error_offline))
     }
 
     @Test

@@ -292,6 +292,16 @@ public class Session(
         true
     }
 
+    /**
+     * Loads the profile list again after a profile was created, duplicated,
+     * renamed or deleted. [select], if given, is selected once it is listed.
+     */
+    public fun reloadProfiles(select: ProfileId? = null): Unit = synchronized(guard) {
+        val ctx = context ?: return
+        select?.let { preferences.setSelectedProfile(ctx.account, it) }
+        requestProfiles(force = true)
+    }
+
     public fun selectProfile(id: ProfileId): Boolean = synchronized(guard) {
         val ctx = context ?: return false
         val ready = profiles as? Profiles.Ready ?: return false

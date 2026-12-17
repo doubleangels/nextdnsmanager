@@ -142,6 +142,18 @@ public sealed interface RewriteAnswer {
 }
 
 /** Log retention, limited to the values the API accepts. */
+/** Where logs are stored. The API takes these three and refuses others with `enum` (finding 21). */
+public enum class LogLocation(public val wire: String) {
+    UnitedStates("us"),
+    EuropeanUnion("eu"),
+    Switzerland("ch"),
+    ;
+
+    public companion object {
+        public fun fromWire(value: String?): LogLocation? = entries.firstOrNull { it.wire == value }
+    }
+}
+
 public enum class LogRetention(public val seconds: Long) {
     OneHour(3_600),
     SixHours(21_600),

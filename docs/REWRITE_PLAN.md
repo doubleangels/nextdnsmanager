@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M14 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M15 is next.
+Status: **M0.1, M0.2 and M1 to M15 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M16 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -177,7 +177,7 @@ Legend: ✅ present, 🟡 partial, ❌ missing, 🌐 deliberate web hand-off.
 | Logs | Streaming | 🟡 | Rebuild with lifecycle, resume, backoff |
 | Settings | Rename, logs toggles, block page, performance, web3, rewrites | ✅ | Keep |
 | Settings | Site's nine retention options, location change, block page CA status, age verification (stored as `bav`) | 🟡 or ❌ | Add |
-| Settings | Sharing with roles, duplicate, delete, leave, create profile | ❌ | Add. API key accepted (M0.2). Duplicate follows the recipe in API_VERIFICATION.md finding 4 |
+| Settings | Sharing with roles, duplicate, delete, leave, create profile | ❌ | Add. API key accepted (M0.2). Duplicate follows the recipe in API_VERIFICATION.md finding 4. Leave stays 🌐 until it can be verified |
 | Profiles | Role awareness (viewer read-only) | ❌ | Enforced in UI |
 | Account | Usage | ❌ | 🌐 (`/accounts/@me/usage` rejects API keys, M0.2) |
 | Account | API keys, email, password, 2FA, subscription, invoices, business, affiliate, delete account, invites | ❌ | 🌐 |
@@ -706,6 +706,19 @@ Notes from M14:
 - The status check is local. `test.nextdns.io` opens in the browser instead of being fetched, so the app talks only to the API hosts plus the update URL.
 - Platform guides are short cards plus one link to the profile's setup page on my.nextdns.io, which keeps the official instructions current.
 - Three screenshot references cover the phone, the failing state for a viewer in dark, and a tablet. The device test now opens Setup from the hub offline.
+
+Progress: M15 done on 2026-12-17.
+
+Notes from M15:
+
+- Settings fetches settings, rewrites and, for owners only, members as one resource, so every edit goes through the mutation queue. Others never ask for members, so a refusal there can never look like a rejected key.
+- Logs: the nine retention values and the three storage locations the API accepts (API_VERIFICATION.md, finding 21), shown only while logging is on.
+- Block page CA status reads the user certificates in `AndroidCAStore` for a NextDNS subject, again on every start, and links to the certificate when it is missing.
+- Rewrites accept an IP (A or AAAA) or a hostname (CNAME). A new rewrite cannot be removed until a refetch brings its server ID.
+- Sharing: invite with Viewer or Editor, change roles and remove members or invites. Invites were tested only against `example.com`, which has no mail server.
+- Profiles: rename, duplicate (the finding 4 recipe, in `ProfileCopy` in `:core`, reporting rewrites the rate limit refused), create and delete. Delete asks first and needs authentication when app lock is on. The session then reloads the profile list and selects the new profile. Leaving a shared profile opens the website, because it needs a second account to verify.
+- "New profile" lives in Settings rather than the profile switcher, which shows nothing to switch to when there is one profile.
+- Three screenshot references cover an owner, a viewer in dark and a tablet with logging off. The device test opens Settings from the hub offline.
 
 ### Stage 5. Android extras requested by the community
 
