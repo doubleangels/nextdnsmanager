@@ -48,6 +48,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(UPGRADE_NOTICE, false)
         set(value) = prefs.edit().putBoolean(UPGRADE_NOTICE, value).apply()
 
+    /** The version code whose release notes were last shown, or 0 before the first check. */
+    public var whatsNewSeen: Int
+        get() = prefs.getInt(WHATS_NEW_SEEN, 0)
+        set(value) = prefs.edit().putInt(WHATS_NEW_SEEN, value).apply()
+
     /** Logs show the time of day instead of "2 min ago". */
     public var logsAbsoluteTime: Boolean
         get() = prefs.getBoolean(LOGS_ABSOLUTE_TIME, false)
@@ -67,5 +72,6 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val LOCK_TIMEOUT = "lockTimeout"
         private const val LEGACY_REMOVED = "legacyRemoved"
         private const val UPGRADE_NOTICE = "upgradeNotice"
+        private const val WHATS_NEW_SEEN = "whatsNewSeen"
     }
 }

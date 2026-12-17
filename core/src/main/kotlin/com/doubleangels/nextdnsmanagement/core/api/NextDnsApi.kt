@@ -129,7 +129,11 @@ public class NextDnsApi(
             is ApiResult.Success -> result.value
             is ApiResult.Failure -> return result
         }
-        val copy = ProfileCopy.of(configuration).named(name)
+        return createFromCopy(ProfileCopy.of(configuration).named(name))
+    }
+
+    /** Creates a profile from a reduced copy, then adds its rewrites. Used by duplicate and backup import. */
+    public suspend fun createFromCopy(copy: ProfileCopy): ApiResult<Duplicated> {
         val created = when (val result = createProfile(copy.body)) {
             is ApiResult.Success -> result.value
             is ApiResult.Failure -> return result

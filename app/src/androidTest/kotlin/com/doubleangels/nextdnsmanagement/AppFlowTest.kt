@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasClickAction
@@ -101,6 +102,25 @@ class AppFlowTest {
         click(str(R.string.nav_app_settings))
         click(str(R.string.accounts_manage))
         waitForText(str(R.string.accounts_add))
+    }
+
+    @Test
+    fun aSharedLinkWaitsForSignInThenOffersItsDomains() {
+        val share = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+            .setAction(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, "Look https://ads.cdn.example.com/banner.js")
+        scenario = ActivityScenario.launch(share)
+        signIn()
+        waitForText(str(R.string.share_title))
+        waitForText("cdn.example.com")
+        click("example.com")
+        // The fake API is offline, so adding fails and says why.
+        click(str(R.string.share_block))
+        waitForNoText(str(R.string.share_block))
+        waitForText(str(R.string.error_offline))
+        click(str(R.string.done))
+        waitForNoText(str(R.string.share_title))
     }
 
     @Test

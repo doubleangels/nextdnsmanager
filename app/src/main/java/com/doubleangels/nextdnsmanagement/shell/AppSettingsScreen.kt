@@ -37,7 +37,7 @@ import com.doubleangels.nextdnsmanagement.design.components.ConfirmDialog
 import com.doubleangels.nextdnsmanagement.design.components.SwitchRow
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 
-private enum class SettingsDialog { Timeout, Language, Wipe }
+private enum class SettingsDialog { Timeout, Language, Wipe, WhatsNew }
 
 @Composable
 fun AppSettingsScreen(
@@ -89,6 +89,10 @@ fun AppSettingsScreen(
             headlineContent = { Text(stringResource(R.string.version)) },
             supportingContent = { Text(BuildConfig.VERSION_NAME) },
         )
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.whats_new)) },
+            modifier = Modifier.clickable { dialog = SettingsDialog.WhatsNew },
+        )
     }
 
     when (dialog) {
@@ -116,6 +120,7 @@ fun AppSettingsScreen(
             onConfirm = { dialog = null; actions.signOutAndWipe() },
             onDismiss = { dialog = null },
         )
+        SettingsDialog.WhatsNew -> WhatsNewDialog { dialog = null }
         null -> Unit
     }
 }

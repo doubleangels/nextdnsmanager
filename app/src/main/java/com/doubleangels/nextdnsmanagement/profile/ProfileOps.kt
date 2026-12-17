@@ -7,7 +7,12 @@ import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.model.ProfileName
 import com.doubleangels.nextdnsmanagement.core.net.ApiResult
+import com.doubleangels.nextdnsmanagement.core.api.ProfileCopy
+import com.doubleangels.nextdnsmanagement.core.backup.ProfileBackup
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -23,9 +28,15 @@ sealed interface OpsOutcome {
     data class Renamed(override val id: Long) : OpsOutcome
     data class Deleted(override val id: Long, val name: String) : OpsOutcome
     data class Failed(override val id: Long, val error: AppError) : OpsOutcome
+    data class BackedUp(override val id: Long) : OpsOutcome
+    data class Restored(override val id: Long, val name: String, val rewritesMissing: Int) : OpsOutcome
+    data class BadBackup(override val id: Long, val problem: ProfileBackup.Problem?) : OpsOutcome
 }
 
-data class OpsState(val busy: Boolean = false, val outcome: OpsOutcome? = null)
+/** A backup file read and checked, waiting for the user to name the new profile. */
+data class RestoreDraft(val copy: ProfileCopy, val suggestedName: String)
+
+data class OpsState(val busy: Boolean = false, val outcome: OpsOutcome? = null, val restore: RestoreDraft? = null)
 
 /**
  * Profile-level operations: create, duplicate, rename and delete. They run in
@@ -74,6 +85,49 @@ class ProfileOpsViewModel(private val graph: AppGraph) : ViewModel() {
                 OpsOutcome.Deleted(ids.incrementAndGet(), name)
             }
             is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
+        }
+    }
+
+    /** Writes [profile]'s configuration as a backup file through [write], which runs off the main thread. */
+    fun backup(profile: ProfileId, write: (String) -> Unit) = run { api ->
+        when (val r = api.profileConfiguration(profile)) {
+            is ApiResult.Success -> try {
+                val text = ProfileBackup.encode(ProfileCopy.of(r.value))
+                withContext(Dispatchers.IO) { write(text) }
+                OpsOutcome.BackedUp(ids.incrementAndGet())
+            } catch (_: IOException) {
+                OpsOutcome.Failed(ids.incrementAndGet(), AppError.StorageUnavailable)
+            }
+            is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
+        }
+    }
+
+    /** Checks a backup file. A good one waits in [OpsState.restore] for a name. [bytes] is null when it could not be read. */
+    fun readBackup(bytes: ByteArray?) {
+        val outcome = when (val decoded = bytes?.let(ProfileBackup::decode)) {
+            null -> OpsOutcome.BadBackup(ids.incrementAndGet(), null)
+            is ProfileBackup.Decoded.Failed -> OpsOutcome.BadBackup(ids.incrementAndGet(), decoded.problem)
+            is ProfileBackup.Decoded.Ok -> {
+                mutable.update { it.copy(restore = RestoreDraft(decoded.copy, decoded.name.orEmpty())) }
+                return
+            }
+        }
+        mutable.update { it.copy(outcome = outcome) }
+    }
+
+    fun cancelRestore() = mutable.update { it.copy(restore = null) }
+
+    fun restore(name: ProfileName) {
+        val draft = mutable.value.restore ?: return
+        mutable.update { it.copy(restore = null) }
+        run { api ->
+            when (val r = api.createFromCopy(draft.copy.named(name))) {
+                is ApiResult.Success -> {
+                    graph.session.reloadProfiles(select = r.value.profile.id)
+                    OpsOutcome.Restored(ids.incrementAndGet(), r.value.profile.name, r.value.rewritesMissing)
+                }
+                is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
+            }
         }
     }
 

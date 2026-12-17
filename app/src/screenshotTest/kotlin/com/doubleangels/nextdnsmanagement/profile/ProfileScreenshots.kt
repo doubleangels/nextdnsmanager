@@ -155,7 +155,7 @@ private val profileSettings = ProfileSettings(
 
 /** An owner sees sharing and delete. Tall enough for every group. */
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=2150dp")
+@Preview(device = "spec:width=411dp,height=2300dp")
 @Composable
 fun SettingsOwnerPhone() = Themed {
     SettingsScreen(
@@ -169,7 +169,7 @@ fun SettingsOwnerPhone() = Themed {
 
 /** A viewer: no sharing, values as text, and leaving goes to the website. */
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=1750dp")
+@Preview(device = "spec:width=411dp,height=1900dp")
 @Composable
 fun SettingsViewerDark() = Themed(dark = true, canEdit = false) {
     SettingsScreen(

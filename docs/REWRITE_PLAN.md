@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M15 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M16 is next.
+Status: **M0.1, M0.2 and M1 to M16 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M18 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -719,6 +719,16 @@ Notes from M15:
 - Profiles: rename, duplicate (the finding 4 recipe, in `ProfileCopy` in `:core`, reporting rewrites the rate limit refused), create and delete. Delete asks first and needs authentication when app lock is on. The session then reloads the profile list and selects the new profile. Leaving a shared profile opens the website, because it needs a second account to verify.
 - "New profile" lives in Settings rather than the profile switcher, which shows nothing to switch to when there is one profile.
 - Three screenshot references cover an owner, a viewer in dark and a tablet with logging off. The device test opens Settings from the hub offline.
+
+Progress: M16 done on 2026-12-17.
+
+Notes from M16:
+
+- Share target (D8): `MainActivity` takes `ACTION_SEND` with `text/plain`, so no new exported component. `SharedText` in `:core` reads at most 4 KiB, takes the first link (or else the first word that is a domain) and offers its host and parent domains, at most four. The dialog waits until the session is unlocked and a profile is selected, then adds to the denylist or allowlist of that profile. Viewers are told they cannot add.
+- Backup and restore (D11) live in the Settings profile group. A backup is the finding 4 reduction in a small envelope (`format`, `version`, `profile`, `rewrites`), written and read through the system document picker. Import refuses files over 1 MiB, other JSON and newer versions, runs the content through the same reduction again, and always creates a new profile. Rewrites refused by the rate limit are counted and reported, as for duplicate.
+- Offline (D10): the shell banner already existed. Now the profile list and the profile sections retry by themselves when the network returns. Overview, Logs and Lists keep their retry buttons.
+- "What's new" (D5) shows bundled notes once after an update, never on a fresh install or the first run after the legacy app, which has its own explainer. App settings can show them again.
+- Screenshot references cover the share dialog, its result in dark and the release notes. A device test shares a link before sign-in and checks the dialog, the domain choice and the offline failure.
 
 ### Stage 5. Android extras requested by the community
 

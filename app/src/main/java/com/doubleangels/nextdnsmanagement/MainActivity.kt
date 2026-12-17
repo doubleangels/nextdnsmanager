@@ -9,42 +9,51 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.net.toUri
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
-import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.session.AccountResult
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
+import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.SessionState
+import com.doubleangels.nextdnsmanagement.core.share.SharedText
+import com.doubleangels.nextdnsmanagement.core.validation.DomainName
 import com.doubleangels.nextdnsmanagement.core.validation.Validation
 import com.doubleangels.nextdnsmanagement.design.AppTheme
-import com.doubleangels.nextdnsmanagement.platform.auth.AuthResult
-import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
+import com.doubleangels.nextdnsmanagement.lists.ListsRoute
 import com.doubleangels.nextdnsmanagement.logs.LogsRoute
 import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
-import com.doubleangels.nextdnsmanagement.shell.AppRoot
-import com.doubleangels.nextdnsmanagement.lists.ListsRoute
+import com.doubleangels.nextdnsmanagement.platform.auth.AuthResult
+import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.profile.ParentalRoute
 import com.doubleangels.nextdnsmanagement.profile.PrivacyRoute
 import com.doubleangels.nextdnsmanagement.profile.SecurityRoute
 import com.doubleangels.nextdnsmanagement.profile.SettingsRoute
 import com.doubleangels.nextdnsmanagement.profile.SetupRoute
+import com.doubleangels.nextdnsmanagement.share.ShareDialog
+import com.doubleangels.nextdnsmanagement.share.ShareViewModel
+import com.doubleangels.nextdnsmanagement.shell.AppRoot
+import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
+import com.doubleangels.nextdnsmanagement.shell.KeyError
 import com.doubleangels.nextdnsmanagement.shell.PlaceholderDestination
 import com.doubleangels.nextdnsmanagement.shell.ProfileSection
 import com.doubleangels.nextdnsmanagement.shell.Screen
-import com.doubleangels.nextdnsmanagement.shell.TopLevel
-import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
-import com.doubleangels.nextdnsmanagement.shell.KeyError
 import com.doubleangels.nextdnsmanagement.shell.ShellActions
+import com.doubleangels.nextdnsmanagement.shell.TopLevel
+import com.doubleangels.nextdnsmanagement.shell.WhatsNewDialog
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity(), ShellActions {
@@ -58,6 +67,12 @@ class MainActivity : ComponentActivity(), ShellActions {
     /** Set once the lock screen has prompted by itself, so a dismissed prompt is not shown again at once. */
     private var autoPrompted = false
 
+    /** True while the release notes are shown after an update. */
+    private var whatsNew by mutableStateOf(false)
+
+    /** Domains from a shared link (D8), until the dialog is dismissed. Null when nothing was shared. */
+    private var shared by mutableStateOf<List<DomainName>?>(null)
+
     /** Bumped on resume, so settings that depend on the device (screen lock, language) are read again. */
     private var resumeCount by mutableIntStateOf(0)
 
@@ -67,12 +82,26 @@ class MainActivity : ComponentActivity(), ShellActions {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         keepSplashWhileInitializing()
+        // A recreated activity has already handled its intent.
+        if (savedInstanceState == null) readShare(intent)
+        checkWhatsNew()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 graph.session.state.collect { state ->
                     if (state !is SessionState.Initializing) applySecureWindow(graph.session.appLockEnabled)
                     if (state !is SessionState.Locked) autoPrompted = false
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var wasOnline = true
+                graph.connectivity.online.collect { online ->
+                    // Back online with no profile list: load it again (D10).
+                    val active = graph.session.state.value as? SessionState.Active
+                    if (online && !wasOnline && active?.profiles is Profiles.Failed) graph.session.reloadProfiles()
+                    wasOnline = online
                 }
             }
         }
@@ -115,8 +144,54 @@ class MainActivity : ComponentActivity(), ShellActions {
                         else -> PlaceholderDestination(screen, account, profile, modifier)
                     }
                 }
+                ShareHost(state)
+                // After unlock, and not on top of a share.
+                if (whatsNew && state is SessionState.Active && shared == null) {
+                    WhatsNewDialog { whatsNew = false }
+                }
             }
         }
+    }
+
+    /**
+     * Release notes show once per version, after an update. A fresh install,
+     * or the first run after the legacy app (which has its own explainer),
+     * only records the version.
+     */
+    private fun checkWhatsNew() {
+        val seen = graph.preferences.whatsNewSeen
+        if (seen in 1 until BuildConfig.VERSION_CODE) whatsNew = true
+        if (seen != BuildConfig.VERSION_CODE) graph.preferences.whatsNewSeen = BuildConfig.VERSION_CODE
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readShare(intent)
+    }
+
+    /** Only plain text sent with `ACTION_SEND` counts. It is untrusted, so it goes through `SharedText`. */
+    private fun readShare(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return
+        shared = SharedText.candidates(intent.getStringExtra(Intent.EXTRA_TEXT))
+    }
+
+    /** Shows the share dialog once an account is open and a profile is selected, so app lock comes first. */
+    @Composable
+    private fun ShareHost(state: SessionState) {
+        val candidates = shared ?: return
+        val selected = ((state as? SessionState.Active)?.profiles as? Profiles.Ready)?.selected ?: return
+        val share = viewModel { ShareViewModel(graph) }
+        val shareState by share.state.collectAsStateWithLifecycle()
+        ShareDialog(
+            candidates = candidates,
+            profile = selected,
+            state = shareState,
+            onAdd = { domain, kind -> share.add(selected, domain, kind) },
+            onDismiss = {
+                shared = null
+                share.reset()
+            },
+        )
     }
 
     override fun onResume() {

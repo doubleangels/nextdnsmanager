@@ -639,4 +639,38 @@
     </plurals>
     <string name="settings_renamed">Profile renamed</string>
     <string name="settings_deleted">Deleted %1$s</string>
+
+    <!-- Share target and backup (M16) -->
+    <string name="share_title">Add to a list</string>
+    <string name="share_body">Pick the domain to add to %1$s.</string>
+    <string name="share_subdomains">Lists also cover every subdomain.</string>
+    <string name="share_block">Block</string>
+    <string name="share_allow">Allow</string>
+    <string name="share_nothing">The shared text has no link or domain to add.</string>
+    <string name="share_view_only">You can only view %1$s, so nothing can be added to its lists.</string>
+    <string name="share_added_denylist">%1$s is now blocked on %2$s.</string>
+    <string name="share_added_allowlist">%1$s is now allowed on %2$s.</string>
+    <string name="share_already_listed">That domain is already on this list.</string>
+    <string name="settings_backup">Back up</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_backup_body">A backup is a JSON file with the same contents as a copy. It holds no logs and no linked IP token, but it does hold your lists and rewrites, so keep it private.</string>
+    <string name="settings_backup_file">%1$s backup.json</string>
+    <string name="settings_backed_up">Backup saved</string>
+    <string name="settings_restore_title">Restore as a new profile</string>
+    <string name="settings_restore_body">The backup becomes a new profile. Nothing existing is changed.</string>
+    <string name="backup_unreadable">The file could not be read.</string>
+    <string name="backup_too_large">The file is too large to be a profile backup.</string>
+    <string name="backup_not_backup">That file is not a profile backup from this app.</string>
+    <string name="backup_newer">That backup comes from a newer version of the app. Update the app to restore it.</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
+    <string-array name="whats_new_items">
+        <item>Rebuilt from scratch, with a layout that fits phones, tablets and foldables.</item>
+        <item>Several accounts, with API keys encrypted on the device and an optional app lock.</item>
+        <item>Live logs with search, filters, tracker details and download.</item>
+        <item>Security, privacy, parental control with recreation time, lists and settings, all in the app.</item>
+        <item>Setup shows whether Private DNS is working on this device.</item>
+        <item>Share a link from any app to block or allow its domain.</item>
+        <item>Back up a profile to a file and restore it as a new profile.</item>
+    </string-array>
 </resources>

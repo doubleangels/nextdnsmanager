@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import android.content.ContentResolver
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PostAdd
@@ -38,10 +44,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,6 +66,7 @@ import com.doubleangels.nextdnsmanagement.core.api.Member
 import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
 import com.doubleangels.nextdnsmanagement.core.api.Rewrite
 import com.doubleangels.nextdnsmanagement.core.api.Settings
+import com.doubleangels.nextdnsmanagement.core.backup.ProfileBackup
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.model.InviteEmail
@@ -77,7 +86,10 @@ import com.doubleangels.nextdnsmanagement.platform.cert.BlockPageCertificate
 import com.doubleangels.nextdnsmanagement.platform.cert.CertificateStatus
 import com.doubleangels.nextdnsmanagement.shell.LocalCanEdit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 /** Everything the Settings section shows. [members] is null unless the user owns the profile. */
 data class ProfileSettings(val settings: Settings, val rewrites: List<Rewrite>, val members: List<Member>?)
@@ -125,6 +137,10 @@ interface SettingsActions {
     fun duplicate(name: ProfileName) {}
     fun create(name: ProfileName) {}
     fun delete() {}
+    fun backUp() {}
+    fun pickBackup() {}
+    fun restore(name: ProfileName) {}
+    fun cancelRestore() {}
     fun outcomeShown(id: Long) {}
 }
 
@@ -155,6 +171,24 @@ fun SettingsRoute(
     LaunchedEffect(certificate) {
         if (certificate == CertificateStatus.Unknown) certificate = withContext(Dispatchers.IO) { BlockPageCertificate.status() }
     }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val createFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ProfileBackup.MIME)) { uri ->
+        if (uri != null) {
+            ops.backup(profile.id) { text ->
+                val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No stream")
+                stream.use { it.write(text.encodeToByteArray()) }
+            }
+        }
+    }
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                ops.readBackup(withContext(Dispatchers.IO) { readBounded(context.contentResolver, uri) })
+            }
+        }
+    }
+    val fileName = stringResource(R.string.settings_backup_file, profile.name)
     val actions = remember(model, ops, profile) {
         object : SettingsActions {
             fun settings(change: (Settings) -> Settings, send: suspend NextDnsApi.(ProfileId) -> ApiResult<*>) =
@@ -220,6 +254,10 @@ fun SettingsRoute(
             override fun duplicate(name: ProfileName) = ops.duplicate(profile.id, name)
             override fun create(name: ProfileName) = ops.create(name)
             override fun delete() = reauthenticate(R.string.settings_delete_title) { ops.delete(profile.id, profile.name) }
+            override fun backUp() = createFile.launch(fileName)
+            override fun pickBackup() = openFile.launch(arrayOf(ProfileBackup.MIME, "application/octet-stream", "text/plain"))
+            override fun restore(name: ProfileName) = ops.restore(name)
+            override fun cancelRestore() = ops.cancelRestore()
             override fun outcomeShown(id: Long) = ops.outcomeShown(id)
         }
     }
@@ -284,7 +322,7 @@ fun SettingsScreen(
 
             RewritesGroup(data.rewrites, canEdit, actions)
             data.members?.let { MembersGroup(it, actions) }
-            ProfileGroup(profile, canEdit, ops.busy, actions)
+            ProfileGroup(profile, canEdit, ops, actions)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -301,6 +339,40 @@ private fun outcomeMessage(outcome: OpsOutcome): String = when (outcome) {
     is OpsOutcome.Renamed -> stringResource(R.string.settings_renamed)
     is OpsOutcome.Deleted -> stringResource(R.string.settings_deleted, outcome.name)
     is OpsOutcome.Failed -> errorMessage(outcome.error)
+    is OpsOutcome.BackedUp -> stringResource(R.string.settings_backed_up)
+    is OpsOutcome.Restored -> if (outcome.rewritesMissing == 0) {
+        stringResource(R.string.settings_duplicated, outcome.name)
+    } else {
+        pluralStringResource(R.plurals.settings_duplicated_missing, outcome.rewritesMissing, outcome.name, outcome.rewritesMissing)
+    }
+    is OpsOutcome.BadBackup -> stringResource(
+        when (outcome.problem) {
+            null -> R.string.backup_unreadable
+            ProfileBackup.Problem.TooLarge -> R.string.backup_too_large
+            ProfileBackup.Problem.NotJson, ProfileBackup.Problem.NotABackup -> R.string.backup_not_backup
+            is ProfileBackup.Problem.NewerVersion -> R.string.backup_newer
+        },
+    )
+}
+
+/** Reads at most one byte past the backup limit, so a huge file is refused without loading it. */
+private fun readBounded(resolver: ContentResolver, uri: Uri): ByteArray? = try {
+    resolver.openInputStream(uri)?.use { input ->
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (total <= ProfileBackup.MAX_BYTES) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            out.write(buffer, 0, read)
+            total += read
+        }
+        out.toByteArray()
+    }
+} catch (_: IOException) {
+    null
+} catch (_: SecurityException) {
+    null
 }
 
 @Composable
@@ -498,7 +570,8 @@ private fun InviteDialog(onInvite: (InviteEmail, Role) -> Unit, onDismiss: () ->
 private enum class NameDialog { Rename, Duplicate, Create }
 
 @Composable
-private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, busy: Boolean, actions: SettingsActions) {
+private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsState, actions: SettingsActions) {
+    val busy = ops.busy
     val uri = LocalUriHandler.current
     var dialog by rememberSaveable { mutableStateOf<NameDialog?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -529,6 +602,14 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, busy: Boolea
             Icon(Icons.Outlined.PostAdd, contentDescription = null)
             Text(stringResource(R.string.settings_create), Modifier.padding(start = 8.dp))
         }
+        OutlinedButton(onClick = actions::backUp, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+            Icon(Icons.Outlined.Download, contentDescription = null)
+            Text(stringResource(R.string.settings_backup), Modifier.padding(start = 8.dp))
+        }
+        OutlinedButton(onClick = actions::pickBackup, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+            Icon(Icons.Outlined.Upload, contentDescription = null)
+            Text(stringResource(R.string.settings_restore), Modifier.padding(start = 8.dp))
+        }
         if (owner) {
             OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
                 Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
@@ -543,6 +624,7 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, busy: Boolea
         }
     }
     Explanation(stringResource(R.string.settings_profile_body))
+    Explanation(stringResource(R.string.settings_backup_body))
 
     when (dialog) {
         NameDialog.Rename -> NameEntryDialog(R.string.profile_rename, profile.name, R.string.save, actions::rename) { dialog = null }
@@ -554,6 +636,16 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, busy: Boolea
             dialog = null
         }
         null -> Unit
+    }
+    ops.restore?.let { draft ->
+        NameEntryDialog(
+            R.string.settings_restore_title,
+            draft.suggestedName,
+            R.string.settings_create_confirm,
+            actions::restore,
+            R.string.settings_restore_body,
+            onDismiss = actions::cancelRestore,
+        )
     }
     if (confirmDelete) {
         AlertDialog(

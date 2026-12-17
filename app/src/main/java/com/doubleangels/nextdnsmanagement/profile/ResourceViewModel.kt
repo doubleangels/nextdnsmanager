@@ -3,6 +3,7 @@ package com.doubleangels.nextdnsmanagement.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.doubleangels.nextdnsmanagement.AppGraph
+import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.core.edit.EditableResource
@@ -40,6 +41,14 @@ class ResourceViewModel<T>(
     init {
         viewModelScope.launch {
             graph.session.state.collect { if (it !is SessionState.Active) clear() }
+        }
+        // Back online: retry what failed, instead of leaving an offline error up (D10).
+        viewModelScope.launch {
+            var wasOnline = true
+            graph.connectivity.online.collect { online ->
+                if (online && !wasOnline && mutableState.value.base is Section.Failed) refresh()
+                wasOnline = online
+            }
         }
     }
 
