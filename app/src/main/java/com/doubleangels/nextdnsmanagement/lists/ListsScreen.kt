@@ -74,6 +74,7 @@ import com.doubleangels.nextdnsmanagement.design.components.MonoText
 import com.doubleangels.nextdnsmanagement.design.components.Skeleton
 import com.doubleangels.nextdnsmanagement.design.components.errorMessage
 import com.doubleangels.nextdnsmanagement.design.components.validationMessage
+import com.doubleangels.nextdnsmanagement.profile.StateText
 import com.doubleangels.nextdnsmanagement.shell.LocalCanEdit
 import java.net.IDN
 
@@ -275,11 +276,11 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
             headlineContent = { MonoText(shownDomain, maxLines = 2) },
             supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
             trailingContent = {
-                Switch(
-                    checked = entry.active,
-                    onCheckedChange = if (canEdit) ({ actions.setActive(kind, entry.domain, it) }) else null,
-                    enabled = canEdit,
-                )
+                if (canEdit) {
+                    Switch(checked = entry.active, onCheckedChange = { actions.setActive(kind, entry.domain, it) })
+                } else {
+                    StateText(entry.active)
+                }
             },
             modifier = modifier,
         )

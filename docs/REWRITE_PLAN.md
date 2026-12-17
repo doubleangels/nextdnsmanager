@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M12 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M13 is next.
+Status: **M0.1, M0.2 and M1 to M13 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M14 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -682,6 +682,19 @@ Notes from M12:
 - Time shows as relative ("Just now", "5 min. ago") or as time of day, a stored preference.
 - Layout: `NavigableListDetailPaneScaffold` from adaptive 1.2.0, so phones show the list and then the entry, and wide windows show both. Search is an `OutlinedTextField`, not the `SearchBar` named in section 9.3, because the M3 search bar expands into its own results view while Logs filters the list in place.
 - Five screenshot references cover the phone list, live with filters in dark, a tablet with the detail and tracker, the empty search and the failed first page. A device test checks the offline error, retry, the status filter and the overflow menu.
+
+Progress: M13 done on 2026-12-17.
+
+Notes from M13:
+
+- `EditableResource` in `:core` is the serial mutation queue of section 6.3. An edit shows at once as an overlay, moves into the base value when the server accepts it, and on a refusal only that edit is dropped, the error is shown and the value is fetched again. Fetches run in the same queue, so a refresh can never land between an accepted edit and its removal from the overlay and undo it on screen. Every editing screen uses it.
+- Lists: one field both filters the list and adds to it, so a domain already listed shows before it is sent. Removal is a swipe with an undo snackbar, and also an accessibility action. Undo sends the entry back exactly as the API listed it, so entries the app's parser rejects can still be restored. Each list holds at most 5,000 entries (API_VERIFICATION.md, finding 15) and going over says so. Wide windows show both lists side by side instead of a list-detail pane, since a list entry has no detail to show.
+- Security shows the 20 switches that work, in four groups. Four switches the API accepts but ignores are hidden (finding 14). Blocked TLDs use a full-screen picker with search and the ten Spamhaus-ranked extensions first.
+- Privacy and parental control use the live catalogs. Brand names for natives and services live in `CatalogNames` in `:core` and are not translated. Category names are translated.
+- Recreation times are picked from menus of the 48 half-hour steps the API keeps, not `TimePicker` as section 9.3 says, because `TimePicker` cannot be limited to 30-minute steps. Every save sends the whole schedule with a timezone, the device's when the profile has none (finding 16). Removing the last day asks first, because NextDNS then turns off every recreation flag (finding 17). Days set elsewhere with times the app cannot show are marked, and a notice says saving replaces them.
+- Profile is now a hub of typed `Screen.Section` routes (Setup, Security, Privacy, Parental control, Settings), saved with the back stack, so later deep links can open them. Setup and Settings stay placeholders until M14 and M15.
+- Viewers see "On" or "Off" as text instead of disabled switches, which were unreadable in dark mode.
+- Four screenshot references cover Lists and five cover the hub and the three sections. A device test checks the offline Lists state and that a section survives recreation and returns to the hub on back.
 
 ### Stage 5. Android extras requested by the community
 

@@ -37,7 +37,14 @@ Added during M6 fixture recording:
 11. **`;series` must not be encoded.** `/analytics/status;series` works and `/analytics/status%3Bseries` answers 404. The client sends a raw `;series` only through a dedicated request flag.
 12. **List entries must be punycode.** Adding `bücher.example` returns `400 format` on `/id`. `xn--bcher-kva.example` is accepted. The app always sends the ASCII form.
 13. **New profiles start with logging off.** Logs and analytics stay empty until `settings.logs.enabled` is turned on. Onboarding and the duplicate flow should say so.
-14. **One PATCH did not read back.** `PATCH /security` with `googleSafeBrowsing: true` and `cryptojacking: true` returned 204, but only `cryptojacking` read back as true. Not investigated further. The app must refetch after a toggle instead of trusting its optimistic value.
+14. **Four security switches are dead.** `PATCH /security` answers 204 to `googleSafeBrowsing`, `idnHomographs`, `typosquatting` and `dga` but keeps them off. Checked one at a time on a new profile on 2026-12-16. The other 20 security switches, the three privacy switches and the three parental control switches all read back as sent. The app hides the four dead ones and still refetches after a refused edit.
+
+Added during M13 (2026-12-16, on new profiles that were then deleted):
+
+15. **Lists hold at most 5,000 entries.** Going over answers `400 listLimitExceeded` with `list` and `limit` in the error. A request body over 1 MiB answers `413 contentTooLarge` with `limitBytes`.
+16. **`PATCH /parentalControl` replaces the whole `recreation` object.** Days left out are removed, and a missing `timezone` becomes null. The app always sends the full schedule with a timezone, the device's when the profile has none. New profiles start with no times and a null timezone.
+17. **An empty schedule turns off every recreation flag.** Sending `times: {}` also set `recreation` to false on every service and category. The app shows this before it happens and applies it to its own copy.
+18. **Categories take PATCH.** `PATCH /parentalControl/categories/:id` with `active` and `recreation` answers 204 and reads back, as for services.
 
 ## Error format
 
@@ -79,9 +86,9 @@ Account endpoints return a bare `403 Forbidden` body that is not JSON. A path co
 | GET, PATCH | `/profiles/:id/privacy` | 200, 204 | `disguisedTrackers`, `rotatingAdDomains`, `allowAffiliate`, `blocklists`, `natives` |
 | POST, DELETE | `/profiles/:id/privacy/blocklists[/:id]` | 204 | |
 | POST, DELETE | `/profiles/:id/privacy/natives[/:id]` | 204 | |
-| GET, PATCH | `/profiles/:id/parentalControl` | 200, 204 | Includes `recreation: {times: {<weekday>: {start, end}}, timezone}` (finding 2) |
+| GET, PATCH | `/profiles/:id/parentalControl` | 200, 204 | Includes `recreation: {times: {<weekday>: {start, end}}, timezone}` (findings 2, 16 and 17) |
 | POST, PATCH, DELETE | `/profiles/:id/parentalControl/services[/:id]` | 204 | PATCH sets the per-item `recreation` flag |
-| POST, DELETE | `/profiles/:id/parentalControl/categories[/:id]` | 204 | |
+| POST, PATCH, DELETE | `/profiles/:id/parentalControl/categories[/:id]` | 204 | PATCH sets `active` and `recreation` (finding 18) |
 | GET, POST, PATCH, DELETE | `/profiles/:id/denylist[/:domain]` | 200, 204 | Punycode accepted. Duplicate and invalid in 200 bodies |
 | PUT | `/profiles/:id/denylist` | 204 | Replaces the whole list |
 | GET, POST, PATCH, DELETE | `/profiles/:id/allowlist[/:domain]` | 200, 204 | Same behaviour as the denylist |

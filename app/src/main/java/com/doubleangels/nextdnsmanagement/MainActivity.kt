@@ -33,7 +33,11 @@ import com.doubleangels.nextdnsmanagement.logs.LogsRoute
 import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
 import com.doubleangels.nextdnsmanagement.shell.AppRoot
 import com.doubleangels.nextdnsmanagement.lists.ListsRoute
+import com.doubleangels.nextdnsmanagement.profile.ParentalRoute
+import com.doubleangels.nextdnsmanagement.profile.PrivacyRoute
+import com.doubleangels.nextdnsmanagement.profile.SecurityRoute
 import com.doubleangels.nextdnsmanagement.shell.PlaceholderDestination
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
 import com.doubleangels.nextdnsmanagement.shell.Screen
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.AppSettingsState
@@ -101,6 +105,9 @@ class MainActivity : ComponentActivity(), ShellActions {
                         Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
                         Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
                         Screen.Top(TopLevel.Lists) -> ListsRoute(graph, account, profile, modifier)
+                        Screen.Section(ProfileSection.Security) -> SecurityRoute(graph, account, profile, modifier)
+                        Screen.Section(ProfileSection.Privacy) -> PrivacyRoute(graph, account, profile, modifier)
+                        Screen.Section(ProfileSection.ParentalControl) -> ParentalRoute(graph, account, profile, modifier)
                         else -> PlaceholderDestination(screen, account, profile, modifier)
                     }
                 }
