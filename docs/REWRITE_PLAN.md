@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M13 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M14 is next.
+Status: **M0.1, M0.2 and M1 to M14 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M15 is next.
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -695,6 +695,17 @@ Notes from M13:
 - Profile is now a hub of typed `Screen.Section` routes (Setup, Security, Privacy, Parental control, Settings), saved with the back stack, so later deep links can open them. Setup and Settings stay placeholders until M14 and M15.
 - Viewers see "On" or "Off" as text instead of disabled switches, which were unreadable in dark mode.
 - Four screenshot references cover Lists and five cover the hub and the three sections. A device test checks the offline Lists state and that a section survives recreation and returns to the hub on back.
+
+Progress: M14 done on 2026-12-17.
+
+Notes from M14:
+
+- Private DNS status comes from `LinkProperties` and `NET_CAPABILITY_VALIDATED` on the default network, read by `PrivateDns` in `:platform` and classified by `PrivateDnsStatus` in `:core`. States: no network, not in use, automatic, and a hostname that is this profile, another profile or another provider. A hostname on a network that fails validation shows "set but not working" ([#698](https://github.com/doubleangels/nextdnsmanager/issues/698)). Android reports Off and Automatic without encryption the same way, and the card says so rather than guess.
+- Endpoints (ID, DNS-over-TLS hostname, DNS-over-HTTPS URL, IPv6, DNSCrypt stamp) are built from the validated profile ID and an optional device name, never typed. Copies are marked sensitive. The device name uses `--` for spaces in both the hostname and the URL.
+- Linking the current IP calls the update URL on `link-ip.nextdns.io` without the key (API_VERIFICATION.md, finding 19), through `ApiClient.fetchText`: HTTPS only, no retries, 1 KiB cap, and a refusal there never counts as a rejected key. The update URL is hidden until shown. DDNS is validated before sending, and `different` has its own message (finding 20).
+- The status check is local. `test.nextdns.io` opens in the browser instead of being fetched, so the app talks only to the API hosts plus the update URL.
+- Platform guides are short cards plus one link to the profile's setup page on my.nextdns.io, which keeps the official instructions current.
+- Three screenshot references cover the phone, the failing state for a viewer in dark, and a tablet. The device test now opens Setup from the hub offline.
 
 ### Stage 5. Android extras requested by the community
 

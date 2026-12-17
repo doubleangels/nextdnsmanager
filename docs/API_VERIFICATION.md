@@ -45,6 +45,8 @@ Added during M13 (2026-12-16, on new profiles that were then deleted):
 16. **`PATCH /parentalControl` replaces the whole `recreation` object.** Days left out are removed, and a missing `timezone` becomes null. The app always sends the full schedule with a timezone, the device's when the profile has none. New profiles start with no times and a null timezone.
 17. **An empty schedule turns off every recreation flag.** Sending `times: {}` also set `recreation` to false on every service and category. The app shows this before it happens and applies it to its own copy.
 18. **Categories take PATCH.** `PATCH /parentalControl/categories/:id` with `active` and `recreation` answers 204 and reads back, as for services.
+19. **The update URL links an IP with no key.** `GET https://link-ip.nextdns.io/<profile>/<updateToken>` answers 200 with the linked IP as plain text (served as `text/html`) and `GET /setup` then shows it. The host has IPv4 addresses only, so it links an IPv4 address. A new profile has an empty `ipv4` list, two `ipv6` addresses, two `linkedIp.servers`, a 16-character alphanumeric `updateToken` and a `dnscrypt` stamp starting with `sdns://`. Checked on a temporary profile on 2026-12-17.
+20. **DDNS answers in a 200 body.** A malformed hostname answers `invalid`, and a well-formed one that does not resolve to the linked IP answers `different`. Neither is saved. `{"ddns": null}` clears it and answers 200 with the `linkedIp` object.
 
 ## Error format
 
@@ -63,6 +65,7 @@ Every error body is `{"errors": [ ... ]}`. Each item has `code`, and optionally 
 | `rateLimit` | Too many writes | 429 |
 | `listLimitExceeded` | A denylist or allowlist over 5,000 entries. The body also carries `list` and `limit` (checked 2026-12-16) | 400 |
 | `contentTooLarge` | A request body over 1 MiB. The body carries `limitBytes` | 413 |
+| `different` | A DDNS hostname that does not resolve to the linked IP (checked 2026-12-17) | 200 |
 
 Account endpoints return a bare `403 Forbidden` body that is not JSON. A path containing `..` is rejected with 403 before reaching the API.
 
@@ -78,7 +81,7 @@ Account endpoints return a bare `403 Forbidden` body that is not JSON. A path co
 | DELETE | `/profiles/:id` | 204 | |
 | GET | `/profiles/:id` | 200 | Full configuration including `setup` |
 | GET | `/profiles/:id/setup` | 200 | `{ipv4, ipv6, linkedIp: {servers, ip, ddns, updateToken}, dnscrypt}` |
-| PATCH | `/profiles/:id/setup/linkedIp` | 200 | Invalid DDNS returns `invalid` in a 200 body |
+| PATCH | `/profiles/:id/setup/linkedIp` | 200 | Invalid DDNS returns `invalid`, and one not pointing to the linked IP returns `different`, both in a 200 body (finding 20) |
 | GET | `/profiles/:id/access` | 200 | List of members |
 | POST | `/profiles/:id/access` | 200 / 400 | Invalid email: `invalid` in 200. Unknown role: 400 `enum`. A valid invite was not sent |
 | GET, PATCH | `/profiles/:id/security` | 200, 204 | 24 toggles plus `tlds` (finding 5) |
@@ -142,5 +145,5 @@ All return `{data: [...], meta: {pagination: {cursor}}}` with status 200. `from`
 
 - **A real sharing invite.** It sends an email to a real address. Validation errors were tested instead.
 - **Leaving a shared profile.** Needs a second account that shares a profile with this one.
-- **`ipv4.api.nextdns.io`.** No key is configured for that host, and `PATCH /setup/linkedIp` works on `api.nextdns.io`. The app links the current IP through the `updateToken` URL, which needs no key.
+- **`ipv4.api.nextdns.io`.** No key is configured for that host, and `PATCH /setup/linkedIp` works on `api.nextdns.io`. The app links the current IP through the `updateToken` URL, which needs no key (finding 19).
 - **Rate limit headers.** See finding 3.

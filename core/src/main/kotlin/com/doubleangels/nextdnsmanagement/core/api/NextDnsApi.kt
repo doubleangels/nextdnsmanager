@@ -17,6 +17,7 @@ import com.doubleangels.nextdnsmanagement.core.net.HttpMethod
 import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import com.doubleangels.nextdnsmanagement.core.validation.DomainName
+import com.doubleangels.nextdnsmanagement.core.validation.IpLiteral
 import com.doubleangels.nextdnsmanagement.core.validation.ValidationError
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -26,6 +27,8 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** The analytics breakdowns. [wire] is the path segment, [type] the `type` parameter where one is needed. */
 public enum class AnalyticsMetric(public val wire: String, public val type: String? = null) {
@@ -90,6 +93,8 @@ public data class LogQuery(
 public class NextDnsApi(
     private val client: ApiClient,
     private val key: ApiKey,
+    /** Where [linkCurrentIp] sends the update token. Tests point it at a local server. */
+    private val linkIpBase: HttpUrl = LINK_IP,
     private val onKeyRejected: () -> Unit = {},
 ) {
 
@@ -120,6 +125,24 @@ public class NextDnsApi(
     /** Sets or clears the DDNS hostname of the linked IP. The API reports an invalid name in a 200 body. */
     public suspend fun setLinkedIpDdns(profile: ProfileId, hostname: DomainName?): ApiResult<Unit> =
         patch(profile, listOf("setup", "linkedIp"), buildJsonObject { put("ddns", hostname?.ascii?.let(::JsonPrimitive) ?: JsonNull) })
+
+    /**
+     * Links the IP this device reaches NextDNS from, through the profile's
+     * update URL, which needs no key (M14). The host has IPv4 only, so this
+     * links an IPv4 address. Returns the linked IP.
+     */
+    public suspend fun linkCurrentIp(profile: ProfileId, updateToken: String): ApiResult<String> {
+        if (!UPDATE_TOKEN.matches(updateToken)) return ApiResult.Failure(AppError.Invalid(ValidationError.InvalidCharacters))
+        val url = linkIpBase.newBuilder().addPathSegment(profile.value).addPathSegment(updateToken).build()
+        return when (val result = client.fetchText(url)) {
+            is ApiResult.Failure -> result
+            is ApiResult.Success -> if (IpLiteral.isIpv4(result.value) || IpLiteral.isIpv6(result.value)) {
+                result
+            } else {
+                ApiResult.Failure(AppError.Malformed("The update URL did not answer with an IP"))
+            }
+        }
+    }
 
     public suspend fun members(profile: ProfileId): ApiResult<List<Member>> = get(path(profile, "access")) { Wire.members(it.data()) }
 
@@ -395,6 +418,8 @@ public class NextDnsApi(
         const val PROFILES = "profiles"
         const val PARENTAL = "parentalControl"
         val TOGGLE = Regex("[A-Za-z][A-Za-z0-9]{0,63}")
+        val UPDATE_TOKEN = Regex("[A-Za-z0-9]{1,64}")
+        val LINK_IP = "https://link-ip.nextdns.io/".toHttpUrl()
     }
 }
 

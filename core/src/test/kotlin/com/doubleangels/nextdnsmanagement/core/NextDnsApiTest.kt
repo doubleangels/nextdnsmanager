@@ -11,6 +11,7 @@ import com.doubleangels.nextdnsmanagement.core.api.LogQuery
 import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
 import com.doubleangels.nextdnsmanagement.core.api.RecreationSchedule
 import com.doubleangels.nextdnsmanagement.core.error.ApiErrorCode
+import com.doubleangels.nextdnsmanagement.core.error.ApiProblem
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.InviteEmail
@@ -543,6 +544,52 @@ class NextDnsApiTest {
         val r = taken()
         assertEquals("PATCH /profiles/abc123/parentalControl", r.line())
         assertEquals("""{"recreation":{"times":{"friday":{"start":"18:00:00","end":"00:00:00"}},"timezone":"Europe/Paris"}}""", r.body!!.utf8())
+    }
+
+    @Test
+    fun ddnsProblemsInA200AreFailures() {
+        respond(200, """{"errors":[{"code":"different"}]}""")
+        val error = fail { api.setLinkedIpDdns(p, domain("home.example.org")) }
+        assertEquals(AppError.Rejected(listOf(ApiProblem(ApiErrorCode.Different))), error)
+    }
+
+    @Test
+    fun linkCurrentIpUsesTheUpdateUrlWithoutTheKey() {
+        val linking = NextDnsApi(client, key, linkIpBase = server.url("/link/"))
+        respond(200, "203.0.113.7\n")
+        assertEquals("203.0.113.7", run { linking.linkCurrentIp(p, "0123abcdEF") })
+        val request = taken()
+        assertEquals("GET /link/abc123/0123abcdEF", request.line())
+        assertEquals(null, request.headers["X-Api-Key"])
+
+        respond(200, "<html>oops</html>")
+        assertTrue(fail { linking.linkCurrentIp(p, "0123abcdEF") } is AppError.Malformed)
+        taken()
+
+        respond(403, "")
+        assertEquals(AppError.Server(403), fail { linking.linkCurrentIp(p, "0123abcdEF") })
+        assertEquals("A refused update URL is not a rejected key", 0, rejections)
+        taken()
+
+        respond(429, "")
+        assertEquals(AppError.RateLimited(null), fail { linking.linkCurrentIp(p, "0123abcdEF") })
+        taken()
+
+        respond(200, "x".repeat(2000))
+        assertTrue(fail { linking.linkCurrentIp(p, "0123abcdEF") } is AppError.Malformed)
+        taken()
+
+        val count = server.requestCount
+        assertEquals(AppError.Invalid(ValidationError.InvalidCharacters), fail { linking.linkCurrentIp(p, "../x") })
+        assertEquals("A bad token is never sent", count, server.requestCount)
+    }
+
+    @Test
+    fun linkCurrentIpNeedsHttpsWhenTheHostsDo() {
+        val strict = ApiClient(baseUrl = server.url("/"), sleep = {})
+        val linking = NextDnsApi(strict, key, linkIpBase = server.url("/link/"))
+        assertTrue(fail { linking.linkCurrentIp(p, "abc") } is AppError.Malformed)
+        assertEquals(0, server.requestCount)
     }
 
     @Test

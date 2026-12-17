@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.core.error.ApiErrorCode
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.validation.ValidationError
 
@@ -23,6 +24,7 @@ fun errorMessage(error: AppError): String = when (error) {
             ?.let { pluralStringResource(R.plurals.error_list_full_limit, it, it) }
             ?: stringResource(R.string.error_list_full)
         error.isDuplicate -> stringResource(R.string.error_duplicate)
+        error.problems.any { it.code == ApiErrorCode.Different } -> stringResource(R.string.error_ddns_different)
         else -> stringResource(R.string.error_generic)
     }
     is AppError.Malformed, AppError.StorageUnavailable -> stringResource(R.string.error_generic)

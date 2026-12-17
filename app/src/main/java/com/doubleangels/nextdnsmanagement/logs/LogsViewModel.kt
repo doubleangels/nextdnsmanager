@@ -91,7 +91,7 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
         clear()
         key = next
         val onRejected = { graph.session.reportKeyRejected(context.account) }
-        val api = NextDnsApi(graph.api, context.apiKey, onRejected).also { this.api = it }
+        val api = NextDnsApi(graph.api, context.apiKey, onKeyRejected = onRejected).also { this.api = it }
         // The account's scope ends when the account stops being active, which stops the feed and stream too.
         val feed = LogFeed(api, profile, context.scope, stream = { from ->
             LogStream(graph.api, context.apiKey, profile, onRejected).updates(from)

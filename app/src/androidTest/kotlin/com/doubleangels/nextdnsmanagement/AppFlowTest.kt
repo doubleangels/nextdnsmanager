@@ -188,6 +188,10 @@ class AppFlowTest {
         waitForText(str(R.string.section_security))
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitForText(str(R.string.section_privacy_body))
+        // Setup fails offline like the others, with a retry.
+        click(str(R.string.section_setup))
+        waitForText(str(R.string.error_offline))
+        waitForText(str(R.string.retry))
     }
 
     @Test

@@ -14,6 +14,7 @@ import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
 import com.doubleangels.nextdnsmanagement.platform.auth.DeviceAuth
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.platform.net.Connectivity
+import com.doubleangels.nextdnsmanagement.platform.net.PrivateDns
 import com.doubleangels.nextdnsmanagement.platform.prefs.AppPreferences
 import com.doubleangels.nextdnsmanagement.platform.vault.Vaults
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +31,7 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
     val preferences: AppPreferences = AppPreferences(context)
     val deviceAuth: DeviceAuth = DeviceAuth(context)
     val connectivity: Connectivity = Connectivity(context)
+    val privateDns: PrivateDns = PrivateDns(context)
     val locales: AppLocales = AppLocales(context)
     val api: ApiClient = apiClient ?: ApiClient(
         baseUrl = "https://api.nextdns.io/".toHttpUrl(),

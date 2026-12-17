@@ -98,6 +98,31 @@ public class ApiClient(
     }
 
     /**
+     * Fetches a short plain-text page with no key, such as the linked IP update
+     * URL (M14). Only HTTPS is allowed, nothing is retried, and the body is
+     * capped at 1 KiB.
+     */
+    public suspend fun fetchText(url: HttpUrl): ApiResult<String> {
+        if (hosts.requireHttps && !url.isHttps) return ApiResult.Failure(AppError.Malformed("Not HTTPS"))
+        val request = Request.Builder().url(url).get().build()
+        return try {
+            blocking(http, request) { response ->
+                // Not an API answer: a refusal here says nothing about the key.
+                if (response.code == 429) return@blocking ApiResult.Failure(AppError.RateLimited(null))
+                if (response.code !in 200..299) return@blocking ApiResult.Failure(AppError.Server(response.code))
+                val body = response.body
+                val source = body.source()
+                if (body.contentLength() > TEXT_LIMIT || source.request(TEXT_LIMIT + 1)) {
+                    return@blocking ApiResult.Failure(AppError.Malformed("Response over $TEXT_LIMIT bytes"))
+                }
+                ApiResult.Success(source.buffer.readUtf8().trim())
+            }
+        } catch (e: IOException) {
+            failure(e).result.let { it as ApiResult.Failure }
+        }
+    }
+
+    /**
      * Saves a file the API hands out as a redirect to a signed URL, such as the
      * log download (M0.2 finding 8). This is the only redirect the app follows.
      *
@@ -308,6 +333,7 @@ public class ApiClient(
 
     public companion object {
         public const val DEFAULT_MAX_BODY: Long = 4L * 1024 * 1024
+        private const val TEXT_LIMIT: Long = 1024
 
         /** Two years of logs for a busy profile stay well under this. */
         public const val MAX_DOWNLOAD: Long = 2L * 1024 * 1024 * 1024

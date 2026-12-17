@@ -12,9 +12,14 @@ import com.doubleangels.nextdnsmanagement.core.api.ParentalItem
 import com.doubleangels.nextdnsmanagement.core.api.Privacy
 import com.doubleangels.nextdnsmanagement.core.api.RecreationSchedule
 import com.doubleangels.nextdnsmanagement.core.api.Security
+import com.doubleangels.nextdnsmanagement.core.api.LinkedIp
+import com.doubleangels.nextdnsmanagement.core.api.Setup
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.core.error.AppError
+import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.model.RecreationTime
+import com.doubleangels.nextdnsmanagement.core.setup.HostnameMatch
+import com.doubleangels.nextdnsmanagement.core.setup.PrivateDnsStatus
 import com.doubleangels.nextdnsmanagement.core.model.RecreationWindow
 import com.doubleangels.nextdnsmanagement.core.model.Weekday
 import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
@@ -33,6 +38,7 @@ private fun Themed(dark: Boolean = false, canEdit: Boolean = true, content: @Com
 private object NoSecurity : SecurityActions
 private object NoPrivacy : PrivacyActions
 private object NoParental : ParentalActions
+private object NoSetup : SetupActions
 
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=600dp")
@@ -89,3 +95,40 @@ private val parental = ParentalControl(
 @Preview(device = "spec:width=411dp,height=2000dp")
 @Composable
 fun ParentalPhone() = Themed { ParentalScreen(EditState(base = Section.Ready(parental)), ParentalCatalogs(), NoParental) }
+
+private val profileId = ProfileId.parse("abc123").valueOrNull()!!
+
+private val setup = Setup(
+    ipv4 = emptyList(),
+    ipv6 = listOf("2a07:a8c0::ab:c123", "2a07:a8c1::ab:c123"),
+    linkedIp = LinkedIp(
+        servers = listOf("192.0.2.19", "198.51.100.19"),
+        ip = "203.0.113.7",
+        ddns = "home.example.org",
+        updateToken = "0123456789abcdef",
+    ),
+    dnscrypt = "sdns://AgEAAAAAAAAAAAAOZG5zLm5leHRkbnMuaW8HL2FiYzEyMw",
+)
+
+/** Tall enough for every section down to the guides. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2600dp")
+@Composable
+fun SetupPhone() = Themed {
+    val status = PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = true, match = HostnameMatch.ThisProfile)
+    SetupScreen(EditState(base = Section.Ready(setup)), profileId, status, NoSetup)
+}
+
+/** The "set but not working" state (#698), for a viewer, who cannot link an IP or edit DDNS. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=1400dp")
+@Composable
+fun SetupFailingViewOnlyDark() = Themed(dark = true, canEdit = false) {
+    val status = PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = false, match = HostnameMatch.ThisProfile)
+    SetupScreen(EditState(base = Section.Ready(setup.copy(linkedIp = setup.linkedIp?.copy(ip = null, ddns = null)))), profileId, status, NoSetup)
+}
+
+@PreviewTest
+@Preview(device = "spec:width=1280dp,height=800dp")
+@Composable
+fun SetupAutomaticTablet() = Themed { SetupScreen(EditState(base = Section.Ready(setup)), profileId, PrivateDnsStatus.Automatic, NoSetup) }

@@ -79,12 +79,14 @@ public sealed interface ApiErrorCode {
     public data object ListLimitExceeded : ApiErrorCode { override val wire: String = "listLimitExceeded" }
     /** The request body was over the server's size limit (1 MiB). Sent with HTTP 413. */
     public data object ContentTooLarge : ApiErrorCode { override val wire: String = "contentTooLarge" }
+    /** A DDNS hostname that does not resolve to the linked IP. Sent with HTTP 200 (M14). */
+    public data object Different : ApiErrorCode { override val wire: String = "different" }
     public data class Unknown(override val wire: String) : ApiErrorCode
 
     public companion object {
         private val known: List<ApiErrorCode> = listOf(
             NotFound, Duplicate, Invalid, Extraneous, NotAllowedValue, TooShort, TooLong,
-            BelowMinimum, AboveMaximum, WrongType, WrongFormat, RateLimit, ListLimitExceeded, ContentTooLarge,
+            BelowMinimum, AboveMaximum, WrongType, WrongFormat, RateLimit, ListLimitExceeded, ContentTooLarge, Different,
         )
 
         public fun fromWire(value: String): ApiErrorCode = known.firstOrNull { it.wire == value } ?: Unknown(value)
