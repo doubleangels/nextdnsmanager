@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_lock">Блокировка приложения</string>
+    <string name="app_lock_instructions">Требовать биометрию или PIN-код для доступа к приложению.</string>
+    <string name="webview_load_error">Не удалось загрузить страницу. Нажмите, чтобы повторить.</string>
+    <string name="app_lock_unavailable">Блокировка приложения включена, но аутентификация на этом устройстве недоступна.</string>
+    <string name="download_started">Загрузка файла!</string>
+    <string name="download_failed">Не удалось загрузить</string>
+    <string name="link_open_security_error">Не удалось открыть ссылку из-за ограничений безопасности.</string>
+    <string name="no_browser_found">Не найден браузер для открытия ссылки.</string>
+    <string name="no_email_client_found">Не найден почтовый клиент.</string>
+    <string name="email_open_security_error">Не удалось открыть почтовый клиент из-за ограничений безопасности.</string>
+    <string name="text_copied">Текст скопирован!</string>
+    <string name="activity_open_security_error">Не удалось открыть экран из-за ограничений безопасности.</string>
+    <string name="enable_app_lock_title">Включить блокировку приложения</string>
+    <string name="disable_app_lock_title">Отключить блокировку приложения</string>
+    <string name="enable_app_lock_subtitle">Подтвердите личность, чтобы включить блокировку приложения</string>
+    <string name="disable_app_lock_subtitle">Подтвердите личность, чтобы отключить блокировку приложения</string>
+    <string name="app_lock_confirm_action">Используйте биометрию или учётные данные устройства для подтверждения этого действия</string>
+    <string name="send_email">Отправить письмо</string>
+    <string name="app_name">NextDNS Manager</string>
+    <string name="author">Автор</string>
+    <string name="back_title">Назад</string>
+    <string name="dark_mode">Тёмная тема</string>
+    <string name="dark_mode_instructions">Настройка тёмной темы</string>
+    <string name="developer">Разработчик</string>
+    <string name="disclaimer">Это приложение и его разработчик НЕ связаны с NextDNS.</string>
+    <string name="disclaimer_title">Отказ от ответственности</string>
+    <string name="donation">Пожертвовать</string>
+    <string name="donation_name">Если вам нравится это приложение и вы хотите поддержать его, это можно сделать здесь. Обратите внимание, это совершенно необязательно. Спасибо за поддержку!</string>
+    <string name="sentry">Sentry</string>
+    <string name="feedback">При желании пройдите короткий опрос, чтобы помочь мне улучшить приложение.</string>
+    <string name="feedback_title">Обратная связь</string>
+    <string name="generic_content_description">Это универсальное описание содержимого.</string>
+    <string name="github">Github</string>
+    <string name="github_summary">Нажмите, чтобы открыть репозиторий этого приложения на Github.</string>
+    <string name="issues">Сообщить о проблеме</string>
+    <string name="github_issues_summary">Нажмите, чтобы сообщить о проблеме или посмотреть уже отправленные сообщения.</string>
+    <string name="help_green">Защищённый DNS используется И устройство подключено к NextDNS.</string>
+    <string name="help_orange">Защищённый DNS НЕ используется, НО устройство подключено к NextDNS.</string>
+    <string name="help_red">Защищённый DNS НЕ используется.</string>
+    <string name="help_yellow">Защищённый DNS используется, но устройство НЕ подключено к NextDNS.</string>
+    <string name="home_title">Главная</string>
+    <string name="nextdns_privacy_policy">Политика конфиденциальности NextDNS</string>
+    <string name="nextdns_user_agreement">Пользовательское соглашение NextDNS</string>
+    <string name="other">Другое</string>
+    <string name="permission">Нажмите, чтобы посмотреть разрешения этого приложения.</string>
+    <string name="permission_details">Это приложение использует следующие разрешения:</string>
+    <string name="permission_question">Если у вас есть вопрос об этих разрешениях, создайте обращение на Github.</string>
+    <string name="permission_title">Разрешения</string>
+    <string name="ping_title">Проверка связи (ping)</string>
+    <string name="privacy">Конфиденциальность</string>
+    <string name="privacy_policy">Политика конфиденциальности NextDNS Manager</string>
+    <string name="private_dns">Частный DNS</string>
+    <string name="refresh_title">Обновить</string>
+    <string name="redact">Redact</string>
+    <string name="redact_summary">Попробуйте Redact — удаляйте скрытые метаданные EXIF из фото и видео перед публикацией.</string>
+    <string name="sentry_enable_instructions">Включить Sentry</string>
+    <string name="sentry_info">Подробнее</string>
+    <string name="sentry_info_instructions">Нажмите, чтобы узнать больше о Sentry.</string>
+    <string name="settings">Настройки</string>
+    <string name="settings_activity_title">Настройки</string>
+    <string name="tally_issues">Если у вас нет аккаунта GitHub, сообщить о проблеме можно здесь.</string>
+    <string name="translate">Перевод</string>
+    <string name="translate_summary">Если вы заметили неточности в переводе, помогите мне исправить их здесь.</string>
+    <string name="unlock_description">Подтвердите личность, чтобы получить доступ к настройкам и изменять их.</string>
+    <string name="unlock_title">Разблокировать</string>
+    <string name="user_agreement">Пользовательское соглашение</string>
+    <string name="version">Версия</string>
+    <string name="whitelist_domains">Если вы включите Sentry, добавьте эти домены в белый список в конфигурации NextDNS.</string>
+    <string name="whitelist_instructions">Пожалуйста, подумайте о включении отслеживания ошибок Sentry. Оно не собирает персональных данных и помогает мне улучшать приложение.</string>
+    <string-array name="dark_mode_entries">
+        <item>Как в системе</item>
+        <item>Вкл.</item>
+        <item>Выкл.</item>
+    </string-array>
+</resources>
