@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_lock">قفل التطبيق</string>
+    <string name="app_lock_instructions">يتطلب القياسات الحيوية أو رمز PIN للدخول إلى هذا التطبيق.</string>
+    <string name="webview_load_error">تعذّر تحميل الصفحة. اضغط لإعادة المحاولة.</string>
+    <string name="app_lock_unavailable">قفل التطبيق مفعّل لكن المصادقة غير متاحة على هذا الجهاز.</string>
+    <string name="download_started">جارٍ تنزيل الملف!</string>
+    <string name="download_failed">فشل التنزيل</string>
+    <string name="link_open_security_error">تعذّر فتح الرابط بسبب قيود الأمان.</string>
+    <string name="no_browser_found">لم يتم العثور على متصفح لفتح الرابط.</string>
+    <string name="no_email_client_found">لم يتم العثور على تطبيق بريد إلكتروني.</string>
+    <string name="email_open_security_error">تعذّر فتح تطبيق البريد الإلكتروني بسبب قيود الأمان.</string>
+    <string name="text_copied">تم نسخ النص!</string>
+    <string name="activity_open_security_error">تعذّر فتح النشاط بسبب قيود الأمان.</string>
+    <string name="enable_app_lock_title">تفعيل قفل التطبيق</string>
+    <string name="disable_app_lock_title">تعطيل قفل التطبيق</string>
+    <string name="enable_app_lock_subtitle">قم بالمصادقة لتفعيل قفل التطبيق</string>
+    <string name="disable_app_lock_subtitle">قم بالمصادقة لتعطيل قفل التطبيق</string>
+    <string name="app_lock_confirm_action">استخدم القياسات الحيوية أو بيانات اعتماد الجهاز لتأكيد هذا الإجراء</string>
+    <string name="send_email">إرسال بريد إلكتروني</string>
+    <string name="app_name">NextDNS Manager</string>
+    <string name="author">المؤلف</string>
+    <string name="back_title">رجوع</string>
+    <string name="dark_mode">الوضع الداكن</string>
+    <string name="dark_mode_instructions">إعداد الوضع الداكن</string>
+    <string name="developer">المطوّر</string>
+    <string name="disclaimer">هذا التطبيق ومطوّره غير تابعين لـ NextDNS.</string>
+    <string name="disclaimer_title">إخلاء مسؤولية</string>
+    <string name="donation">تبرّع</string>
+    <string name="donation_name">إذا أعجبك هذا التطبيق وتودّ التبرع، يمكنك ذلك من هنا. يرجى العلم أن هذا اختياري تمامًا. شكرًا لدعمك!</string>
+    <string name="sentry">Sentry</string>
+    <string name="feedback">إن شئت، يرجى ملء استبيان قصير لمساعدتي على تحسين التطبيق.</string>
+    <string name="feedback_title">ملاحظات</string>
+    <string name="generic_content_description">هذا وصف محتوى عام.</string>
+    <string name="github">Github</string>
+    <string name="github_summary">اضغط لعرض مستودع Github الخاص بهذا التطبيق.</string>
+    <string name="issues">الإبلاغ عن مشكلة</string>
+    <string name="github_issues_summary">اضغط للإبلاغ عن مشكلة أو لعرض المشكلات المُبلَّغ عنها.</string>
+    <string name="help_green">يتم استخدام DNS الآمن والجهاز متصل بـ NextDNS.</string>
+    <string name="help_orange">لا يتم استخدام DNS الآمن لكن الجهاز متصل بـ NextDNS.</string>
+    <string name="help_red">لا يتم استخدام DNS الآمن.</string>
+    <string name="help_yellow">يتم استخدام DNS الآمن لكن الجهاز غير متصل بـ NextDNS.</string>
+    <string name="home_title">الرئيسية</string>
+    <string name="nextdns_privacy_policy">سياسة خصوصية NextDNS</string>
+    <string name="nextdns_user_agreement">اتفاقية مستخدم NextDNS</string>
+    <string name="other">أخرى</string>
+    <string name="permission">اضغط لعرض أذونات هذا التطبيق.</string>
+    <string name="permission_details">يستخدم هذا التطبيق الأذونات التالية:</string>
+    <string name="permission_question">إذا كان لديك سؤال عن هذه الأذونات، يرجى فتح مشكلة على Github.</string>
+    <string name="permission_title">الأذونات</string>
+    <string name="ping_title">اختبار Ping</string>
+    <string name="privacy">الخصوصية</string>
+    <string name="privacy_policy">سياسة خصوصية NextDNS Manager</string>
+    <string name="private_dns">DNS الخاص</string>
+    <string name="refresh_title">تحديث</string>
+    <string name="redact">Redact</string>
+    <string name="redact_summary">جرّب Redact - لإزالة بيانات EXIF الوصفية المخفية من الصور ومقاطع الفيديو قبل مشاركتها.</string>
+    <string name="sentry_enable_instructions">تفعيل Sentry</string>
+    <string name="sentry_info">اعرف المزيد</string>
+    <string name="sentry_info_instructions">اضغط لمعرفة المزيد عن Sentry.</string>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_activity_title">الإعدادات</string>
+    <string name="tally_issues">إذا لم يكن لديك حساب على GitHub، يمكنك الإبلاغ عن مشكلة من هنا.</string>
+    <string name="translate">ترجمة</string>
+    <string name="translate_summary">إذا وجدت ترجمات غير صحيحة، يرجى مساعدتي في تصحيحها من هنا.</string>
+    <string name="unlock_description">قم بالمصادقة للوصول إلى إعداداتك وتغييرها.</string>
+    <string name="unlock_title">إلغاء القفل</string>
+    <string name="user_agreement">اتفاقية المستخدم</string>
+    <string name="version">الإصدار</string>
+    <string name="whitelist_domains">إذا فعّلت Sentry، يرجى إضافة هذه النطاقات إلى القائمة المسموح بها في إعدادات NextDNS.</string>
+    <string name="whitelist_instructions">يرجى التفكير في الاشتراك في تتبّع أخطاء Sentry. لا يجمع هذا أي معلومات شخصية ويساعدني على تحسين التطبيق.</string>
+    <string-array name="dark_mode_entries">
+        <item>مطابقة النظام</item>
+        <item>مفعّل</item>
+        <item>معطّل</item>
+    </string-array>
+</resources>

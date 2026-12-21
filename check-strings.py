@@ -3,7 +3,7 @@ import os
 
 BASE = "app/src/main/res/values/strings.xml"
 LOCALES = [
-    "values-de", "values-es", "values-fi", "values-fr", "values-in",
+    "values-ar", "values-de", "values-es", "values-fi", "values-fr", "values-in",
     "values-it", "values-ja", "values-nl", "values-pl", "values-pt",
     "values-sv", "values-tr", "values-zh", "values-night",
 ]
