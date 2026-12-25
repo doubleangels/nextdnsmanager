@@ -35,7 +35,14 @@ class TestApplication : NextDnsApplication() {
             hosts = ApiHosts(setOf("127.0.0.1"), requireHttps = false),
             maxRetries = 0,
         ),
+        canAuthenticate = { TestAuth.screenLock },
     )
+}
+
+/** Managed devices have no screen lock. Tests that need app lock turn this on, and back off after. */
+object TestAuth {
+    @Volatile
+    var screenLock: Boolean = false
 }
 
 /**

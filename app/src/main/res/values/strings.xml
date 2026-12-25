@@ -691,4 +691,11 @@
     <string name="widget_dns_description">Opens network settings, where Private DNS is</string>
     <string name="widget_show_names">Show profile names on the widget</string>
     <string name="widget_show_names_summary">While app lock is on, the widget shows Profile 1, Profile 2 unless this is on</string>
+
+    <!-- Launcher shortcuts (#604) -->
+    <string name="shortcut_label">%1$s (%2$s)</string>
+    <string name="shortcut_disabled">This profile is no longer in the app</string>
+    <string name="shortcut_add">Add to home screen</string>
+    <string name="shortcut_failed">Your launcher could not add the shortcut</string>
+    <string name="more_options">More options</string>
 </resources>

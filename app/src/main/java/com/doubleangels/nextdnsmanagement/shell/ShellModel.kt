@@ -55,7 +55,26 @@ sealed interface Screen {
     /** True for screens that show the selected profile, with the account and profile switchers. */
     val showsProfile: Boolean get() = (this is Top && top != TopLevel.AppSettings) || this is Section
 
+    /** The name a launcher shortcut stores (#604). Only profile screens have one. */
+    val destination: String? get() = when (this) {
+        is Top -> top.name.takeIf { showsProfile }
+        is Section -> section.name
+        else -> null
+    }
+
+    @get:StringRes
+    val label: Int? get() = when (this) {
+        is Top -> top.label
+        is Section -> section.label
+        else -> null
+    }
+
     companion object {
+        /** The profile screen a shortcut names, or null for anything else. The name is untrusted. */
+        fun fromDestination(name: String): Screen? =
+            TopLevel.entries.firstOrNull { it.name == name }?.let(::Top)?.takeIf { it.showsProfile }
+                ?: ProfileSection.entries.firstOrNull { it.name == name }?.let(::Section)
+
         /** A string form for the saved instance state. Account IDs are random and reveal nothing. */
         fun encode(screen: Screen): String = when (screen) {
             is Top -> "top:${screen.top.name}"
@@ -92,6 +111,8 @@ data class AppSettingsState(
     val showUpgradeNotice: Boolean = false,
     /** While app lock is on, the widget shows profile names only when this is true (section 7.2). */
     val widgetShowsNames: Boolean = false,
+    /** The launcher accepts pinned shortcuts. */
+    val canPinShortcuts: Boolean = false,
 )
 
 enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
@@ -114,6 +135,12 @@ interface ShellActions {
     fun lockNow()
     fun openUrl(url: String)
     fun setWidgetShowsNames(show: Boolean)
+
+    /** Asks the launcher to pin [screen] of the selected profile. */
+    fun pinShortcut(screen: Screen)
+
+    /** Called when [screen] shows, for the launcher's recent shortcuts. */
+    fun screenShown(screen: Screen)
 }
 
 @StringRes

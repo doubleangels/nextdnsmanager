@@ -24,6 +24,8 @@ import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 
 private object NoActions : ShellActions {
     override fun setWidgetShowsNames(show: Boolean) = Unit
+    override fun pinShortcut(screen: Screen) = Unit
+    override fun screenShown(screen: Screen) = Unit
     override fun unlock() = Unit
     override fun signOutAndWipe() = Unit
     override suspend fun addAccount(input: String): KeyError? = null

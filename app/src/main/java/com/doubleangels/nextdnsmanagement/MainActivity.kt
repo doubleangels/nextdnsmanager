@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -31,6 +32,8 @@ import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.SessionState
 import com.doubleangels.nextdnsmanagement.core.share.SharedText
+import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoute
+import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoutes
 import com.doubleangels.nextdnsmanagement.core.validation.DomainName
 import com.doubleangels.nextdnsmanagement.core.validation.Validation
 import com.doubleangels.nextdnsmanagement.design.AppTheme
@@ -55,7 +58,9 @@ import com.doubleangels.nextdnsmanagement.shell.Screen
 import com.doubleangels.nextdnsmanagement.shell.ShellActions
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.WhatsNewDialog
+import com.doubleangels.nextdnsmanagement.shortcuts.AppShortcuts
 import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -78,8 +83,11 @@ class MainActivity : ComponentActivity(), ShellActions {
     /** Domains from a shared link (D8), until the dialog is dismissed. Null when nothing was shared. */
     private var shared by mutableStateOf<List<DomainName>?>(null)
 
-    /** A profile a widget asked to open, until it is selected or found to be unknown. Untrusted. */
-    private var widgetTarget by mutableStateOf<WidgetTarget?>(null)
+    /** A profile a widget or shortcut asked to open, until it is opened or found to be unknown. Untrusted. */
+    private var linkTarget by mutableStateOf<LinkTarget?>(null)
+
+    /** The screen the shell opens next, once a shortcut's profile is selected. */
+    private var navRequest by mutableStateOf<Screen?>(null)
 
     private var widgetNames by mutableStateOf(false)
 
@@ -119,9 +127,9 @@ class MainActivity : ComponentActivity(), ShellActions {
         lifecycleScope.launch {
             // Runs only once the session is Active, so app lock comes first.
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                snapshotFlow { widgetTarget }.filterNotNull().collectLatest { target ->
-                    graph.session.state.first { state -> state is SessionState.Active && openWidgetTarget(target, state) }
-                    if (widgetTarget == target) widgetTarget = null
+                snapshotFlow { linkTarget }.filterNotNull().collectLatest { target ->
+                    graph.session.state.first { state -> state is SessionState.Active && openLinkTarget(target, state) }
+                    if (linkTarget == target) linkTarget = null
                 }
             }
         }
@@ -149,10 +157,15 @@ class MainActivity : ComponentActivity(), ShellActions {
                     sessionOnly = graph.session.sessionOnly,
                     showUpgradeNotice = graph.preferences.showUpgradeNotice,
                     widgetShowsNames = widgetNames,
+                    canPinShortcuts = graph.shortcuts.canPin,
                 )
             }
             AppTheme {
-                AppRoot(state, online, settings, this) { screen, account, profile, modifier ->
+                AppRoot(
+                    state, online, settings, this,
+                    request = navRequest,
+                    onRequestHandled = { navRequest = null },
+                ) { screen, account, profile, modifier ->
                     when (screen) {
                         Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
                         Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
@@ -192,37 +205,67 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     private fun readIntent(intent: Intent?) {
         readShare(intent)
-        readWidget(intent)
-    }
-
-    /** A widget's "open" link. Its account and profile are only kept as text until checked against the session. */
-    private fun readWidget(intent: Intent?) {
-        if (intent?.action != ProfileWidget.ACTION_OPEN) return
-        val account = intent.getStringExtra(ProfileWidget.EXTRA_ACCOUNT) ?: return
-        val profile = intent.getStringExtra(ProfileWidget.EXTRA_PROFILE) ?: return
-        widgetTarget = WidgetTarget(account.take(64), profile.take(64))
+        readLink(intent)
     }
 
     /**
-     * Switches to the target's account, then selects its profile. Returns true when
-     * done. Anything unknown is dropped, and what is open stays open.
+     * A widget's or shortcut's link. Its parts are only kept as text until checked
+     * against the session. A shortcut whose route is malformed opens Overview.
      */
-    private fun openWidgetTarget(target: WidgetTarget, state: SessionState.Active): Boolean {
+    private fun readLink(intent: Intent?) {
+        when (intent?.action) {
+            ProfileWidget.ACTION_OPEN -> {
+                val account = intent.getStringExtra(ProfileWidget.EXTRA_ACCOUNT) ?: return
+                val profile = intent.getStringExtra(ProfileWidget.EXTRA_PROFILE) ?: return
+                linkTarget = LinkTarget(account.take(64), profile.take(64), screen = null)
+            }
+            AppShortcuts.ACTION_OPEN -> {
+                val route = ShortcutRoutes.parse(
+                    intent.getStringExtra(AppShortcuts.EXTRA_ACCOUNT),
+                    intent.getStringExtra(AppShortcuts.EXTRA_PROFILE),
+                    intent.getStringExtra(AppShortcuts.EXTRA_DESTINATION),
+                )
+                val screen = route?.let { Screen.fromDestination(it.destination) }
+                linkTarget = if (route == null || screen == null) null else LinkTarget(route.account.value, route.profile.value, screen)
+                if (linkTarget == null) navRequest = OVERVIEW
+            }
+        }
+    }
+
+    /**
+     * Switches to the target's account, then selects its profile and opens its
+     * screen. Returns true when done. An unknown account or profile opens Overview
+     * for a shortcut, and changes nothing for the widget.
+     */
+    private fun openLinkTarget(target: LinkTarget, state: SessionState.Active): Boolean {
+        val fallback = if (target.screen != null) OVERVIEW else null
         if (state.account.id.value != target.account) {
-            val known = state.accounts.firstOrNull { it.id.value == target.account } ?: return true
-            return !graph.session.switchAccount(known.id)
+            val known = state.accounts.firstOrNull { it.id.value == target.account }
+            if (known == null || !graph.session.switchAccount(known.id)) {
+                navRequest = fallback
+                return true
+            }
+            return false
         }
         return when (val profiles = state.profiles) {
             is Profiles.Ready -> {
-                profiles.list.firstOrNull { it.id.value == target.profile }?.let { graph.session.selectProfile(it.id) }
+                val profile = profiles.list.firstOrNull { it.id.value == target.profile }
+                if (profile != null && graph.session.selectProfile(profile.id)) navRequest = target.screen else navRequest = fallback
                 true
             }
-            is Profiles.Failed -> true
+            is Profiles.Failed -> {
+                navRequest = fallback
+                true
+            }
             Profiles.Loading -> false
         }
     }
 
-    private data class WidgetTarget(val account: String, val profile: String)
+    private data class LinkTarget(val account: String, val profile: String, val screen: Screen?)
+
+    private companion object {
+        val OVERVIEW: Screen = Screen.Top(TopLevel.Overview)
+    }
 
     /** Only plain text sent with `ACTION_SEND` counts. It is untrusted, so it goes through `SharedText`. */
     private fun readShare(intent: Intent?) {
@@ -417,6 +460,27 @@ class MainActivity : ComponentActivity(), ShellActions {
     override fun setWidgetShowsNames(show: Boolean) {
         graph.setWidgetShowsNames(show)
         widgetNames = show
+    }
+
+    override fun pinShortcut(screen: Screen) {
+        val route = routeOf(screen) ?: return
+        if (!graph.shortcuts.pin(route.first, route.second)) {
+            Toast.makeText(this, R.string.shortcut_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun screenShown(screen: Screen) {
+        val route = routeOf(screen) ?: return
+        val publish = graph.publishRecentShortcuts()
+        lifecycleScope.launch(Dispatchers.IO) { graph.shortcuts.visited(route.first, route.second, publish) }
+    }
+
+    /** The route and profile name of [screen] for the selected profile, if it is a profile screen. */
+    private fun routeOf(screen: Screen): Pair<ShortcutRoute, String>? {
+        val destination = screen.destination ?: return null
+        val active = graph.session.state.value as? SessionState.Active ?: return null
+        val profile = (active.profiles as? Profiles.Ready)?.selected ?: return null
+        return ShortcutRoute(active.account.id, profile.id, destination) to profile.name
     }
 
     override fun openUrl(url: String) {

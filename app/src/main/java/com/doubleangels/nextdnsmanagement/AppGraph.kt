@@ -11,13 +11,16 @@ import com.doubleangels.nextdnsmanagement.core.session.MonotonicClock
 import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.session.Session
 import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
+import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoutes
 import com.doubleangels.nextdnsmanagement.core.vault.Vault
+import com.doubleangels.nextdnsmanagement.core.vault.VaultResult
 import com.doubleangels.nextdnsmanagement.platform.auth.DeviceAuth
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.platform.net.Connectivity
 import com.doubleangels.nextdnsmanagement.platform.net.PrivateDns
 import com.doubleangels.nextdnsmanagement.platform.prefs.AppPreferences
 import com.doubleangels.nextdnsmanagement.platform.vault.Vaults
+import com.doubleangels.nextdnsmanagement.shortcuts.AppShortcuts
 import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,13 +30,20 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
  * Manual dependency injection. One instance per process, owned by [NextDnsApplication].
  * Device tests pass their own [directory] and [apiClient], so no test ever calls NextDNS.
  */
-class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient: ApiClient? = null) {
+class AppGraph(
+    context: Context,
+    directory: ProfileDirectory? = null,
+    apiClient: ApiClient? = null,
+    /** Device tests replace the screen lock check, since managed devices have none. */
+    canAuthenticate: (() -> Boolean)? = null,
+) {
     private val appContext: Context = context.applicationContext
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences: AppPreferences = AppPreferences(context)
@@ -52,24 +62,29 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
     /** The one vault of the process. The widget reads its profile index while the app is closed. */
     val vault: Vault = Vaults.create(context)
 
-    /** Redraws are conflated: a burst of index writes draws the widget once. */
-    private val widgetUpdates = Channel<Unit>(Channel.CONFLATED)
+    val shortcuts: AppShortcuts = AppShortcuts(context)
+
+    /** Conflated: a burst of index writes redraws the widget and checks the shortcuts once. */
+    private val indexUpdates = Channel<Unit>(Channel.CONFLATED)
 
     val session: Session = Session(
         vault = vault,
         directory = directory ?: ApiProfileDirectory(api),
         preferences = preferences,
         clock = MonotonicClock { SystemClock.elapsedRealtime() },
-        canAuthenticate = deviceAuth::canAuthenticate,
+        canAuthenticate = canAuthenticate ?: deviceAuth::canAuthenticate,
         scope = scope,
         io = Dispatchers.IO,
         sessionOnlyVault = MemoryVault::create,
-        onWidgetDataChanged = ::updateWidgets,
+        onIndexChanged = ::indexChanged,
     ).also { it.lockTimeout = preferences.lockTimeout }
 
     init {
         scope.launch {
-            for (request in widgetUpdates) ProfileWidget.updateAll(appContext, this@AppGraph)
+            for (request in indexUpdates) {
+                ProfileWidget.updateAll(appContext, this@AppGraph)
+                withContext(Dispatchers.IO) { cleanUpShortcuts() }
+            }
         }
         // The widget marks the profile Private DNS uses, so it follows changes while the app runs.
         scope.launch {
@@ -78,8 +93,20 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
     }
 
     fun updateWidgets() {
-        widgetUpdates.trySend(Unit)
+        indexUpdates.trySend(Unit)
     }
+
+    private fun indexChanged() = updateWidgets()
+
+    /** In session-only mode the index is in memory, so the file says nothing about the shortcuts. */
+    private fun cleanUpShortcuts() {
+        if (session.sessionOnly) return
+        val view = (vault.readIndex() as? VaultResult.Ok)?.value ?: return
+        shortcuts.cleanup(view, publishRecentShortcuts(view.appLock))
+    }
+
+    fun publishRecentShortcuts(appLock: Boolean = session.appLockEnabled): Boolean =
+        ShortcutRoutes.mayPublishRecent(appLock, preferences.widgetShowsNames)
 
     /** While app lock is on, the widget shows profile names only if the user allows it (section 7.2). */
     fun setWidgetShowsNames(show: Boolean) {

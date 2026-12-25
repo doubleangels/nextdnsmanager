@@ -12,6 +12,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Visibility
@@ -96,6 +98,9 @@ fun AppRoot(
     online: Boolean,
     settings: AppSettingsState,
     actions: ShellActions,
+    /** A screen a shortcut asked for, opened once the shell shows. */
+    request: Screen? = null,
+    onRequestHandled: () -> Unit = {},
     destination: ProfileDestination = PlaceholderDestination,
 ) {
     when (state) {
@@ -109,7 +114,12 @@ fun AppRoot(
         }
         is SessionState.Locked -> LockScreen(state.canUnlock, actions::unlock, actions::signOutAndWipe)
         is SessionState.KeyRejected -> KeyRejectedScreen(state, actions)
-        is SessionState.Active -> MainShell(state, online, settings, actions, destination = destination)
+        is SessionState.Active -> MainShell(
+            state, online, settings, actions,
+            destination = destination,
+            request = request,
+            onRequestHandled = onRequestHandled,
+        )
     }
 }
 
@@ -137,6 +147,8 @@ fun MainShell(
     actions: ShellActions,
     initial: List<Screen> = listOf(OVERVIEW),
     destination: ProfileDestination = PlaceholderDestination,
+    request: Screen? = null,
+    onRequestHandled: () -> Unit = {},
 ) {
     val backStack = rememberSaveable(saver = BackStackSaver) { stackOf(initial) }
     val current = backStack.last()
@@ -148,6 +160,18 @@ fun MainShell(
         } else {
             backStack.add(screen)
         }
+    }
+
+    // A shortcut's screen replaces the stack, so back leads to Overview and then out.
+    LaunchedEffect(request) {
+        if (request == null) return@LaunchedEffect
+        backStack.clear()
+        backStack.addAll(listOf(OVERVIEW, Screen.Top(request.top), request).distinct())
+        onRequestHandled()
+    }
+    val selectedId = (state.profiles as? Profiles.Ready)?.selected?.id
+    LaunchedEffect(current, selectedId) {
+        if (selectedId != null) actions.screenShown(current)
     }
 
     fun back() {
@@ -228,6 +252,9 @@ private fun ScreenContent(
                     if (profileScreen) {
                         AccountSwitcher(state, actions, onAdd = { open(Screen.AddAccount) }, onManage = { open(Screen.ManageAccounts) })
                         ProfileSwitcher(state.profiles, actions)
+                        if (settings.canPinShortcuts && (state.profiles as? Profiles.Ready)?.selected != null) {
+                            OverflowMenu(onPin = { actions.pinShortcut(screen) })
+                        }
                     }
                 },
             )
@@ -265,6 +292,26 @@ private fun ScreenContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OverflowMenu(onPin: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.shortcut_add)) },
+                leadingIcon = { Icon(Icons.Outlined.AddToHomeScreen, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onPin()
+                },
+            )
         }
     }
 }

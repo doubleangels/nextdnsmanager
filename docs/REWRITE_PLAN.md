@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16 and M18 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M19 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16, M18 and M19 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M20 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -742,6 +742,17 @@ Notes from M18:
 - The widget follows the active account. A per-widget account choice would need a configuration screen and was left out.
 - The second widget is a 1x1 "Private DNS" button that opens network settings.
 - Device tests cover sign-in, switching, removal and sign-out as the widget reads them, inflation of every layout, a link that selects a profile in another account, and forged links. Placing a widget on a launcher is not automated.
+
+Progress: M19 done on 2026-12-25.
+
+Notes from M19:
+
+- Pinning: every profile screen (Overview, Logs, Lists, the Profile hub and its five sections) has "Add to home screen" in a new overflow menu in the top bar, shown when the launcher supports pinned shortcuts. The label is the screen and the profile, for example "Logs (Kids)".
+- Recent screens: each profile screen shown is reported to the launcher and pushed as a dynamic shortcut, which the launcher ranks and trims. Under app lock they follow the widget rule: they are removed unless "Show profile names on the widget" is on. Pinned shortcuts keep the label the user chose to pin.
+- Routes: a shortcut's ID and intent carry account ID, profile ID and screen name. `ShortcutRoutes` in `:core` validates each part. `MainActivity` waits until the session is Active, so app lock comes first, then switches account, selects the profile and opens the screen with Overview below it. A malformed route, an unknown account or profile, or a screen that is not a profile screen opens Overview instead.
+- Cleanup (section 7.4): on every change of the profile index, shortcuts of removed accounts or profiles are disabled with "This profile is no longer in the app", and renamed profiles get new labels. Removing an account and signing out are covered, since both change the index. Nothing is cleaned up in session-only mode, where the index on disk says nothing.
+- The session's index callback is now `onIndexChanged`, shared by the widget and the shortcuts.
+- Device tests launch the exact intent a pinned shortcut sends, six tampered intents, and a shortcut while locked, which waits for unlock. Device tests can now fake a screen lock (`TestAuth`), since managed devices have none. Pinning itself needs launcher confirmation and is not automated.
 
 ### Stage 5. Android extras requested by the community
 
