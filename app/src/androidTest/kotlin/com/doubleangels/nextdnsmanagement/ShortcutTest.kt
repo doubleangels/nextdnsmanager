@@ -90,6 +90,12 @@ class ShortcutTest {
         }
     }
 
+    /** The Setup title, with the hub's other sections gone. Setup's own content needs the API, which is offline here. */
+    private fun waitForSetup() {
+        waitForText(str(R.string.section_setup))
+        rule.waitUntil(TIMEOUT) { rule.onAllNodesWithText(str(R.string.section_security)).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun shortcut(account: String?, profile: String?, destination: String?): Intent =
         Intent(app, MainActivity::class.java)
             .setAction(AppShortcuts.ACTION_OPEN)
@@ -107,7 +113,7 @@ class ShortcutTest {
         val (owner, _) = twoAccounts()
         scenario = ActivityScenario.launch(shortcut(owner.value, "kids01", "Setup"))
         waitForState("Kids of the owner account") { selected() == owner to "kids01" }
-        waitForText(str(R.string.setup_device_name))
+        waitForSetup()
     }
 
     @Test
@@ -145,7 +151,7 @@ class ShortcutTest {
         assertTrue(graph.session.state.value is SessionState.Locked)
         graph.session.unlock()
         waitForState("Kids after unlock") { it is SessionState.Active && selected() == owner to "kids01" }
-        waitForText(str(R.string.setup_device_name))
+        waitForSetup()
         assertTrue("The second account stays stored", (graph.session.state.value as SessionState.Active).accounts.any { it.id == second })
     }
 
