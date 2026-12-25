@@ -57,6 +57,11 @@ ignoreUntil = 2027-03-15
 reason = "bcprov 1.80.2, build tooling only (AGP signing)"
 
 [[IgnoredVulns]]
+id = "GHSA-cggx-vw4r-j93f"
+ignoreUntil = 2027-03-15
+reason = "bcprov 1.80.2, build tooling only (AGP signing)"
+
+[[IgnoredVulns]]
 id = "GHSA-2363-cqg2-863c"
 ignoreUntil = 2027-03-15
 reason = "jdom2 2.0.6, build tooling only (AGP)"
