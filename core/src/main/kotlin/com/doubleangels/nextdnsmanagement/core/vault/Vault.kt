@@ -31,6 +31,9 @@ public data class VaultContents(
     val damaged: List<AccountId>,
 )
 
+/** What the widget may read: the profile index of stored accounts, and whether app lock is on. */
+public data class IndexView(val appLock: Boolean, val index: List<ProfileIndexEntry>)
+
 public sealed interface VaultResult<out T> {
     public data class Ok<out T>(val value: T) : VaultResult<T>
     public data class Failed(val failure: VaultFailure) : VaultResult<Nothing>
@@ -67,6 +70,16 @@ public class Vault(private val storage: VaultStorage, private val cipher: VaultC
         }
         val index = doc.index?.let { openIndex(it, doc.appLock) } ?: emptyList()
         VaultResult.Ok(VaultContents(doc.appLock, accounts, index.filter { e -> accounts.any { it.id == e.account } }, damaged))
+    }
+
+    /**
+     * Only the profile index and the app lock flag, for the widget, which runs
+     * while the app is closed. No API key is decrypted.
+     */
+    public fun readIndex(): VaultResult<IndexView> = locked { doc ->
+        val ids = doc.accounts.map { it.id }.toSet()
+        val index = doc.index?.let { openIndex(it, doc.appLock) } ?: emptyList()
+        VaultResult.Ok(IndexView(doc.appLock, index.filter { it.account in ids }))
     }
 
     public fun addAccount(label: String, apiKey: ApiKey, id: AccountId = AccountId.generate()): VaultResult<StoredAccount> =

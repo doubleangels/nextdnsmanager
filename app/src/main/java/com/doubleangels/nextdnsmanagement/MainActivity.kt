@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +55,10 @@ import com.doubleangels.nextdnsmanagement.shell.Screen
 import com.doubleangels.nextdnsmanagement.shell.ShellActions
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.WhatsNewDialog
+import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity(), ShellActions {
@@ -73,6 +78,11 @@ class MainActivity : ComponentActivity(), ShellActions {
     /** Domains from a shared link (D8), until the dialog is dismissed. Null when nothing was shared. */
     private var shared by mutableStateOf<List<DomainName>?>(null)
 
+    /** A profile a widget asked to open, until it is selected or found to be unknown. Untrusted. */
+    private var widgetTarget by mutableStateOf<WidgetTarget?>(null)
+
+    private var widgetNames by mutableStateOf(false)
+
     /** Bumped on resume, so settings that depend on the device (screen lock, language) are read again. */
     private var resumeCount by mutableIntStateOf(0)
 
@@ -83,7 +93,8 @@ class MainActivity : ComponentActivity(), ShellActions {
         enableEdgeToEdge()
         keepSplashWhileInitializing()
         // A recreated activity has already handled its intent.
-        if (savedInstanceState == null) readShare(intent)
+        if (savedInstanceState == null) readIntent(intent)
+        widgetNames = graph.preferences.widgetShowsNames
         checkWhatsNew()
 
         lifecycleScope.launch {
@@ -106,6 +117,15 @@ class MainActivity : ComponentActivity(), ShellActions {
             }
         }
         lifecycleScope.launch {
+            // Runs only once the session is Active, so app lock comes first.
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                snapshotFlow { widgetTarget }.filterNotNull().collectLatest { target ->
+                    graph.session.state.first { state -> state is SessionState.Active && openWidgetTarget(target, state) }
+                    if (widgetTarget == target) widgetTarget = null
+                }
+            }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 graph.session.state.collect { state ->
                     if (state is SessionState.Locked && state.canUnlock && !autoPrompted) {
@@ -119,7 +139,7 @@ class MainActivity : ComponentActivity(), ShellActions {
         setContent {
             val state by graph.session.state.collectAsStateWithLifecycle()
             val online by graph.connectivity.online.collectAsStateWithLifecycle(initialValue = true)
-            val settings = remember(state, resumeCount) {
+            val settings = remember(state, resumeCount, widgetNames) {
                 AppSettingsState(
                     appLock = graph.session.appLockEnabled,
                     canUseLock = graph.deviceAuth.canAuthenticate(),
@@ -128,6 +148,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     languages = AppLocales.SUPPORTED,
                     sessionOnly = graph.session.sessionOnly,
                     showUpgradeNotice = graph.preferences.showUpgradeNotice,
+                    widgetShowsNames = widgetNames,
                 )
             }
             AppTheme {
@@ -166,8 +187,42 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        readShare(intent)
+        readIntent(intent)
     }
+
+    private fun readIntent(intent: Intent?) {
+        readShare(intent)
+        readWidget(intent)
+    }
+
+    /** A widget's "open" link. Its account and profile are only kept as text until checked against the session. */
+    private fun readWidget(intent: Intent?) {
+        if (intent?.action != ProfileWidget.ACTION_OPEN) return
+        val account = intent.getStringExtra(ProfileWidget.EXTRA_ACCOUNT) ?: return
+        val profile = intent.getStringExtra(ProfileWidget.EXTRA_PROFILE) ?: return
+        widgetTarget = WidgetTarget(account.take(64), profile.take(64))
+    }
+
+    /**
+     * Switches to the target's account, then selects its profile. Returns true when
+     * done. Anything unknown is dropped, and what is open stays open.
+     */
+    private fun openWidgetTarget(target: WidgetTarget, state: SessionState.Active): Boolean {
+        if (state.account.id.value != target.account) {
+            val known = state.accounts.firstOrNull { it.id.value == target.account } ?: return true
+            return !graph.session.switchAccount(known.id)
+        }
+        return when (val profiles = state.profiles) {
+            is Profiles.Ready -> {
+                profiles.list.firstOrNull { it.id.value == target.profile }?.let { graph.session.selectProfile(it.id) }
+                true
+            }
+            is Profiles.Failed -> true
+            Profiles.Loading -> false
+        }
+    }
+
+    private data class WidgetTarget(val account: String, val profile: String)
 
     /** Only plain text sent with `ACTION_SEND` counts. It is untrusted, so it goes through `SharedText`. */
     private fun readShare(intent: Intent?) {
@@ -357,6 +412,11 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     override fun lockNow() {
         graph.session.lockNow()
+    }
+
+    override fun setWidgetShowsNames(show: Boolean) {
+        graph.setWidgetShowsNames(show)
+        widgetNames = show
     }
 
     override fun openUrl(url: String) {

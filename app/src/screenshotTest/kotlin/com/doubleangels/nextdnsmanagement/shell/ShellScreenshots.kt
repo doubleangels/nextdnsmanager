@@ -23,6 +23,7 @@ import com.doubleangels.nextdnsmanagement.design.color.ContrastLevel
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 
 private object NoActions : ShellActions {
+    override fun setWidgetShowsNames(show: Boolean) = Unit
     override fun unlock() = Unit
     override fun signOutAndWipe() = Unit
     override suspend fun addAccount(input: String): KeyError? = null

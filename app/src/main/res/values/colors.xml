@@ -4,4 +4,12 @@
     <color name="main_dark">#212529</color>
     <!-- The fallback scheme's background, so the window matches the first Compose frame. -->
     <color name="window">#F9F9FF</color>
+    <!-- Widget roles from the system dynamic palette (D15). -->
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_row">@android:color/system_neutral2_100</color>
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_text_secondary">@android:color/system_neutral2_700</color>
+    <color name="widget_accent">@android:color/system_accent1_100</color>
+    <color name="widget_on_accent">@android:color/system_accent1_900</color>
+    <color name="widget_ripple">@android:color/system_accent1_300</color>
 </resources>

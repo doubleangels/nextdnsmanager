@@ -45,6 +45,9 @@ public class PrivateDns(context: Context) {
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
+    /** One reading now, for the widget, which runs while the app is closed. */
+    public fun current(): PrivateDnsReading = read(manager.activeNetwork)
+
     private fun read(
         network: Network?,
         linkProperties: LinkProperties? = network?.let(manager::getLinkProperties),

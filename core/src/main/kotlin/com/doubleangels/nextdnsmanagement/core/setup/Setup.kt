@@ -40,13 +40,18 @@ public sealed interface PrivateDnsStatus {
             if (!connected) return NoNetwork
             val name = serverName?.trim()?.trimEnd('.')?.lowercase()?.takeIf { it.isNotEmpty() }
             return when {
-                name != null -> Hostname(name, working = active && validated, match = match(name, profile))
+                name != null -> Hostname(name, working = active && validated, match = matchClean(name, profile))
                 active -> Automatic
                 else -> Off
             }
         }
 
-        private fun match(name: String, profile: ProfileId): HostnameMatch {
+        /** How a Private DNS hostname relates to [profile]. [name] may carry a trailing dot or capitals. */
+        public fun match(name: String, profile: ProfileId): HostnameMatch {
+            return matchClean(name.trim().trimEnd('.').lowercase(), profile)
+        }
+
+        private fun matchClean(name: String, profile: ProfileId): HostnameMatch {
             if (!name.endsWith(SUFFIX)) return HostnameMatch.NotNextDns
             val label = name.removeSuffix(SUFFIX)
             if ('.' in label || label.isEmpty()) return HostnameMatch.NotNextDns

@@ -58,6 +58,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(LOGS_ABSOLUTE_TIME, false)
         set(value) = prefs.edit().putBoolean(LOGS_ABSOLUTE_TIME, value).apply()
 
+    /** While app lock is on, the widget shows profile names only if this is set (section 7.2). */
+    public var widgetShowsNames: Boolean
+        get() = prefs.getBoolean(WIDGET_NAMES, false)
+        set(value) = prefs.edit().putBoolean(WIDGET_NAMES, value).apply()
+
     /** Removes everything except the legacy marker, which stays true after a wipe. */
     override fun clear() {
         val legacy = legacyDataRemoved
@@ -73,5 +78,6 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val LEGACY_REMOVED = "legacyRemoved"
         private const val UPGRADE_NOTICE = "upgradeNotice"
         private const val WHATS_NEW_SEEN = "whatsNewSeen"
+        private const val WIDGET_NAMES = "widgetShowsNames"
     }
 }

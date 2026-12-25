@@ -65,6 +65,13 @@ fun AppSettingsScreen(
             headlineContent = { Text(stringResource(R.string.lock_now)) },
             modifier = Modifier.clickable(enabled = state.appLock, onClick = actions::lockNow),
         )
+        SwitchRow(
+            title = stringResource(R.string.widget_show_names),
+            checked = state.widgetShowsNames,
+            onCheckedChange = actions::setWidgetShowsNames,
+            summary = stringResource(R.string.widget_show_names_summary),
+            enabled = state.appLock,
+        )
 
         SectionHeader(stringResource(R.string.language))
         ListItem(

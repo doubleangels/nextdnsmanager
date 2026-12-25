@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2 and M1 to M16 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M18 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M19 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -306,7 +306,7 @@ The API key (full account control), query logs (browsing history), profile confi
 
 | Adversary | Controls |
 |---|---|
-| Other apps | Only the launcher activity, the share target and the widget receiver are exported. Shortcut and widget intents are treated as untrusted input. Their routes are parsed and validated against known accounts and profiles, and unknown values fall back to Overview. No backups. Sensitive clipboard flag. No logging in release |
+| Other apps | Only the launcher activity, the share target and the two widget receivers are exported. Shortcut and widget intents are treated as untrusted input. Their routes are parsed and validated against known accounts and profiles, and unknown values fall back to Overview. No backups. Sensitive clipboard flag. No logging in release |
 | Physical access | App lock with no first-frame flash. Opening a shortcut or a widget link still requires unlocking. While app lock is on, the widget shows profile names only if the user allows it in settings, and otherwise shows "Profile 1", "Profile 2". `FLAG_SECURE`. Biometric re-auth for destructive actions (delete profile, clear logs, change log location, sign out). Recovery means "sign out and wipe", never a bypass |
 | Network attacker | TLS with system CAs. `X-Api-Key` attached only to `api.nextdns.io` and `ipv4.api.nextdns.io`. No redirects |
 | Malicious server data | Typed decoding, `Unknown(raw)` for unknown enums, 4 MiB body cap, 64 KiB SSE line cap, control and bidi characters stripped, punycode in details |
@@ -729,6 +729,19 @@ Notes from M16:
 - Offline (D10): the shell banner already existed. Now the profile list and the profile sections retry by themselves when the network returns. Overview, Logs and Lists keep their retry buttons.
 - "What's new" (D5) shows bundled notes once after an update, never on a fresh install or the first run after the legacy app, which has its own explainer. App settings can show them again.
 - Screenshot references cover the share dialog, its result in dark and the release notes. A device test shares a link before sign-in and checks the dialog, the domain choice and the offline failure.
+
+Progress: M18 done on 2026-12-25.
+
+Notes from M18:
+
+- Profile widget: a list layout and a compact single-profile layout, picked by size with `RemoteViews` size mapping. Colours come from the system dynamic palette (D15). It shows the active account's profiles and marks the one Private DNS uses, read from `LinkProperties` at each update. A tap copies the DNS-over-TLS hostname with the sensitive flag and opens Network and internet settings, since Android has no public intent for the Private DNS screen. The title opens the app on the profile in use.
+- Data: the widget reads only the encrypted profile index and the app lock flag through `Vault.readIndex`, never an API key. With `setUnlockedDeviceRequired`, the index cannot be read while the device is locked, so the widget then says to unlock. `WidgetRows` in `:core` builds the rows and checks taps.
+- App lock privacy (section 7.2): while app lock is on, rows show "Profile 1", "Profile 2" unless "Show profile names on the widget" is on in App settings. A tap still copies the hostname under app lock, since the hostname is what Private DNS settings shows anyway and opens nothing in the app.
+- Untrusted input: taps go to `WidgetActionActivity`, which is not exported and checks the account and profile against the index. The "open" link goes to `MainActivity`, which waits until the session is Active (so app lock comes first), switches only to a stored account and selects only a listed profile. Anything else is dropped.
+- Refresh: the session calls back when the index, the active account, app lock or the account list changes, including removal and sign-out, and the graph conflates the redraws. While the app runs, a change of Private DNS redraws too. Otherwise the widget updates every 30 minutes.
+- The widget follows the active account. A per-widget account choice would need a configuration screen and was left out.
+- The second widget is a 1x1 "Private DNS" button that opens network settings.
+- Device tests cover sign-in, switching, removal and sign-out as the widget reads them, inflation of every layout, a link that selects a profile in another account, and forged links. Placing a widget on a launcher is not automated.
 
 ### Stage 5. Android extras requested by the community
 

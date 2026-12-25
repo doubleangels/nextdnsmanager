@@ -673,4 +673,22 @@
         <item>Share a link from any app to block or allow its domain.</item>
         <item>Back up a profile to a file and restore it as a new profile.</item>
     </string-array>
+
+    <!-- Home screen widgets (#626) -->
+    <string name="widget_profiles_title">NextDNS profiles</string>
+    <string name="widget_profiles_description">Copy a profile\'s Private DNS hostname and open network settings</string>
+    <string name="widget_profiles_hint">Tap a profile to copy its hostname, then paste it into Private DNS</string>
+    <string name="widget_profile_number">Profile %1$d</string>
+    <string name="widget_in_use">In use</string>
+    <string name="widget_in_use_description">%1$s. In use</string>
+    <string name="widget_copy_action">Copy the hostname of %1$s</string>
+    <string name="widget_compact_in_use">In use. Tap to copy the hostname</string>
+    <string name="widget_compact_copy">Tap to copy the hostname</string>
+    <string name="widget_empty">Open NextDNS Manager to show your profiles here</string>
+    <string name="widget_unavailable">Unlock your device to show your profiles</string>
+    <string name="widget_profile_gone">This profile is no longer in the app</string>
+    <string name="widget_dns_label">Private DNS</string>
+    <string name="widget_dns_description">Opens network settings, where Private DNS is</string>
+    <string name="widget_show_names">Show profile names on the widget</string>
+    <string name="widget_show_names_summary">While app lock is on, the widget shows Profile 1, Profile 2 unless this is on</string>
 </resources>

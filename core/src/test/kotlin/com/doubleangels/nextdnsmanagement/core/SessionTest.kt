@@ -118,11 +118,13 @@ class SessionTest {
     private val kids = profile("kids1", "Kids", Role.Editor)
     private val work = profile("work1", "Work", Role.Viewer)
 
+    private var widgetUpdates = 0
+
     private fun TestScope.session(fallback: (() -> Vault)? = null): Session {
         // Not backgroundScope: advanceUntilIdle skips background work, and the session's work must run.
         val dispatcher = StandardTestDispatcher(testScheduler)
         val appScope = CoroutineScope(SupervisorJob() + dispatcher)
-        return Session(vault, directory, preferences, MonotonicClock { now }, { deviceSecure }, appScope, dispatcher, fallback)
+        return Session(vault, directory, preferences, MonotonicClock { now }, { deviceSecure }, appScope, dispatcher, fallback) { widgetUpdates++ }
     }
 
     private fun TestScope.started(): Session = session().also { it.start(); advanceUntilIdle() }
@@ -563,6 +565,32 @@ class SessionTest {
         assertEquals(SessionState.NoAccounts, session.state.value)
         assertFalse("Removing the last account turns the lock off with the vault", session.appLockEnabled)
         assertNull(storage.bytes)
+    }
+
+    @Test
+    fun widgetsHearOfEveryChangeTheyShow() = runTest {
+        val a = stored("A", keyA, home)
+        val b = stored("B", keyB, work)
+        preferences.active = a.id
+        val session = started()
+        var expected = widgetUpdates
+        directory.responses[keyA] = ApiResult.Success(listOf(home, kids))
+        session.reloadProfiles()
+        advanceUntilIdle()
+        assertEquals("A renamed or added profile", ++expected, widgetUpdates)
+        session.reloadProfiles()
+        advanceUntilIdle()
+        assertEquals("The same list writes nothing", expected, widgetUpdates)
+        assertTrue(session.switchAccount(b.id))
+        assertEquals("Switching account", ++expected, widgetUpdates)
+        advanceUntilIdle()
+        expected = widgetUpdates
+        session.setAppLock(true).ok()
+        assertEquals("App lock", ++expected, widgetUpdates)
+        session.removeAccount(a.id)
+        assertEquals("Removing an account", ++expected, widgetUpdates)
+        session.signOutAndWipe()
+        assertEquals("Wiping", ++expected, widgetUpdates)
     }
 
     @Test

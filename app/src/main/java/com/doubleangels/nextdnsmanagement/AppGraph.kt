@@ -11,15 +11,22 @@ import com.doubleangels.nextdnsmanagement.core.session.MonotonicClock
 import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
 import com.doubleangels.nextdnsmanagement.core.session.Session
 import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
+import com.doubleangels.nextdnsmanagement.core.vault.Vault
 import com.doubleangels.nextdnsmanagement.platform.auth.DeviceAuth
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 import com.doubleangels.nextdnsmanagement.platform.net.Connectivity
 import com.doubleangels.nextdnsmanagement.platform.net.PrivateDns
 import com.doubleangels.nextdnsmanagement.platform.prefs.AppPreferences
 import com.doubleangels.nextdnsmanagement.platform.vault.Vaults
+import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
@@ -27,6 +34,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * Device tests pass their own [directory] and [apiClient], so no test ever calls NextDNS.
  */
 class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient: ApiClient? = null) {
+    private val appContext: Context = context.applicationContext
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences: AppPreferences = AppPreferences(context)
     val deviceAuth: DeviceAuth = DeviceAuth(context)
@@ -41,8 +49,14 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
     /** Public catalogs and tracker details, cached for the life of the process. */
     val catalogs: Catalogs = Catalogs(CatalogApi(this.api))
 
+    /** The one vault of the process. The widget reads its profile index while the app is closed. */
+    val vault: Vault = Vaults.create(context)
+
+    /** Redraws are conflated: a burst of index writes draws the widget once. */
+    private val widgetUpdates = Channel<Unit>(Channel.CONFLATED)
+
     val session: Session = Session(
-        vault = Vaults.create(context),
+        vault = vault,
         directory = directory ?: ApiProfileDirectory(api),
         preferences = preferences,
         clock = MonotonicClock { SystemClock.elapsedRealtime() },
@@ -50,7 +64,28 @@ class AppGraph(context: Context, directory: ProfileDirectory? = null, apiClient:
         scope = scope,
         io = Dispatchers.IO,
         sessionOnlyVault = MemoryVault::create,
+        onWidgetDataChanged = ::updateWidgets,
     ).also { it.lockTimeout = preferences.lockTimeout }
+
+    init {
+        scope.launch {
+            for (request in widgetUpdates) ProfileWidget.updateAll(appContext, this@AppGraph)
+        }
+        // The widget marks the profile Private DNS uses, so it follows changes while the app runs.
+        scope.launch {
+            privateDns.readings.map { it.serverName }.distinctUntilChanged().drop(1).collect { updateWidgets() }
+        }
+    }
+
+    fun updateWidgets() {
+        widgetUpdates.trySend(Unit)
+    }
+
+    /** While app lock is on, the widget shows profile names only if the user allows it (section 7.2). */
+    fun setWidgetShowsNames(show: Boolean) {
+        preferences.widgetShowsNames = show
+        updateWidgets()
+    }
 
     /**
      * True while the app's own authentication prompt is up. Confirming with a PIN

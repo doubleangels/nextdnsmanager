@@ -49,6 +49,40 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Widget taps (#626). Not exported: only the app's own pending intents reach it. -->
+        <activity
+            android:name=".widget.WidgetActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The launcher binds widgets through this broadcast, so the receivers are exported. -->
+        <receiver
+            android:name=".widget.ProfileWidget"
+            android:exported="true"
+            android:label="@string/widget_profiles_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_profiles_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PrivateDnsWidget"
+            android:exported="true"
+            android:label="@string/widget_dns_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_private_dns_info" />
+        </receiver>
     </application>
 
 </manifest>

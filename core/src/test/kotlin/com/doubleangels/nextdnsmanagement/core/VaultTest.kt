@@ -5,6 +5,7 @@ import com.doubleangels.nextdnsmanagement.core.model.ApiKey
 import com.doubleangels.nextdnsmanagement.core.model.ProfileId
 import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 import com.doubleangels.nextdnsmanagement.core.vault.AesGcmVaultCipher
+import com.doubleangels.nextdnsmanagement.core.vault.IndexView
 import com.doubleangels.nextdnsmanagement.core.vault.ProfileIndexEntry
 import com.doubleangels.nextdnsmanagement.core.vault.StoredAccount
 import com.doubleangels.nextdnsmanagement.core.vault.Vault
@@ -191,6 +192,19 @@ class VaultTest {
         assertFalse(loaded.appLock)
         assertEquals(listOf(a), loaded.accounts)
         assertEquals(listOf(ProfileIndexEntry(a.id, p1, "Home profile")), loaded.index)
+    }
+
+    @Test
+    fun indexViewReadsOnlyTheIndexOfStoredAccounts() {
+        val a = vault.addAccount("Home", keyA).ok()
+        val b = vault.addAccount("Work", keyB).ok()
+        vault.writeIndex(a.id, listOf(ProfileIndexEntry(a.id, p1, "A1"))).ok()
+        vault.writeIndex(b.id, listOf(ProfileIndexEntry(b.id, p2, "B1"))).ok()
+        vault.setAppLock(true).ok()
+        vault.removeAccount(a.id).ok()
+        assertEquals(VaultResult.Ok(IndexView(true, listOf(ProfileIndexEntry(b.id, p2, "B1")))), vault.readIndex())
+        vault.removeAccount(b.id).ok()
+        assertEquals("Removing the last account wipes the index", VaultResult.Ok(IndexView(false, emptyList())), vault.readIndex())
     }
 
     @Test

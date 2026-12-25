@@ -90,6 +90,8 @@ data class AppSettingsState(
     val sessionOnly: Boolean = false,
     /** The one-time explainer for users of the legacy app (section 10.1). */
     val showUpgradeNotice: Boolean = false,
+    /** While app lock is on, the widget shows profile names only when this is true (section 7.2). */
+    val widgetShowsNames: Boolean = false,
 )
 
 enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
@@ -111,6 +113,7 @@ interface ShellActions {
     fun setLanguage(tag: String?)
     fun lockNow()
     fun openUrl(url: String)
+    fun setWidgetShowsNames(show: Boolean)
 }
 
 @StringRes

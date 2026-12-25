@@ -51,6 +51,11 @@ public class Session(
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
     private val sessionOnlyVault: (() -> Vault)? = null,
+    /**
+     * Called when what the home screen widget shows may have changed: the profile
+     * index, the active account, app lock, or a removed account (section 7.4).
+     */
+    private val onWidgetDataChanged: () -> Unit = {},
 ) {
     private val guard = Any()
     private val changes = Mutex()
@@ -154,6 +159,7 @@ public class Session(
                 if (enabled) lock.enable() else lock.disable()
                 publish()
             }
+            onWidgetDataChanged()
         }
         result
     }
@@ -277,7 +283,7 @@ public class Session(
                     publish()
                     requestProfiles(force = false)
                     AccountResult.Done(summary ?: AccountSummary(id, "", ""))
-                }
+                }.also { onWidgetDataChanged() }
             }
         }
     }
@@ -289,6 +295,7 @@ public class Session(
         activate(account)
         publish()
         requestProfiles(force = false)
+        onWidgetDataChanged()
         true
     }
 
@@ -346,6 +353,7 @@ public class Session(
                 preferences.clear()
                 publish()
             }
+            onWidgetDataChanged()
         }
     }
 
@@ -433,6 +441,7 @@ public class Session(
         }
         if (changed && withContext(io) { store.writeIndex(account, rows) } is VaultResult.Ok) {
             synchronized(guard) { index = index.filter { it.account != account } + rows }
+            onWidgetDataChanged()
         }
     }
 
