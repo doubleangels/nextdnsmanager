@@ -30,6 +30,7 @@
     <string name="tab_overview">Overview</string>
     <string name="tab_logs">Logs</string>
     <string name="tab_lists">Lists</string>
+    <string name="tab_filtering">Filtering</string>
     <string name="tab_profile">Profile</string>
 
     <!-- Onboarding -->
@@ -253,7 +254,7 @@
     <string name="section_security">Security</string>
     <string name="section_security_body">Threat protection and blocked TLDs.</string>
     <string name="section_privacy">Privacy</string>
-    <string name="section_privacy_body">Blocklists and tracking protection.</string>
+    <string name="section_privacy_body">Device tracking and other privacy protection.</string>
     <string name="section_parental">Parental Control</string>
     <string name="section_parental_body">Apps, categories and recreation time.</string>
     <string name="section_settings">Settings</string>

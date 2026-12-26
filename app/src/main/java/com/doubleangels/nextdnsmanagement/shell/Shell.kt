@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideOutHorizontally
@@ -85,6 +86,9 @@ import com.doubleangels.nextdnsmanagement.onboarding.UpgradeScreen
  * the app does not know. Editing controls in M11 to M15 read it and stay disabled.
  */
 val LocalCanEdit = compositionLocalOf { true }
+
+/** Opens a profile section from inside a destination, such as the Profile tab of Filtering. */
+val LocalOpenSection = staticCompositionLocalOf<(ProfileSection) -> Unit> { {} }
 
 /**
  * Draws a profile destination once the selected profile is known. The activity
@@ -287,11 +291,10 @@ private fun ScreenContent(
             if (settings.sessionOnly) SessionOnlyNotice(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), MaterialTheme.colorScheme.surfaceContainerHighest)
             val modifier = Modifier.fillMaxWidth().weight(1f)
-            CompositionLocalProvider(LocalCanEdit provides canEdit) {
+            CompositionLocalProvider(LocalCanEdit provides canEdit, LocalOpenSection provides { open(Screen.Section(it)) }) {
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
                         TopLevel.AppSettings -> AppSettingsScreen(settings, actions, onManageAccounts = { open(Screen.ManageAccounts) }, modifier)
-                        TopLevel.Profile -> ProfileHub(onOpen = { open(Screen.Section(it)) }, modifier)
                         else -> ProfileContent(screen, state, actions, destination, modifier)
                     }
                     is Screen.Section -> ProfileContent(screen, state, actions, destination, modifier)

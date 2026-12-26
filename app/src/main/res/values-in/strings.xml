@@ -22,6 +22,7 @@
     <string name="tab_overview">Ringkasan</string>
     <string name="tab_logs">Log</string>
     <string name="tab_lists">Daftar</string>
+    <string name="tab_filtering">Penyaringan</string>
     <string name="tab_profile">Profil</string>
     <string name="onboarding_title">Hubungkan akun NextDNS Anda</string>
     <string name="onboarding_body">Tempel kunci API NextDNS Anda untuk melihat statistik, log kueri, dan pengaturan langsung di aplikasi.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Keamanan</string>
     <string name="section_security_body">Perlindungan ancaman dan TLD yang diblokir.</string>
     <string name="section_privacy">Privasi</string>
-    <string name="section_privacy_body">Daftar blokir dan perlindungan pelacakan.</string>
+    <string name="section_privacy_body">Pelacakan perangkat dan perlindungan privasi lainnya.</string>
     <string name="section_parental">Kontrol orang tua</string>
     <string name="section_parental_body">Aplikasi, kategori, dan waktu rekreasi.</string>
     <string name="section_settings">Pengaturan</string>

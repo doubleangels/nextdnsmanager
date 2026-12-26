@@ -40,7 +40,7 @@ It runs on Android 13 or later.
 
 - **Overview.** Queries over time, top domains, block reasons, devices, protocols, query types, destination countries and Big Tech traffic, for any date range and device. Every chart can be read as a table.
 - **Logs.** Live or paged query logs with search, status filters, tracker details and CSV download. Block or allow a domain straight from a log entry.
-- **Lists.** Denylist and allowlist with search, undo and validation of every domain.
+- **Lists.** Denylist and allowlist with search, undo and validation of every domain, and the NextDNS blocklists the profile uses.
 - **Security, privacy and parental control.** Every NextDNS protection, blocklists, native tracking protection, blocked TLDs, apps, categories and recreation time.
 - **Setup.** Shows whether Private DNS on this phone uses your profile and works, with the hostname, endpoints, linked IP and DDNS.
 - **Settings.** Logs and retention, block page, performance, rewrites, sharing, and duplicating, creating, backing up, restoring and deleting profiles.

@@ -387,7 +387,7 @@ Each milestone has a definition of done: builds, tests green, budgets not regres
 ### 9.2 Layout and navigation
 
 - `NavigationSuiteScaffold` switches bar, rail and drawer by window size class.
-- Destinations: Overview, Logs, Lists, Profile (Setup, Security, Privacy, Parental control, Settings) and App settings.
+- Destinations: Overview, Logs, Lists, Profile (Setup, Security, Privacy, Parental control, Settings) and App settings. Since 6.0 Lists and Profile are one destination, Filtering, with tabs for the denylist, the allowlist, the NextDNS blocklists (moved there from Privacy) and the profile's sections.
 - `ListDetailPaneScaffold` for logs and lists on tablets and foldables.
 - Top bar holds the account and profile switcher and the device filter. With one account, only the profile switcher shows.
 - Edge-to-edge and predictive back everywhere.

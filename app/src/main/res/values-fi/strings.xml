@@ -22,6 +22,7 @@
     <string name="tab_overview">Yleiskatsaus</string>
     <string name="tab_logs">Lokit</string>
     <string name="tab_lists">Listat</string>
+    <string name="tab_filtering">Suodatus</string>
     <string name="tab_profile">Profiili</string>
     <string name="onboarding_title">Yhdistä NextDNS-tilisi</string>
     <string name="onboarding_body">Liitä NextDNS-API-avaimesi, niin näet tilastot, kyselylokit ja asetukset suoraan sovelluksessa.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Tietoturva</string>
     <string name="section_security_body">Uhkasuojaus ja estetyt ylätason verkkotunnukset.</string>
     <string name="section_privacy">Yksityisyys</string>
-    <string name="section_privacy_body">Estolistat ja seurantasuojaus.</string>
+    <string name="section_privacy_body">Laitteiden seuranta ja muu tietosuoja.</string>
     <string name="section_parental">Lapsilukko</string>
     <string name="section_parental_body">Sovellukset, luokat ja vapaa-aika.</string>
     <string name="section_settings">Asetukset</string>

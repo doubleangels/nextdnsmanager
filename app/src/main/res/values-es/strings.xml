@@ -22,6 +22,7 @@
     <string name="tab_overview">Resumen</string>
     <string name="tab_logs">Registros</string>
     <string name="tab_lists">Listas</string>
+    <string name="tab_filtering">Filtrado</string>
     <string name="tab_profile">Perfil</string>
     <string name="onboarding_title">Conecta tu cuenta de NextDNS</string>
     <string name="onboarding_body">Pega tu clave de API de NextDNS para ver tus estadísticas, registros de consultas y ajustes directamente en la app.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Seguridad</string>
     <string name="section_security_body">Protección frente a amenazas y TLD bloqueados.</string>
     <string name="section_privacy">Privacidad</string>
-    <string name="section_privacy_body">Listas de bloqueo y protección contra rastreo.</string>
+    <string name="section_privacy_body">Rastreo de dispositivos y otras protecciones de privacidad.</string>
     <string name="section_parental">Control parental</string>
     <string name="section_parental_body">Apps, categorías y tiempo libre.</string>
     <string name="section_settings">Ajustes</string>

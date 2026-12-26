@@ -53,8 +53,9 @@ class AccessibilityTest {
         scenario?.close()
     }
 
+    /** Substrings, since list tabs carry a count, as in "Denylist (5)". */
     private fun waitForText(text: String) =
-        rule.waitUntil(TIMEOUT) { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(TIMEOUT) { rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     private fun check() {
         rule.waitForIdle()
@@ -62,7 +63,7 @@ class AccessibilityTest {
     }
 
     private fun open(@StringRes label: Int, expect: String) {
-        rule.onNode(hasText(str(label)) and hasClickAction()).performClick()
+        rule.onNode(hasText(str(label), substring = label == R.string.privacy_blocklists) and hasClickAction()).performClick()
         waitForText(expect)
         check()
     }
@@ -86,12 +87,13 @@ class AccessibilityTest {
         waitForText(str(R.string.overview_queries_over_time))
         check()
         open(R.string.tab_logs, str(R.string.tab_logs))
-        open(R.string.tab_lists, str(R.string.tab_lists))
+        open(R.string.tab_filtering, str(R.string.lists_denylist))
+        open(R.string.privacy_blocklists, str(R.string.privacy_blocklists_add))
         open(R.string.tab_profile, str(R.string.section_setup))
         for (section in listOf(R.string.section_setup, R.string.section_security, R.string.section_privacy, R.string.section_parental, R.string.section_settings)) {
             open(section, str(section))
-            rule.onNode(hasText(str(R.string.tab_profile)) and hasClickAction()).performClick()
-            waitForText(str(R.string.section_settings))
+            scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitForText(str(R.string.section_settings_body))
         }
         open(R.string.nav_app_settings, str(R.string.diagnostics))
         open(R.string.accounts_manage, str(R.string.accounts_add))

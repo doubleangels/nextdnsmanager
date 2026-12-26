@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import java.time.Instant
+import com.doubleangels.nextdnsmanagement.core.api.Privacy
+import com.doubleangels.nextdnsmanagement.core.api.BlocklistRef
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -49,7 +52,7 @@ fun ListsPhone() = Themed { ListsScreen(loaded, NoActions) }
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun ListsPhoneViewOnlyDark() = Themed(dark = true, canEdit = false) { ListsScreen(loaded, NoActions, initialTab = ListKind.Allowlist) }
+fun ListsPhoneViewOnlyDark() = Themed(dark = true, canEdit = false) { ListsScreen(loaded, NoActions, initialTab = ListsTab.Allowlist) }
 
 /** Wide windows show both lists side by side. One failed to load. */
 @PreviewTest
@@ -57,7 +60,37 @@ fun ListsPhoneViewOnlyDark() = Themed(dark = true, canEdit = false) { ListsScree
 @Composable
 fun ListsTabletOneFailed() = Themed {
     val state = loaded.copy(lists = loaded.lists + (ListKind.Allowlist to EditState(base = Section.Failed(AppError.Offline))))
-    ListsScreen(state, NoActions)
+    ListsScreen(state, NoActions, blocklists = blocklists)
+}
+
+private val blocklists = BlocklistsUi(
+    state = EditState(
+        base = Section.Ready(
+            Privacy(
+                toggles = emptyMap(),
+                blocklists = listOf(
+                    BlocklistRef("nextdns-recommended", null, null, 92_001, Instant.parse("2026-12-13T21:00:17Z"), null),
+                    BlocklistRef("oisd", "OISD", null, 250_000, null, null),
+                    BlocklistRef("hagezi-pro", "HaGeZi - Multi PRO", null, 160_412, Instant.parse("2026-12-20T08:00:00Z"), null),
+                ),
+                natives = emptyList(),
+            ),
+        ),
+    ),
+)
+
+/** The NextDNS blocklists the profile uses, as the third tab. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun ListsBlocklistsPhone() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Blocklists, blocklists = blocklists) }
+
+/** Viewers see the blocklists without remove buttons or the add button. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun ListsBlocklistsViewOnlyDark() = Themed(dark = true, canEdit = false) {
+    ListsScreen(loaded, NoActions, initialTab = ListsTab.Blocklists, blocklists = blocklists)
 }
 
 /** An empty list. */

@@ -1,5 +1,16 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenSection
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
+import com.doubleangels.nextdnsmanagement.shell.ProfileHub
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,39 +122,71 @@ fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, mod
             override fun failureShown(kind: ListKind, id: Long) { model.failureShown(kind, id) }
         }
     }
-    ListsScreen(state, actions, modifier)
+    ListsScreen(state, actions, modifier, blocklists = rememberBlocklists(graph, account, profile), onOpenSection = LocalOpenSection.current)
 }
 
-/** Both lists side by side on wide windows, and as tabs on narrow ones (section 9.2). */
+/** The tabs of Filtering: the profile's own two lists, the NextDNS blocklists it uses, then its settings. */
+enum class ListsTab(val kind: ListKind?) { Denylist(ListKind.Denylist), Allowlist(ListKind.Allowlist), Blocklists(null), Profile(null) }
+
+/**
+ * Filtering: the profile's lists, the NextDNS blocklists it uses and its settings.
+ * Phones show one at a time as tabs. Wide windows show the three lists side by side
+ * (section 9.2), with the profile's settings as a second tab.
+ */
 @Composable
-fun ListsScreen(state: ListsUiState, actions: ListsActions, modifier: Modifier = Modifier, initialTab: ListKind = ListKind.Denylist) {
+fun ListsScreen(
+    state: ListsUiState,
+    actions: ListsActions,
+    modifier: Modifier = Modifier,
+    initialTab: ListsTab = ListsTab.Denylist,
+    blocklists: BlocklistsUi = BlocklistsUi(),
+    onOpenSection: (ProfileSection) -> Unit = {},
+) {
     val snackbar = remember { SnackbarHostState() }
     Messages(state, actions, snackbar)
     Box(modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth >= 840.dp) {
-                Row(Modifier.fillMaxSize()) {
-                    ListKind.entries.forEachIndexed { index, kind ->
-                        if (index > 0) VerticalDivider()
-                        Column(Modifier.weight(1f).fillMaxHeight()) {
-                            Text(
-                                tabLabel(kind, state[kind]),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
-                            )
-                            ListPane(kind, state[kind], actions)
+                var profile by rememberSaveable { mutableStateOf(initialTab == ListsTab.Profile) }
+                Column(Modifier.fillMaxSize()) {
+                    PrimaryTabRow(selectedTabIndex = if (profile) 1 else 0) {
+                        Tab(selected = !profile, onClick = { profile = false }, text = { Text(stringResource(R.string.tab_lists)) })
+                        Tab(selected = profile, onClick = { profile = true }, text = { Text(stringResource(R.string.tab_profile)) })
+                    }
+                    SlidingTabs(if (profile) 1 else 0) { shown ->
+                        if (shown == 1) {
+                            ProfileHub(onOpen = onOpenSection, modifier = Modifier.fillMaxSize())
+                        } else {
+                            Row(Modifier.fillMaxSize()) {
+                                ListsTab.entries.filter { it != ListsTab.Profile }.forEachIndexed { index, tab ->
+                                    if (index > 0) VerticalDivider()
+                                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                                        Text(
+                                            tabLabel(tab, state, blocklists),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                                        )
+                                        TabContent(tab, state, actions, blocklists, onOpenSection)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             } else {
                 var tab by rememberSaveable { mutableStateOf(initialTab) }
                 Column(Modifier.fillMaxSize()) {
-                    PrimaryTabRow(selectedTabIndex = tab.ordinal) {
-                        ListKind.entries.forEach { kind ->
-                            Tab(selected = tab == kind, onClick = { tab = kind }, text = { Text(tabLabel(kind, state[kind])) })
+                    // Four tabs with counts do not fit a phone's width in every language, so they scroll.
+                    PrimaryScrollableTabRow(selectedTabIndex = tab.ordinal, edgePadding = 8.dp) {
+                        ListsTab.entries.forEach { entry ->
+                            Tab(
+                                selected = tab == entry,
+                                onClick = { tab = entry },
+                                text = { Text(tabLabel(entry, state, blocklists), maxLines = 1) },
+                            )
                         }
                     }
-                    ListPane(tab, state[tab], actions)
+                    SlidingTabs(tab.ordinal) { shown -> TabContent(ListsTab.entries[shown], state, actions, blocklists, onOpenSection) }
                 }
             }
         }
@@ -151,10 +194,45 @@ fun ListsScreen(state: ListsUiState, actions: ListsActions, modifier: Modifier =
     }
 }
 
+/** Tabs slide toward the one picked, as a pager would. */
 @Composable
-private fun tabLabel(kind: ListKind, list: EditState<List<ListEntry>>): String {
-    val name = stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist else R.string.lists_allowlist)
-    val count = list.shown.valueOrNull?.size ?: return name
+private fun SlidingTabs(index: Int, content: @Composable (Int) -> Unit) {
+    AnimatedContent(
+        targetState = index,
+        transitionSpec = {
+            val sign = if (targetState > initialState) 1 else -1
+            (slideInHorizontally(tween(260)) { sign * it / 10 } + fadeIn(tween(200, delayMillis = 60))) togetherWith
+                (slideOutHorizontally(tween(260)) { -sign * it / 10 } + fadeOut(tween(90)))
+        },
+        label = "filtering tab",
+    ) { shown -> content(shown) }
+}
+
+@Composable
+private fun TabContent(tab: ListsTab, state: ListsUiState, actions: ListsActions, blocklists: BlocklistsUi, onOpenSection: (ProfileSection) -> Unit) {
+    val kind = tab.kind
+    when {
+        kind != null -> ListPane(kind, state[kind], actions)
+        tab == ListsTab.Blocklists -> BlocklistsPane(blocklists)
+        else -> ProfileHub(onOpen = onOpenSection, modifier = Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun tabLabel(tab: ListsTab, state: ListsUiState, blocklists: BlocklistsUi): String {
+    val name = stringResource(
+        when (tab) {
+            ListsTab.Denylist -> R.string.lists_denylist
+            ListsTab.Allowlist -> R.string.lists_allowlist
+            ListsTab.Blocklists -> R.string.privacy_blocklists
+            ListsTab.Profile -> R.string.tab_profile
+        },
+    )
+    val count = when (tab) {
+        ListsTab.Profile -> null
+        ListsTab.Blocklists -> blocklists.state.shown.valueOrNull?.blocklists?.size
+        else -> tab.kind?.let { state[it].shown.valueOrNull?.size }
+    } ?: return name
     return stringResource(R.string.lists_tab_count, name, count)
 }
 

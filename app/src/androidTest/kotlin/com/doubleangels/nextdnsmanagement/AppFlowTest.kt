@@ -202,12 +202,13 @@ class AppFlowTest {
     fun listsFailOfflineAndTheProfileHubOpensSections() {
         launch()
         signIn()
-        click(str(R.string.tab_lists))
+        click(str(R.string.tab_filtering))
         // Both lists fail as offline, so adding is not possible yet.
         waitForText(str(R.string.error_offline))
+        // The profile's settings are the last tab of Filtering.
         click(str(R.string.tab_profile))
         click(str(R.string.section_security))
-        rule.onNode(hasText(str(R.string.tab_profile)) and hasClickAction()).assertIsSelected()
+        rule.onNode(hasText(str(R.string.tab_filtering)) and hasClickAction()).assertIsSelected()
         scenario?.recreate()
         waitForText(str(R.string.section_security))
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }

@@ -22,6 +22,7 @@
     <string name="tab_overview">概览</string>
     <string name="tab_logs">日志</string>
     <string name="tab_lists">列表</string>
+    <string name="tab_filtering">过滤</string>
     <string name="tab_profile">配置</string>
     <string name="onboarding_title">连接您的 NextDNS 账号</string>
     <string name="onboarding_body">粘贴您的 NextDNS API 密钥，即可在应用中直接查看统计数据、查询日志和设置。</string>
@@ -216,7 +217,7 @@
     <string name="section_security">安全</string>
     <string name="section_security_body">威胁防护和已拦截的顶级域名。</string>
     <string name="section_privacy">隐私</string>
-    <string name="section_privacy_body">拦截列表和跟踪防护。</string>
+    <string name="section_privacy_body">设备跟踪和其他隐私保护。</string>
     <string name="section_parental">家长控制</string>
     <string name="section_parental_body">应用、类别和娱乐时间。</string>
     <string name="section_settings">设置</string>

@@ -220,16 +220,16 @@ fun Store2Logs() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Logs))
 fun Store3Lists() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store4Setup() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Setup))
+fun Store4Setup() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Setup))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store5Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Security))
+fun Store5Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Security))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store6Parental() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.ParentalControl))
+fun Store6Parental() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.ParentalControl))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store7Privacy() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Privacy))
+fun Store7Privacy() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Privacy))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
 fun Store8Accounts() = Themed {
@@ -246,7 +246,7 @@ fun Store8Accounts() = Themed {
 fun StoreTablet1Overview() = Store(false, OVERVIEW_SCREEN)
 
 @PreviewTest @Preview(device = STORE_TABLET) @Composable
-fun StoreTablet2Setup() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Setup))
+fun StoreTablet2Setup() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Setup))
 
 @PreviewTest @Preview(device = STORE_TABLET) @Composable
-fun StoreTablet3Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Security))
+fun StoreTablet3Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Security))

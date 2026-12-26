@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Insights
@@ -28,8 +27,8 @@ import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 enum class TopLevel(@param:StringRes val label: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
     Overview(R.string.tab_overview, Icons.Outlined.Insights, Icons.Filled.Insights),
     Logs(R.string.tab_logs, Icons.AutoMirrored.Outlined.ListAlt, Icons.AutoMirrored.Filled.ListAlt),
-    Lists(R.string.tab_lists, Icons.Outlined.Shield, Icons.Filled.Shield),
-    Profile(R.string.tab_profile, Icons.Outlined.Tune, Icons.Filled.Tune),
+    /** Lists, blocklists and the profile's settings together. */
+    Lists(R.string.tab_filtering, Icons.Outlined.Shield, Icons.Filled.Shield),
     AppSettings(R.string.nav_app_settings, Icons.Outlined.Settings, Icons.Filled.Settings),
 }
 
@@ -50,7 +49,7 @@ sealed interface Screen {
     data object ManageAccounts : Screen { override val top: TopLevel = TopLevel.AppSettings }
     data object AddAccount : Screen { override val top: TopLevel = TopLevel.AppSettings }
     data class ReplaceKey(val account: AccountId) : Screen { override val top: TopLevel = TopLevel.AppSettings }
-    data class Section(val section: ProfileSection) : Screen { override val top: TopLevel = TopLevel.Profile }
+    data class Section(val section: ProfileSection) : Screen { override val top: TopLevel = TopLevel.Lists }
 
     /** True for screens that show the selected profile, with the account and profile switchers. */
     val showsProfile: Boolean get() = (this is Top && top != TopLevel.AppSettings) || this is Section
@@ -72,8 +71,12 @@ sealed interface Screen {
     companion object {
         /** The profile screen a shortcut names, or null for anything else. The name is untrusted. */
         fun fromDestination(name: String): Screen? =
-            TopLevel.entries.firstOrNull { it.name == name }?.let(::Top)?.takeIf { it.showsProfile }
+            topLevel(name)?.let(::Top)?.takeIf { it.showsProfile }
                 ?: ProfileSection.entries.firstOrNull { it.name == name }?.let(::Section)
+
+        /** Profile was its own destination before 6.0 merged it into Filtering. */
+        private fun topLevel(name: String): TopLevel? =
+            if (name == "Profile") TopLevel.Lists else TopLevel.entries.firstOrNull { it.name == name }
 
         /** A string form for the saved instance state. Account IDs are random and reveal nothing. */
         fun encode(screen: Screen): String = when (screen) {
@@ -85,7 +88,7 @@ sealed interface Screen {
         }
 
         fun decode(text: String): Screen? = when {
-            text.startsWith("top:") -> TopLevel.entries.firstOrNull { it.name == text.removePrefix("top:") }?.let(::Top)
+            text.startsWith("top:") -> topLevel(text.removePrefix("top:"))?.let(::Top)
             text == "manage" -> ManageAccounts
             text == "add" -> AddAccount
             text.startsWith("section:") -> ProfileSection.entries.firstOrNull { it.name == text.removePrefix("section:") }?.let(::Section)

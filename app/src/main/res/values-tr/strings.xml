@@ -22,6 +22,7 @@
     <string name="tab_overview">Genel bakış</string>
     <string name="tab_logs">Günlükler</string>
     <string name="tab_lists">Listeler</string>
+    <string name="tab_filtering">Filtreleme</string>
     <string name="tab_profile">Profil</string>
     <string name="onboarding_title">NextDNS hesabınızı bağlayın</string>
     <string name="onboarding_body">İstatistikleri, sorgu günlüklerini ve ayarları doğrudan uygulamada görmek için NextDNS API anahtarınızı yapıştırın.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Güvenlik</string>
     <string name="section_security_body">Tehdit koruması ve engellenen üst düzey alan adları.</string>
     <string name="section_privacy">Gizlilik</string>
-    <string name="section_privacy_body">Engelleme listeleri ve izleme koruması.</string>
+    <string name="section_privacy_body">Cihaz izleme ve diğer gizlilik korumaları.</string>
     <string name="section_parental">Ebeveyn denetimi</string>
     <string name="section_parental_body">Uygulamalar, kategoriler ve serbest zaman.</string>
     <string name="section_settings">Ayarlar</string>

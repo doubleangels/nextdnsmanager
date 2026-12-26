@@ -22,6 +22,7 @@
     <string name="tab_overview">Översikt</string>
     <string name="tab_logs">Loggar</string>
     <string name="tab_lists">Listor</string>
+    <string name="tab_filtering">Filtrering</string>
     <string name="tab_profile">Profil</string>
     <string name="onboarding_title">Anslut ditt NextDNS-konto</string>
     <string name="onboarding_body">Klistra in din NextDNS-API-nyckel för att se statistik, frågeloggar och inställningar direkt i appen.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Säkerhet</string>
     <string name="section_security_body">Hotskydd och blockerade toppdomäner.</string>
     <string name="section_privacy">Integritet</string>
-    <string name="section_privacy_body">Blockeringslistor och spårningsskydd.</string>
+    <string name="section_privacy_body">Spårning i enheter och annat integritetsskydd.</string>
     <string name="section_parental">Föräldrakontroll</string>
     <string name="section_parental_body">Appar, kategorier och fritid.</string>
     <string name="section_settings">Inställningar</string>

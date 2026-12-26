@@ -22,6 +22,7 @@
     <string name="tab_overview">Overzicht</string>
     <string name="tab_logs">Logboeken</string>
     <string name="tab_lists">Lijsten</string>
+    <string name="tab_filtering">Filteren</string>
     <string name="tab_profile">Profiel</string>
     <string name="onboarding_title">Koppel je NextDNS-account</string>
     <string name="onboarding_body">Plak je NextDNS-API-sleutel om je statistieken, querylogboeken en instellingen direct in de app te zien.</string>
@@ -216,7 +217,7 @@
     <string name="section_security">Beveiliging</string>
     <string name="section_security_body">Bescherming tegen dreigingen en geblokkeerde TLD\'s.</string>
     <string name="section_privacy">Privacy</string>
-    <string name="section_privacy_body">Blokkeerlijsten en trackingbescherming.</string>
+    <string name="section_privacy_body">Apparaattracking en andere privacybescherming.</string>
     <string name="section_parental">Ouderlijk toezicht</string>
     <string name="section_parental_body">Apps, categorieën en vrije tijd.</string>
     <string name="section_settings">Instellingen</string>

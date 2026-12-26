@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
+import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -89,11 +91,18 @@ class FoldTest {
         var size by mutableStateOf(folded)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
-                AppTheme { MainShell(state, online = true, settings = settings, actions = actions) }
+                // Security, opened from the Profile tab of Filtering.
+                AppTheme {
+                    MainShell(
+                        state,
+                        online = true,
+                        settings = settings,
+                        actions = actions,
+                        initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Security)),
+                    )
+                }
             }
         }
-        rule.onNode(hasText(context.getString(R.string.tab_profile)) and hasClickAction()).performClick()
-        rule.onNode(hasText(context.getString(R.string.section_security)) and hasClickAction()).performClick()
         rule.waitForIdle()
         val security = shown.last()
 

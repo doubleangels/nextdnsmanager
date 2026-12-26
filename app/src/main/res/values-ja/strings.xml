@@ -22,6 +22,7 @@
     <string name="tab_overview">概要</string>
     <string name="tab_logs">ログ</string>
     <string name="tab_lists">リスト</string>
+    <string name="tab_filtering">フィルタリング</string>
     <string name="tab_profile">プロファイル</string>
     <string name="onboarding_title">NextDNSアカウントを接続</string>
     <string name="onboarding_body">NextDNSのAPIキーを貼り付けると、統計、クエリログ、設定をアプリ内で直接確認できます。</string>
@@ -216,7 +217,7 @@
     <string name="section_security">セキュリティ</string>
     <string name="section_security_body">脅威からの保護とブロックするTLD。</string>
     <string name="section_privacy">プライバシー</string>
-    <string name="section_privacy_body">ブロックリストとトラッキング防止。</string>
+    <string name="section_privacy_body">デバイスのトラッキングとその他のプライバシー保護。</string>
     <string name="section_parental">保護者による管理</string>
     <string name="section_parental_body">アプリ、カテゴリ、自由時間。</string>
     <string name="section_settings">設定</string>
