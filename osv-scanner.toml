@@ -65,3 +65,43 @@ reason = "bcprov 1.80.2, build tooling only (AGP signing)"
 id = "GHSA-2363-cqg2-863c"
 ignoreUntil = 2027-03-15
 reason = "jdom2 2.0.6, build tooling only (AGP)"
+
+[[IgnoredVulns]]
+id = "GHSA-5mg8-w23w-74h3"
+ignoreUntil = 2027-03-15
+reason = "guava 31.0.1-android, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-7g45-4rm6-3mm3"
+ignoreUntil = 2027-03-15
+reason = "guava 31.0.1-android, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-4gg5-vx3j-xwc7"
+ignoreUntil = 2027-03-15
+reason = "protobuf-javalite 3.19.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-735f-pc8j-v9w8"
+ignoreUntil = 2027-03-15
+reason = "protobuf-javalite 3.19.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-h4h5-3hr4-j3g2"
+ignoreUntil = 2027-03-15
+reason = "protobuf-javalite 3.19.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-65r4-943x-97jj"
+ignoreUntil = 2027-03-15
+reason = "jsoup 1.15.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-gp7f-rwcx-9369"
+ignoreUntil = 2027-03-15
+reason = "jsoup 1.15.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
+
+[[IgnoredVulns]]
+id = "GHSA-pmhh-3w7g-xqp8"
+ignoreUntil = 2027-03-15
+reason = "jsoup 1.15.1, androidTest only (accessibility-test-framework 4.1.1). Not in the app"
