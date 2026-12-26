@@ -654,4 +654,6 @@
     <string name="report_range_week">7 hari terakhir</string>
     <string name="report_range_month">30 hari terakhir</string>
     <string name="report_range_quarter">90 hari terakhir</string>
+    <string name="lists_entry_options">Opsi</string>
+    <string name="overview_traffic">Lalu Lintas</string>
 </resources>

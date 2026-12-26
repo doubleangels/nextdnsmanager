@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.foundation.combinedClickable
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import com.doubleangels.nextdnsmanagement.core.lists.ListText
@@ -73,13 +78,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import com.doubleangels.nextdnsmanagement.design.components.AppPullToRefresh
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -482,26 +484,40 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
             modifier = modifier,
         ) { MonoText(shownDomain, maxLines = 2) }
     }
-    if (!canEdit) {
-        row(Modifier)
-        return
-    }
     val removeLabel = stringResource(R.string.lists_remove)
-    val state = rememberSwipeToDismissBoxState()
-    SwipeToDismissBox(
-        state = state,
-        backgroundContent = {
-            Box(
-                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
-                contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd,
-            ) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+    val menuLabel = stringResource(R.string.lists_entry_options)
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var menuOpen by remember { mutableStateOf(false) }
+    // Touch and hold opens the options, so a horizontal swipe always changes the list.
+    Box {
+        row(
+            Modifier
+                .combinedClickable(onClickLabel = null, onLongClickLabel = menuLabel, onLongClick = { menuOpen = true }, onClick = {})
+                .semantics {
+                    if (canEdit) customActions = listOf(CustomAccessibilityAction(removeLabel) { actions.remove(kind, entry); true })
+                },
+        )
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, offset = DpOffset(24.dp, 0.dp)) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.domain_copy)) },
+                leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText(entry.domain, entry.domain))) }
+                },
+            )
+            if (canEdit) {
+                DropdownMenuItem(
+                    text = { Text(removeLabel, color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                    onClick = {
+                        menuOpen = false
+                        actions.remove(kind, entry)
+                    },
+                )
             }
-        },
-        onDismiss = { actions.remove(kind, entry) },
-    ) {
-        // Swiping is not available to everyone, so removing is also an accessibility action.
-        row(Modifier.semantics { customActions = listOf(CustomAccessibilityAction(removeLabel) { actions.remove(kind, entry); true }) })
+        }
     }
 }
 

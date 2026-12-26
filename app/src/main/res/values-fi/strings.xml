@@ -664,4 +664,6 @@
     <string name="report_range_week">Viimeiset 7 päivää</string>
     <string name="report_range_month">Viimeiset 30 päivää</string>
     <string name="report_range_quarter">Viimeiset 90 päivää</string>
+    <string name="lists_entry_options">Valinnat</string>
+    <string name="overview_traffic">Liikenne</string>
 </resources>

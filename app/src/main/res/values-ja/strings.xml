@@ -654,4 +654,6 @@
     <string name="report_range_week">過去7日間</string>
     <string name="report_range_month">過去30日間</string>
     <string name="report_range_quarter">過去90日間</string>
+    <string name="lists_entry_options">オプション</string>
+    <string name="overview_traffic">トラフィック</string>
 </resources>

@@ -674,4 +674,6 @@
     <string name="report_range_week">Últimos 7 dias</string>
     <string name="report_range_month">Últimos 30 dias</string>
     <string name="report_range_quarter">Últimos 90 dias</string>
+    <string name="lists_entry_options">Opções</string>
+    <string name="overview_traffic">Tráfego</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import java.text.NumberFormat
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.drawBehind
@@ -266,49 +270,42 @@ data class BarItem(
 @Composable
 fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClick: ((BarItem) -> Unit)? = null) {
     val max = items.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
-    Column {
+    // The bar is a soft fill behind each row, so rows stay compact and line up.
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { item ->
             val description = stringResource(R.string.overview_row, item.label, format(item.count))
+            val shape = RoundedCornerShape(10.dp)
             val rowModifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = 44.dp)
+                .clip(shape)
                 .let { m -> if (onClick != null) m.clickable { onClick(item) } else m }
                 .semantics(mergeDescendants = true) { contentDescription = description }
-                .padding(vertical = 6.dp)
-            Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (item.favicon) DomainIcon(item.key, size = 20.dp)
-                    Box(Modifier.weight(1f)) {
-                        if (item.mono) {
-                            MonoText(item.label, selectable = false, maxLines = 1)
-                        } else {
-                            Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    item.tags.forEach { tag ->
-                        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
-                            Text(tag, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
-                        }
-                    }
-                    Text(format(item.count), style = MaterialTheme.typography.labelLarge)
+            Box(rowModifier, contentAlignment = Alignment.CenterStart) {
+                val fraction by animateFloatAsState((item.count.toFloat() / max).coerceIn(0.02f, 1f), MaterialTheme.motionScheme.slowEffectsSpec(), label = "bar")
+                Box(Modifier.matchParentSize()) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(color.copy(alpha = 0.14f)))
                 }
-                if (item.detail != null) {
-                    Text(item.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth((item.count.toFloat() / max).coerceIn(0.02f, 1f))
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(color),
-                    )
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (item.favicon) DomainIcon(item.key, size = 18.dp)
+                        Box(Modifier.weight(1f)) {
+                            if (item.mono) {
+                                MonoText(item.label, selectable = false, maxLines = 1, small = true)
+                            } else {
+                                Text(item.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        item.tags.forEach { tag ->
+                            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
+                                Text(tag, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                            }
+                        }
+                        Text(format(item.count), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+                    }
+                    if (item.detail != null) {
+                        Text(item.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }

@@ -664,4 +664,6 @@
     <string name="report_range_week">Son 7 gün</string>
     <string name="report_range_month">Son 30 gün</string>
     <string name="report_range_quarter">Son 90 gün</string>
+    <string name="lists_entry_options">Seçenekler</string>
+    <string name="overview_traffic">Trafik</string>
 </resources>
