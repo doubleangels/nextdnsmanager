@@ -561,4 +561,8 @@
     <string name="overview_map_more">Fler</string>
     <string name="hub_protection">Skydd</string>
     <string name="hub_general">Allmänt</string>
+    <string name="settings_clear_data">Rensa frågedata</string>
+    <string name="settings_clear_data_body">Raderar frågorna som profilen har loggat.</string>
+    <string name="settings_clear_data_action">Rensa</string>
+    <string name="settings_data_cleared">Frågedata rensad.</string>
 </resources>

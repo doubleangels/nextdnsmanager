@@ -558,4 +558,8 @@
     <string name="overview_map_more">多い</string>
     <string name="hub_protection">保護</string>
     <string name="hub_general">一般</string>
+    <string name="settings_clear_data">クエリデータを消去</string>
+    <string name="settings_clear_data_body">このプロファイルで記録されたクエリを削除します。</string>
+    <string name="settings_clear_data_action">消去</string>
+    <string name="settings_data_cleared">クエリデータを消去しました。</string>
 </resources>

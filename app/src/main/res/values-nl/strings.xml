@@ -561,4 +561,8 @@
     <string name="overview_map_more">Meer</string>
     <string name="hub_protection">Bescherming</string>
     <string name="hub_general">Algemeen</string>
+    <string name="settings_clear_data">Querygegevens wissen</string>
+    <string name="settings_clear_data_body">Verwijdert de gelogde query\'s van dit profiel.</string>
+    <string name="settings_clear_data_action">Wissen</string>
+    <string name="settings_data_cleared">Querygegevens gewist.</string>
 </resources>

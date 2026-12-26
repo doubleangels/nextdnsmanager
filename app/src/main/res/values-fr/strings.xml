@@ -564,4 +564,8 @@
     <string name="overview_map_more">Plus</string>
     <string name="hub_protection">Protection</string>
     <string name="hub_general">Général</string>
+    <string name="settings_clear_data">Effacer les données de requêtes</string>
+    <string name="settings_clear_data_body">Supprime les requêtes journalisées de ce profil.</string>
+    <string name="settings_clear_data_action">Effacer</string>
+    <string name="settings_data_cleared">Données de requêtes effacées.</string>
 </resources>

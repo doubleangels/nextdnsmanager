@@ -567,4 +567,8 @@
     <string name="overview_map_more">Więcej</string>
     <string name="hub_protection">Ochrona</string>
     <string name="hub_general">Ogólne</string>
+    <string name="settings_clear_data">Wyczyść dane zapytań</string>
+    <string name="settings_clear_data_body">Usuwa zapytania zapisane przez ten profil.</string>
+    <string name="settings_clear_data_action">Wyczyść</string>
+    <string name="settings_data_cleared">Dane zapytań wyczyszczone.</string>
 </resources>

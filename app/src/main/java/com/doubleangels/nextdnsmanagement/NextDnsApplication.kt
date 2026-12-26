@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ComposeUiFlags
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
@@ -14,6 +16,10 @@ open class NextDnsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Compose gives focus to the first focusable element of a new screen. On the lists that is
+        // the domain field, which opened the keyboard without a tap. Focus now waits for the user.
+        @OptIn(ExperimentalComposeUiApi::class)
+        ComposeUiFlags.isInitialFocusOnFocusableAvailable = false
         graph = createGraph()
         graph.telemetry.start()
         graph.notifier.createChannels()

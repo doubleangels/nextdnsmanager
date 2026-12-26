@@ -27,6 +27,7 @@ sealed interface OpsOutcome {
     data class Duplicated(override val id: Long, val name: String, val rewritesMissing: Int) : OpsOutcome
     data class Renamed(override val id: Long) : OpsOutcome
     data class Deleted(override val id: Long, val name: String) : OpsOutcome
+    data class DataCleared(override val id: Long) : OpsOutcome
     data class Failed(override val id: Long, val error: AppError) : OpsOutcome
     data class BackedUp(override val id: Long) : OpsOutcome
     data class Restored(override val id: Long, val name: String, val rewritesMissing: Int) : OpsOutcome
@@ -74,6 +75,14 @@ class ProfileOpsViewModel(private val graph: AppGraph) : ViewModel() {
                 graph.session.reloadProfiles()
                 OpsOutcome.Renamed(ids.incrementAndGet())
             }
+            is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
+        }
+    }
+
+    /** Deletes the profile's query logs on the server. */
+    fun clearData(profile: ProfileId) = run { api ->
+        when (val r = api.clearLogs(profile)) {
+            is ApiResult.Success -> OpsOutcome.DataCleared(ids.incrementAndGet())
             is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
         }
     }

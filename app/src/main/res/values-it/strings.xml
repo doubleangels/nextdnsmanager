@@ -564,4 +564,8 @@
     <string name="overview_map_more">Più</string>
     <string name="hub_protection">Protezione</string>
     <string name="hub_general">Generale</string>
+    <string name="settings_clear_data">Cancella dati delle query</string>
+    <string name="settings_clear_data_body">Elimina le query registrate da questo profilo.</string>
+    <string name="settings_clear_data_action">Cancella</string>
+    <string name="settings_data_cleared">Dati delle query cancellati.</string>
 </resources>

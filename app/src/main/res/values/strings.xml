@@ -622,4 +622,8 @@
     <string name="overview_map_more">More</string>
     <string name="hub_protection">Protection</string>
     <string name="hub_general">General</string>
+    <string name="settings_clear_data">Clear Query Data</string>
+    <string name="settings_clear_data_body">Deletes the queries this profile has logged.</string>
+    <string name="settings_clear_data_action">Clear</string>
+    <string name="settings_data_cleared">Query data cleared.</string>
 </resources>

@@ -561,4 +561,8 @@
     <string name="overview_map_more">Mehr</string>
     <string name="hub_protection">Schutz</string>
     <string name="hub_general">Allgemein</string>
+    <string name="settings_clear_data">Anfragedaten löschen</string>
+    <string name="settings_clear_data_body">Löscht die protokollierten Anfragen dieses Profils.</string>
+    <string name="settings_clear_data_action">Löschen</string>
+    <string name="settings_data_cleared">Anfragedaten gelöscht.</string>
 </resources>

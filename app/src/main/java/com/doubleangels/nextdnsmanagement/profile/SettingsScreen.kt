@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -160,6 +161,7 @@ interface SettingsActions {
     fun duplicate(name: ProfileName) {}
     fun create(name: ProfileName) {}
     fun delete() {}
+    fun clearData() {}
     fun backUp() {}
     fun pickBackup() {}
     fun restore(name: ProfileName) {}
@@ -279,6 +281,7 @@ fun SettingsRoute(
             override fun duplicate(name: ProfileName) = ops.duplicate(profile.id, name)
             override fun create(name: ProfileName) = ops.create(name)
             override fun delete() = reauthenticate(R.string.settings_delete_title) { ops.delete(profile.id, profile.name) }
+            override fun clearData() = reauthenticate(R.string.settings_clear_data) { ops.clearData(profile.id) }
             override fun backUp() = createFile.launch(fileName)
             override fun pickBackup() = openFile.launch(arrayOf(ProfileBackup.MIME, "application/octet-stream", "text/plain"))
             override fun restore(name: ProfileName) = ops.restore(name)
@@ -371,6 +374,7 @@ private fun outcomeMessage(outcome: OpsOutcome): String = when (outcome) {
     }
     is OpsOutcome.Renamed -> stringResource(R.string.settings_renamed)
     is OpsOutcome.Deleted -> stringResource(R.string.settings_deleted, outcome.name)
+    is OpsOutcome.DataCleared -> stringResource(R.string.settings_data_cleared)
     is OpsOutcome.Failed -> errorMessage(outcome.error)
     is OpsOutcome.BackedUp -> stringResource(R.string.settings_backed_up)
     is OpsOutcome.Restored -> if (outcome.rewritesMissing == 0) {
@@ -415,6 +419,33 @@ private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsAct
     ListGroup {
         ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, Icons.Outlined.History, actions::setLogsEnabled)
         if (logs.enabled) LogsOptions(logs, canEdit, actions)
+        if (canEdit) ClearDataRow(actions)
+    }
+}
+
+/** Deletes the logged queries, behind a confirmation and the device lock. */
+@Composable
+private fun ClearDataRow(actions: SettingsActions) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    ListItem(
+        leadingContent = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        supportingContent = { Text(stringResource(R.string.settings_clear_data_body)) },
+        modifier = Modifier.clickable { confirm = true },
+    ) { Text(stringResource(R.string.settings_clear_data), color = MaterialTheme.colorScheme.error) }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
+            title = { Text(stringResource(R.string.settings_clear_data)) },
+            text = { Text(stringResource(R.string.logs_clear_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    actions.clearData()
+                }) { Text(stringResource(R.string.settings_clear_data_action), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 

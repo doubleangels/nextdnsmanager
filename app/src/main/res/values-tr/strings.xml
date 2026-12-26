@@ -561,4 +561,8 @@
     <string name="overview_map_more">Daha çok</string>
     <string name="hub_protection">Koruma</string>
     <string name="hub_general">Genel</string>
+    <string name="settings_clear_data">Sorgu verilerini temizle</string>
+    <string name="settings_clear_data_body">Bu profilin kaydettiği sorguları siler.</string>
+    <string name="settings_clear_data_action">Temizle</string>
+    <string name="settings_data_cleared">Sorgu verileri temizlendi.</string>
 </resources>

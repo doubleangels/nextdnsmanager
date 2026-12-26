@@ -564,4 +564,8 @@
     <string name="overview_map_more">Mais</string>
     <string name="hub_protection">Proteção</string>
     <string name="hub_general">Geral</string>
+    <string name="settings_clear_data">Limpar dados de consultas</string>
+    <string name="settings_clear_data_body">Elimina as consultas registadas deste perfil.</string>
+    <string name="settings_clear_data_action">Limpar</string>
+    <string name="settings_data_cleared">Dados de consultas limpos.</string>
 </resources>

@@ -561,4 +561,8 @@
     <string name="overview_map_more">Enemmän</string>
     <string name="hub_protection">Suojaus</string>
     <string name="hub_general">Yleiset</string>
+    <string name="settings_clear_data">Tyhjennä kyselytiedot</string>
+    <string name="settings_clear_data_body">Poistaa tämän profiilin kirjatut kyselyt.</string>
+    <string name="settings_clear_data_action">Tyhjennä</string>
+    <string name="settings_data_cleared">Kyselytiedot tyhjennetty.</string>
 </resources>
