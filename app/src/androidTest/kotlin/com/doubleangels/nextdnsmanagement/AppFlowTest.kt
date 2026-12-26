@@ -174,8 +174,8 @@ class AppFlowTest {
         launch()
         signIn()
         // The test API is unreachable, so every section fails as offline, each with its own retry.
-        // The sections sit under the headline and the tiles, so scroll down to the first one.
-        scrollOverviewTo("chart")
+        // The queries chart in the headline is the first section that loads on its own.
+        scrollOverviewTo("headline")
         waitForText(str(R.string.error_offline))
         assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
         // Filters stay usable while sections fail.
@@ -184,7 +184,7 @@ class AppFlowTest {
         rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsSelected()
         click(str(R.string.range_day))
         rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
-        scrollOverviewTo("chart")
+        scrollOverviewTo("headline")
         waitForText(str(R.string.error_offline))
     }
 
