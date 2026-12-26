@@ -9,7 +9,9 @@ import com.doubleangels.nextdnsmanagement.core.net.ApiClient
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.core.session.MonotonicClock
 import com.doubleangels.nextdnsmanagement.core.session.ProfileDirectory
+import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.Session
+import com.doubleangels.nextdnsmanagement.core.session.SessionState
 import com.doubleangels.nextdnsmanagement.core.vault.MemoryVault
 import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoutes
 import com.doubleangels.nextdnsmanagement.core.vault.Vault
@@ -20,6 +22,7 @@ import com.doubleangels.nextdnsmanagement.platform.net.Connectivity
 import com.doubleangels.nextdnsmanagement.platform.net.PrivateDns
 import com.doubleangels.nextdnsmanagement.platform.prefs.AppPreferences
 import com.doubleangels.nextdnsmanagement.platform.vault.Vaults
+import com.doubleangels.nextdnsmanagement.diagnostics.Telemetry
 import com.doubleangels.nextdnsmanagement.shortcuts.AppShortcuts
 import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
 import kotlinx.coroutines.CoroutineScope
@@ -63,6 +66,9 @@ class AppGraph(
     val vault: Vault = Vaults.create(context)
 
     val shortcuts: AppShortcuts = AppShortcuts(context)
+
+    /** Crash reports (opt-in) and the local diagnostics export. */
+    val telemetry: Telemetry = Telemetry(context, preferences) { knownValues() }
 
     /** Conflated: a burst of index writes redraws the widget and checks the shortcuts once. */
     private val indexUpdates = Channel<Unit>(Channel.CONFLATED)
@@ -126,7 +132,15 @@ class AppGraph(
         session.lockTimeout = timeout
     }
 
+    /** Names and IDs the scrubber removes from crash reports, read from the session at the time. */
+    private fun knownValues(): List<String> {
+        val active = session.state.value as? SessionState.Active ?: return emptyList()
+        val profiles = (active.profiles as? Profiles.Ready)?.list.orEmpty().flatMap { listOf(it.id.value, it.name) }
+        return profiles + active.accounts.flatMap { listOf(it.id.value, it.label) }
+    }
+
     suspend fun signOutAndWipe() {
+        telemetry.wipe()
         session.signOutAndWipe()
         setLockTimeout(LockTimeout.Immediately)
     }

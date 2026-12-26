@@ -15,6 +15,7 @@ open class NextDnsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         graph = createGraph()
+        graph.telemetry.start()
         if (!graph.preferences.legacyDataRemoved) {
             if (LegacyData.remove(this)) graph.preferences.showUpgradeNotice = true
             graph.preferences.legacyDataRemoved = true

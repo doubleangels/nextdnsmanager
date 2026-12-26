@@ -91,6 +91,21 @@ fun AppSettingsScreen(
             modifier = Modifier.clickable { dialog = SettingsDialog.Wipe },
         )
 
+        SectionHeader(stringResource(R.string.diagnostics))
+        if (state.crashReportsAvailable) {
+            SwitchRow(
+                title = stringResource(R.string.crash_reports),
+                checked = state.crashReports,
+                onCheckedChange = actions::setCrashReports,
+                summary = stringResource(R.string.crash_reports_summary),
+            )
+        }
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.diagnostics_share)) },
+            supportingContent = { Text(stringResource(R.string.diagnostics_share_summary)) },
+            modifier = Modifier.clickable(onClick = actions::shareDiagnostics),
+        )
+
         SectionHeader(stringResource(R.string.settings_about))
         ListItem(
             headlineContent = { Text(stringResource(R.string.version)) },

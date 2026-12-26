@@ -2,6 +2,7 @@ package com.doubleangels.nextdnsmanagement
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.ViewTreeObserver
@@ -23,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doubleangels.nextdnsmanagement.core.diagnostics.Diagnostics
 import com.doubleangels.nextdnsmanagement.core.error.AppError
 import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.model.ApiKey
@@ -31,6 +33,7 @@ import com.doubleangels.nextdnsmanagement.core.session.AccountResult
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.core.session.Profiles
 import com.doubleangels.nextdnsmanagement.core.session.SessionState
+import com.doubleangels.nextdnsmanagement.core.setup.PrivateDnsStatus
 import com.doubleangels.nextdnsmanagement.core.share.SharedText
 import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoute
 import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoutes
@@ -91,6 +94,8 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     private var widgetNames by mutableStateOf(false)
 
+    private var crashReportsOn by mutableStateOf(false)
+
     /** Bumped on resume, so settings that depend on the device (screen lock, language) are read again. */
     private var resumeCount by mutableIntStateOf(0)
 
@@ -103,6 +108,7 @@ class MainActivity : ComponentActivity(), ShellActions {
         // A recreated activity has already handled its intent.
         if (savedInstanceState == null) readIntent(intent)
         widgetNames = graph.preferences.widgetShowsNames
+        crashReportsOn = graph.telemetry.enabled
         checkWhatsNew()
 
         lifecycleScope.launch {
@@ -147,7 +153,7 @@ class MainActivity : ComponentActivity(), ShellActions {
         setContent {
             val state by graph.session.state.collectAsStateWithLifecycle()
             val online by graph.connectivity.online.collectAsStateWithLifecycle(initialValue = true)
-            val settings = remember(state, resumeCount, widgetNames) {
+            val settings = remember(state, resumeCount, widgetNames, crashReportsOn) {
                 AppSettingsState(
                     appLock = graph.session.appLockEnabled,
                     canUseLock = graph.deviceAuth.canAuthenticate(),
@@ -158,6 +164,8 @@ class MainActivity : ComponentActivity(), ShellActions {
                     showUpgradeNotice = graph.preferences.showUpgradeNotice,
                     widgetShowsNames = widgetNames,
                     canPinShortcuts = graph.shortcuts.canPin,
+                    crashReportsAvailable = graph.telemetry.available,
+                    crashReports = crashReportsOn,
                 )
             }
             AppTheme {
@@ -455,6 +463,47 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     override fun lockNow() {
         graph.session.lockNow()
+    }
+
+    override fun setCrashReports(enabled: Boolean) {
+        graph.telemetry.setEnabled(enabled)
+        crashReportsOn = graph.telemetry.enabled
+    }
+
+    override fun shareDiagnostics() {
+        val state = graph.session.state.value
+        val active = state as? SessionState.Active
+        val selected = (active?.profiles as? Profiles.Ready)?.selected
+        val reading = graph.privateDns.current()
+        val dns = selected?.let { PrivateDnsStatus.classify(reading.connected, reading.serverName, reading.active, reading.validated, it.id) }
+        val diagnostics = Diagnostics(
+            appVersion = BuildConfig.VERSION_NAME,
+            versionCode = BuildConfig.VERSION_CODE,
+            androidSdk = Build.VERSION.SDK_INT,
+            device = "${Build.MANUFACTURER} ${Build.MODEL}",
+            locale = resources.configuration.locales[0].toLanguageTag(),
+            accounts = active?.accounts?.size ?: 0,
+            damagedAccounts = active?.damaged?.size ?: 0,
+            profiles = (active?.profiles as? Profiles.Ready)?.list?.size,
+            sessionState = state::class.simpleName.orEmpty(),
+            appLock = graph.session.appLockEnabled,
+            sessionOnly = graph.session.sessionOnly,
+            online = reading.connected,
+            privateDns = dns?.describe() ?: "not read, no profile selected",
+            crashReports = graph.telemetry.enabled,
+            lastCrash = graph.telemetry.lastCrash(),
+        )
+        val text = diagnostics.render(graph.telemetry.scrubber())
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(send, getString(R.string.diagnostics_share)))
+    }
+
+    /** The kind of Private DNS setting, without the hostname. */
+    private fun PrivateDnsStatus.describe(): String = when (this) {
+        PrivateDnsStatus.NoNetwork -> "no network"
+        PrivateDnsStatus.Off -> "off"
+        PrivateDnsStatus.Automatic -> "automatic"
+        is PrivateDnsStatus.Hostname -> "hostname, ${match.name}, ${if (working) "working" else "not working"}"
     }
 
     override fun setWidgetShowsNames(show: Boolean) {

@@ -113,6 +113,9 @@ data class AppSettingsState(
     val widgetShowsNames: Boolean = false,
     /** The launcher accepts pinned shortcuts. */
     val canPinShortcuts: Boolean = false,
+    /** False for builds without a crash reporting project. */
+    val crashReportsAvailable: Boolean = false,
+    val crashReports: Boolean = false,
 )
 
 enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
@@ -141,6 +144,11 @@ interface ShellActions {
 
     /** Called when [screen] shows, for the launcher's recent shortcuts. */
     fun screenShown(screen: Screen)
+
+    fun setCrashReports(enabled: Boolean)
+
+    /** Builds the scrubbed diagnostics text and opens the share sheet. */
+    fun shareDiagnostics()
 }
 
 @StringRes

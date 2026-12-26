@@ -63,6 +63,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(WIDGET_NAMES, false)
         set(value) = prefs.edit().putBoolean(WIDGET_NAMES, value).apply()
 
+    /** Crash reports are sent only after the user turns this on (section 7.1). */
+    public var crashReports: Boolean
+        get() = prefs.getBoolean(CRASH_REPORTS, false)
+        set(value) = prefs.edit().putBoolean(CRASH_REPORTS, value).apply()
+
     /** Removes everything except the legacy marker, which stays true after a wipe. */
     override fun clear() {
         val legacy = legacyDataRemoved
@@ -79,5 +84,6 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val UPGRADE_NOTICE = "upgradeNotice"
         private const val WHATS_NEW_SEEN = "whatsNewSeen"
         private const val WIDGET_NAMES = "widgetShowsNames"
+        private const val CRASH_REPORTS = "crashReports"
     }
 }

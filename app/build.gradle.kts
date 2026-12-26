@@ -17,6 +17,11 @@ android {
         versionName = "5.5.25"
         // Replaces the API with a fake profile directory, so UI tests need no key or network.
         testInstrumentationRunner = "com.doubleangels.nextdnsmanagement.TestRunner"
+        // The Sentry project of the legacy app. A DSN only allows sending events, so it is not a secret.
+        // Override with -PsentryDsn=... or SENTRY_DSN, or set it empty to build without crash reports.
+        val sentryDsn = providers.gradleProperty("sentryDsn").orElse(providers.environmentVariable("SENTRY_DSN"))
+            .getOrElse("https://8b52cc2148b94716a69c9a4f0c0b4513@o244019.ingest.us.sentry.io/6270764")
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     // Compose UI tests run on a Gradle Managed Device in CI: ./gradlew :app:api34DebugAndroidTest
@@ -94,6 +99,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.sentry.android.core)
     debugImplementation(libs.leakcanary.android)
 
     baselineProfile(project(":baselineprofile"))

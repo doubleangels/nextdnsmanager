@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16, M18 and M19 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M20 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 to M20 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M21 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -753,6 +753,18 @@ Notes from M19:
 - Cleanup (section 7.4): on every change of the profile index, shortcuts of removed accounts or profiles are disabled with "This profile is no longer in the app", and renamed profiles get new labels. Removing an account and signing out are covered, since both change the index. Nothing is cleaned up in session-only mode, where the index on disk says nothing.
 - The session's index callback is now `onIndexChanged`, shared by the widget and the shortcuts.
 - Device tests launch the exact intent a pinned shortcut sends, six tampered intents, and a shortcut while locked, which waits for unlock. Device tests can now fake a screen lock (`TestAuth`), since managed devices have none. Pinning itself needs launcher confirmation and is not automated.
+
+Progress: M20 done on 2026-12-26.
+
+Notes from M20:
+
+- Sentry is back as `sentry-android-core` alone: no Gradle plugin, NDK, replay or OkHttp instrumentation (S3). Its two auto-start content providers are removed from the merged manifest and `io.sentry.auto-init` is false, so Sentry does not start, and sends nothing, until "Send crash reports" is turned on in App settings. A device test checks the provider list, `Sentry.isEnabled()` and that wiping turns reporting off.
+- Options: no default PII, session tracking, breadcrumbs, screenshots, view hierarchy, threads, root check, tracing or frame tracking. `beforeSend` scrubs the message and exception values and drops breadcrumbs, request, user, server name, tags, extras and the device context. What reaches Sentry is the exception type, the scrubbed message, the stack trace and the release.
+- `Scrubber` in `:core` removes URLs, email addresses, IPv4 and IPv6 addresses, domains, long tokens with letters and digits (API keys), and the session's profile IDs and names and account IDs and labels. Stack frames keep their class and file names through an allowlist of code package prefixes.
+- C1: `CrashRecorder` in `:core` is the uncaught handler. It writes a scrubbed, capped trace to `no_backup` and always delegates, even when recording fails. When Sentry is on it sits in front and hands on to the recorder.
+- "Share diagnostics" builds a text report (app and Android versions, device model, locale, counts of accounts and profiles, session state, app lock, connection, the kind of Private DNS setting and the last crash, scrubbed again) and opens the share sheet. Nothing is written to a file or sent by the app.
+- The DSN is the legacy app's Sentry project, set as a build config field. `-PsentryDsn=` or `SENTRY_DSN` overrides it, and an empty value hides the setting. The Play Data safety form must list crash reports as optional (section 10).
+- The release APK is 4.6 MB, under the 8 MB budget.
 
 ### Stage 5. Android extras requested by the community
 

@@ -698,4 +698,11 @@
     <string name="shortcut_add">Add to home screen</string>
     <string name="shortcut_failed">Your launcher could not add the shortcut</string>
     <string name="more_options">More options</string>
+
+    <!-- Diagnostics (section 7.5) -->
+    <string name="diagnostics">Diagnostics</string>
+    <string name="crash_reports">Send crash reports</string>
+    <string name="crash_reports_summary">If the app crashes, send the error to the developer through Sentry. API keys, profile names, domains and addresses are removed first.</string>
+    <string name="diagnostics_share">Share diagnostics</string>
+    <string name="diagnostics_share_summary">App, device and connection details for a bug report, without keys, names or domains. Nothing leaves your device unless you share it.</string>
 </resources>

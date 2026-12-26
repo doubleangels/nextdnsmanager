@@ -26,6 +26,8 @@ private object NoActions : ShellActions {
     override fun setWidgetShowsNames(show: Boolean) = Unit
     override fun pinShortcut(screen: Screen) = Unit
     override fun screenShown(screen: Screen) = Unit
+    override fun setCrashReports(enabled: Boolean) = Unit
+    override fun shareDiagnostics() = Unit
     override fun unlock() = Unit
     override fun signOutAndWipe() = Unit
     override suspend fun addAccount(input: String): KeyError? = null
@@ -58,6 +60,7 @@ private val settings = AppSettingsState(
     timeout = LockTimeout.After1Minute,
     language = null,
     languages = AppLocales.SUPPORTED,
+    crashReportsAvailable = true,
 )
 
 /** The preview renderer has no activity, so it has no back dispatcher for `NavDisplay`. */
@@ -83,7 +86,7 @@ fun PhoneOverview() = Themed { MainShell(active, online = true, settings = setti
 fun PhoneOffline() = Themed(dark = true) { MainShell(active, online = false, settings = settings, actions = NoActions) }
 
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=891dp")
+@Preview(device = "spec:width=411dp,height=1500dp")
 @Composable
 fun PhoneAppSettings() = Themed {
     MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings)))
