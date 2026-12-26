@@ -2,6 +2,7 @@ package com.doubleangels.nextdnsmanagement.profile
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
@@ -223,3 +224,25 @@ fun SetupPhoneFinnish() = Themed {
     val status = PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = true, match = HostnameMatch.ThisProfile)
     SetupScreen(EditState(base = Section.Ready(setup)), profileId, status, NoSetup)
 }
+
+/** Profile sections with sample data, for the store screenshots in the shell (M24). */
+@Composable
+internal fun StoreSecurity(modifier: Modifier) =
+    SecurityScreen(EditState(base = Section.Ready(security)), Section.Loading, NoSecurity, modifier)
+
+@Composable
+internal fun StoreSetup(modifier: Modifier) = SetupScreen(
+    EditState(base = Section.Ready(setup)),
+    profileId,
+    PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = true, match = HostnameMatch.ThisProfile),
+    NoSetup,
+    modifier,
+)
+
+@Composable
+internal fun StoreParental(modifier: Modifier) =
+    ParentalScreen(EditState(base = Section.Ready(parental)), ParentalCatalogs(), NoParental, modifier)
+
+@Composable
+internal fun StorePrivacy(modifier: Modifier) =
+    PrivacyScreen(EditState(base = Section.Ready(privacy)), PrivacyCatalogs(), NoPrivacy, modifier)

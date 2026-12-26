@@ -1,2 +1,1 @@
-NextDNS Manager: Android app for easy NextDNS configuration management.
-
+Native NextDNS app: stats, live logs, lists, security and Private DNS setup.

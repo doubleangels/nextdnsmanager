@@ -1,10 +1,25 @@
-NextDNS Manager, NextDNS yapılandırmanızı yönetmeyi basitleştiren bir Android uygulamasıdır. NextDNS, evinizi, ailenizi ve çevrimiçi gizliliğinizi korumak için tasarlanmış, bulut tabanlı bir DNS filtresi ve güvenlik duvarıdır. NextDNS Manager sayesinde NextDNS ayarlarınızı kolayca kontrol edebilir ve daha güvenli bir dijital deneyim sağlayabilirsiniz. NextDNS Manager, Android 12L veya daha yeni bir sürüm çalıştıran her Android cihazıyla uyumludur.
+NextDNS Manager, NextDNS hesabınızı yerel bir Android uygulamasına taşır. Ağınızda neler olduğunu görün, alan adlarını saniyeler içinde engelleyin veya izin verin ve web sitesini açmadan her ayarı değiştirin.
 
-Özellikler:
-- Sezgisel Arayüz: Karanlık mod, dinamik/themalı simgeler ve 14 dil desteği ile kullanıcı dostu bir deneyimin keyfini çıkarın.
-- Kapsamlı Yapılandırma Yönetimi: Filtreleme modları, engelleme listeleri ve beyaz listeler dahil olmak üzere NextDNS ayarlarınızı kolayca yönetin.
-- Gerçek Zamanlı İstatistikler: DNS sorgularını, engellenen istekleri ve güvenlik olaylarını gerçek zamanlı olarak izleyin.
-- Geliştirilmiş Güvenlik ve Gizlilik: NextDNS'in sağlam filtreleme yeteneklerinden yararlanarak çevrimiçi etkinliklerinizi koruyun. Biyometrik veya PIN kodlu uygulama kilidi ayarlarınızı meraklı gözlerden korur.
-- Birden Fazla Kurulum Seçeneği: NextDNS Manager'ı Google Play Store, F-Droid veya doğrudan GitHub'dan indirin ve yükleyin.
+ÖZELLİKLER
+• Herhangi bir tarih aralığı için zaman içindeki sorgular, en çok sorgulanan alan adları, engelleme nedenleri, cihazlar, protokoller, ülkeler ve büyük teknoloji şirketlerine giden trafikle genel bakış.
+• Arama, durum ve cihaz filtreleri, izleyici ayrıntıları ve CSV indirme özellikli canlı sorgu günlükleri. Herhangi bir girişten alan adını engelleyin veya izin verin.
+• Arama ve geri alma özellikli engelleme listesi ve izin listesi.
+• Tüm NextDNS korumaları, engelleme listeleri, yerleşik izleme koruması, engellenen üst düzey alan adları, uygulamalar, kategoriler ve serbest zamanla güvenlik, gizlilik ve ebeveyn denetimi.
+• Kurulum, bu telefondaki Özel DNS'in profilinizi kullanıp kullanmadığını ve çalışıp çalışmadığını gösterir, ana makine adını tek dokunuşla kopyalar.
+• Günlükler, engelleme sayfası, performans, yeniden yazmalar ve paylaşım için profil ayarları. Profilleri çoğaltın, yedekleyin ve geri yükleyin.
+• Üst çubuktan geçiş yapılan birden çok NextDNS hesabı.
+• Ana ekran widget'ları ve her profilin her ekranına kısayollar.
+• Alan adını engellemek veya izin vermek için herhangi bir uygulamadan bağlantı paylaşın.
 
-<b><u>NextDNS Manager, tamamen açık kaynaklı bir projedir ve resmi olarak NextDNS ile bağlantılı değildir.</u></b>
+TASARIMDAN GELEN GİZLİLİK
+• Uygulamanın sunucusu yoktur. Verileriniz yalnızca telefonunuz ile NextDNS arasında dolaşır.
+• API anahtarınız donanım destekli bir anahtarla şifrelenir.
+• Parmak izi, yüz veya ekran kilidiyle isteğe bağlı uygulama kilidi.
+• Reklam, analiz ve izleme yok. Kilitlenme raporları siz açmadıkça kapalıdır.
+• GPLv3 lisanslı açık kaynak.
+
+Material You, koyu tema, tablet ve katlanabilir cihaz düzenleri, TalkBack desteği ve 14 dil.
+
+Android 13 veya üzeri ve bir NextDNS hesabı gerekir. my.nextdns.io adresindeki Hesap sayfasında bulunan NextDNS API anahtarınıza ihtiyacınız olacak.
+
+NextDNS Manager bağımsız bir açık kaynak projesidir ve NextDNS ile bağlantılı değildir.

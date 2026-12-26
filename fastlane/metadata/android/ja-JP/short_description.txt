@@ -1,2 +1,1 @@
-NextDNS Manager：NextDNS設定を簡単に管理するAndroidアプリ.
-
+NextDNSのネイティブアプリ。統計、ライブログ、リスト、プライベートDNSの設定。

@@ -2,6 +2,7 @@ package com.doubleangels.nextdnsmanagement.overview
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.doubleangels.nextdnsmanagement.core.analytics.Breakdown
@@ -125,3 +126,7 @@ fun OverviewPhoneLargeFont() = Themed { OverviewScreen(OverviewUiState(overview 
 @Preview(device = "spec:width=411dp,height=2400dp", locale = "ar")
 @Composable
 fun OverviewPhoneRtl() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
+
+/** The Overview with sample data, for the store screenshots in the shell (M24). */
+@Composable
+internal fun StoreOverview(modifier: Modifier) = OverviewScreen(OverviewUiState(overview = loaded), NoActions, modifier)

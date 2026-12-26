@@ -2,6 +2,7 @@ package com.doubleangels.nextdnsmanagement.lists
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
@@ -72,3 +73,7 @@ fun ListsEmpty() = Themed {
 @Preview(device = "spec:width=411dp,height=891dp", fontScale = 2f, locale = "ar")
 @Composable
 fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(loaded, NoActions) }
+
+/** Lists with sample data, for the store screenshots in the shell (M24). */
+@Composable
+internal fun StoreLists(modifier: Modifier) = ListsScreen(loaded, NoActions, modifier)

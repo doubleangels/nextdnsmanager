@@ -1,3 +1,5 @@
-¡Gracias por usar mi app! Acabo de lanzar una actualización que soluciona varios errores y mejora el rendimiento. Tu opinión es muy importante, así que por favor considera dejar una reseña. Para ver una lista completa de los cambios en esta versión, visita el repositorio de GitHub del proyecto.
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager ahora es una app nativa basada en la API de NextDNS. Es más rápida y funciona como una app de Android de verdad.
+• Inicia sesión una vez con tu clave API de NextDNS, que está en la página Cuenta de my.nextdns.io.
+• Registros en vivo, todos los ajustes, varias cuentas, widgets, accesos directos y compartir para bloquear.
+• El bloqueo de la app y los informes de fallos se han restablecido. Vuelve a activarlos en los ajustes de la app.
+Notas completas en GitHub.

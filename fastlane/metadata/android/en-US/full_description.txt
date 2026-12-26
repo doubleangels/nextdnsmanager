@@ -1,11 +1,25 @@
-NextDNS Manager is an Android application that simplifies managing your NextDNS configuration. NextDNS is a cloud-based DNS filter and firewall designed to protect your home, family, and online privacy. With NextDNS Manager, you can effortlessly control your NextDNS settings to ensure a safer and more secure digital experience. NextDNS Manager is compatible with any Android device running Android 12L or later.
+NextDNS Manager puts your NextDNS account in a native Android app. See what happens on your network, block or allow domains in seconds and change every setting without opening the website.
 
-Features:
+FEATURES
+• Overview with queries over time, top domains, block reasons, devices, protocols, countries and Big Tech traffic, for any date range.
+• Live query logs with search, status and device filters, tracker details and CSV download. Block or allow a domain from any entry.
+• Denylist and allowlist with search and undo.
+• Security, privacy and parental control with every NextDNS protection, blocklists, native tracking protection, blocked TLDs, apps, categories and recreation time.
+• Setup shows whether Private DNS on this phone uses your profile and works, and copies the hostname in one tap.
+• Profile settings for logs, block page, performance, rewrites and sharing. Duplicate, back up and restore profiles.
+• Several NextDNS accounts, switched from the top bar.
+• Home screen widgets and shortcuts to any screen of any profile.
+• Share a link from any app to block or allow its domain.
 
-- Intuitive Interface: Enjoy a user-friendly experience enhanced with dark mode, dynamic/themed icons, and support for 14 languages.
-- Comprehensive Configuration Management: Easily manage your NextDNS settings including filtering modes, blocklists, and whitelists.
-- Real-Time Statistics: Monitor DNS queries, blocked requests, and security events as they happen.
-- Enhanced Security and Privacy: Benefit from NextDNS' robust filtering capabilities to safeguard your online activities. An app lock using biometrics or PIN code secures your NextDNS settings and configuration from prying eyes.
-- Multiple Installation Options: Download and install NextDNS Manager via the Google Play Store, F-Droid, or directly from GitHub.
+PRIVATE BY DESIGN
+• The app has no server. Your data goes only between your phone and NextDNS.
+• Your API key is encrypted with a hardware-backed key.
+• Optional app lock with fingerprint, face or screen lock.
+• No ads, no analytics, no tracking. Crash reports stay off unless you turn them on.
+• Open source under the GPLv3.
 
-<b><u>NextDNS Manager is a completely open-source project and is not officially affiliated with NextDNS.</u></b>
+Material You, dark theme, tablet and foldable layouts, TalkBack support and 14 languages.
+
+Requires Android 13 or later and a NextDNS account. You need your NextDNS API key, which is on the Account page at my.nextdns.io.
+
+NextDNS Manager is an independent open-source project and is not affiliated with NextDNS.

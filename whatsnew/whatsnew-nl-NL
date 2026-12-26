@@ -1,3 +1,5 @@
-Bedankt dat je mijn app gebruikt! Ik heb zojuist een update uitgebracht die verschillende bugs verhelpt en de prestaties verbetert. Jouw feedback wordt zeer gewaardeerd, dus overweeg alsjeblieft om een beoordeling achter te laten. Voor een volledig overzicht van de wijzigingen in deze versie, bezoek de GitHub-repository van het project.
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager is nu een native app op basis van de NextDNS-API. Hij is sneller en werkt als een echte Android-app.
+• Log één keer in met je NextDNS-API-sleutel, te vinden op de accountpagina van my.nextdns.io.
+• Live logboeken, alle instellingen, meerdere accounts, widgets, snelkoppelingen en delen om te blokkeren.
+• App-vergrendeling en crashrapporten zijn teruggezet. Zet ze weer aan in de app-instellingen.
+Alle details op GitHub.

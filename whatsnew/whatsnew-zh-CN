@@ -1,3 +1,5 @@
-感谢您使用我的应用！我刚刚发布了一个更新，修复了各种错误并提升了性能。非常感谢您的反馈，请考虑留下评价。要查看此版本的完整更改列表，请访问项目的 GitHub 仓库。
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager 现在是基于 NextDNS API 的原生应用，速度更快，像真正的 Android 应用一样运行。
+• 使用 NextDNS API 密钥登录一次，密钥可在 my.nextdns.io 的账号页面找到。
+• 实时日志、所有设置、多个账号、小部件、快捷方式以及分享即拦截。
+• 应用锁和崩溃报告已重置。请在应用设置中重新开启。
+完整说明请见 GitHub。

@@ -1,2 +1,1 @@
-NextDNS Manager: Android uygulaması, NextDNS ayarlarını kolayca yönetir.
-
+Yerel NextDNS uygulaması: istatistikler, canlı günlükler, listeler ve Özel DNS.

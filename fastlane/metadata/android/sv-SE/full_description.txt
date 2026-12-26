@@ -1,10 +1,25 @@
-NextDNS Manager är en Android-applikation som förenklar hanteringen av din NextDNS-konfiguration. NextDNS är ett molnbaserat DNS-filter och en brandvägg designad för att skydda ditt hem, din familj och din onlineintegritet. Med NextDNS Manager kan du enkelt kontrollera dina NextDNS-inställningar för att säkerställa en säkrare digital upplevelse. NextDNS Manager är kompatibel med alla Android-enheter som kör Android 12L eller senare.
+NextDNS Manager samlar ditt NextDNS-konto i en inbyggd Android-app. Se vad som händer i ditt nätverk, blockera eller tillåt domäner på några sekunder och ändra alla inställningar utan att öppna webbplatsen.
 
-Funktioner:
-- Intuitivt Gränssnitt: Njut av en användarvänlig upplevelse med mörkt läge, dynamiska/themagebaseerade ikoner och stöd för 14 språk.
-- Omfattande Konfigurationshantering: Hantera enkelt dina NextDNS-inställningar, inklusive filterlägen, blocklistor och vitlistor.
-- Realtidsstatistik: Övervaka DNS-frågor, blockerade förfrågningar och säkerhetshändelser i realtid.
-- Förbättrad Säkerhet och Integritet: Dra nytta av NextDNS robusta filtreringsfunktioner för att skydda dina onlineaktiviteter. En applåsning med biometrik eller PIN-kod skyddar dina inställningar.
-- Flera Installationsalternativ: Ladda ner och installera NextDNS Manager via Google Play Store, F-Droid eller direkt från GitHub.
+FUNKTIONER
+• Översikt med frågor över tid, vanligaste domäner, blockeringsorsaker, enheter, protokoll, länder och trafik till techjättarna, för valfri period.
+• Live-frågeloggar med sökning, filter för status och enhet, detaljer om spårare och nedladdning som CSV. Blockera eller tillåt en domän direkt från en post.
+• Blockeringslista och tillåtelselista med sökning och ångra.
+• Säkerhet, integritet och föräldrakontroll med alla NextDNS skydd, blockeringslistor, skydd mot inbyggd spårning, blockerade toppdomäner, appar, kategorier och fritid.
+• Konfigurationen visar om privat DNS på telefonen använder din profil och fungerar, och kopierar värdnamnet med ett tryck.
+• Profilinställningar för loggar, blockeringssida, prestanda, omskrivningar och delning. Duplicera, säkerhetskopiera och återställ profiler.
+• Flera NextDNS-konton som du byter mellan i det övre fältet.
+• Widgetar för startskärmen och genvägar till valfri skärm i valfri profil.
+• Dela en länk från valfri app för att blockera eller tillåta dess domän.
 
-<b><u>NextDNS Manager är ett helt öppen källkodsprojekt och är inte officiellt anslutet till NextDNS.</u></b>
+PRIVAT FRÅN GRUNDEN
+• Appen har ingen server. Dina data går bara mellan telefonen och NextDNS.
+• Din API-nyckel krypteras med en hårdvaruskyddad nyckel.
+• Valfritt applås med fingeravtryck, ansikte eller skärmlås.
+• Ingen reklam, ingen analys, ingen spårning. Kraschrapporter är avstängda tills du slår på dem.
+• Öppen källkod under GPLv3.
+
+Material You, mörkt tema, layouter för surfplattor och vikbara enheter, stöd för TalkBack och 14 språk.
+
+Kräver Android 13 eller senare och ett NextDNS-konto. Du behöver din NextDNS-API-nyckel, som finns på sidan Konto på my.nextdns.io.
+
+NextDNS Manager är ett oberoende projekt med öppen källkod och är inte knutet till NextDNS.

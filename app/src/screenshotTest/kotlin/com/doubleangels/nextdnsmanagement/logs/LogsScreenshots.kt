@@ -8,6 +8,7 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
@@ -154,3 +155,7 @@ fun LogsPhoneLargeFont() = Themed { LogsScreen(loaded, NoActions, clock = { now 
 @Preview(device = "spec:width=411dp,height=891dp", locale = "ar")
 @Composable
 fun LogsPhoneRtl() = Themed { LogsScreen(loaded, NoActions, clock = { now }) }
+
+/** Logs with sample data, for the store screenshots in the shell (M24). */
+@Composable
+internal fun StoreLogs(modifier: Modifier) = LogsScreen(loaded, NoActions, modifier = modifier, clock = { now })

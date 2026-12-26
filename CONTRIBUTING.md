@@ -29,7 +29,7 @@ CI runs these on every push and pull request, and a pull request needs them gree
 - **Unit tests** live in `:core` (JUnit 4) and must keep line coverage at 85% or more.
 - **Lint** treats every warning as an error, in every module, with no baseline. That includes missing translations.
 - **Kotlin** compiles with warnings as errors in `:core`, which also uses explicit API mode.
-- **Screenshot tests** compare Compose previews in `app/src/screenshotTest` with the images in `app/src/screenshotTestDebug/reference`. After an intended UI change, run `./gradlew :app:updateDebugScreenshotTest`, look at every changed image and commit them with the change.
+- **Screenshot tests** compare Compose previews in `app/src/screenshotTest` with the images in `app/src/screenshotTestDebug/reference`. After an intended UI change, run `./gradlew :app:updateDebugScreenshotTest`, look at every changed image and commit them with the change. The `Store*` previews double as the Google Play screenshots. Run `scripts/store-screenshots.sh --no-render` after updating them to copy them into fastlane.
 - **Device tests** run on a Gradle managed emulator (API 34). They never reach NextDNS, because the app under test points at a closed local port.
 - **Dependencies** are pinned in `gradle/libs.versions.toml` and checked against `gradle/verification-metadata.xml`. After adding or updating one, run `./gradlew --write-verification-metadata sha256 assemble lint test --no-configuration-cache` and review the diff.
 

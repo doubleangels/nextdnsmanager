@@ -1,5 +1,12 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.lists.StoreLists
+import com.doubleangels.nextdnsmanagement.logs.StoreLogs
+import com.doubleangels.nextdnsmanagement.overview.StoreOverview
+import com.doubleangels.nextdnsmanagement.profile.StoreParental
+import com.doubleangels.nextdnsmanagement.profile.StorePrivacy
+import com.doubleangels.nextdnsmanagement.profile.StoreSecurity
+import com.doubleangels.nextdnsmanagement.profile.StoreSetup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigationevent.NavigationEventDispatcher
@@ -169,3 +176,77 @@ fun OnboardingSessionOnly() = Themed(dark = true) { AppRoot(SessionState.NoAccou
 fun KeyRejected() = Themed {
     AppRoot(SessionState.KeyRejected(account, listOf(account, second), emptyList()), true, settings, NoActions)
 }
+
+/*
+ * Store screenshots (M24). The real screens with sample data inside the shell, at sizes
+ * Google Play accepts (no side more than twice the other). `scripts/store-screenshots.sh`
+ * copies the references into fastlane/metadata/android/en-US/images.
+ */
+private val storeDestination: ProfileDestination = { screen, _, _, modifier ->
+    when (screen) {
+        is Screen.Top -> when (screen.top) {
+            TopLevel.Overview -> StoreOverview(modifier)
+            TopLevel.Logs -> StoreLogs(modifier)
+            TopLevel.Lists -> StoreLists(modifier)
+            else -> PlaceholderDestination(screen, account.id, profile, modifier)
+        }
+        is Screen.Section -> when (screen.section) {
+            ProfileSection.Setup -> StoreSetup(modifier)
+            ProfileSection.Security -> StoreSecurity(modifier)
+            ProfileSection.Privacy -> StorePrivacy(modifier)
+            ProfileSection.ParentalControl -> StoreParental(modifier)
+            ProfileSection.Settings -> PlaceholderDestination(screen, account.id, profile, modifier)
+        }
+        else -> PlaceholderDestination(screen, account.id, profile, modifier)
+    }
+}
+
+@Composable
+private fun Store(dark: Boolean = false, vararg stack: Screen) = Themed(dark) {
+    MainShell(active, online = true, settings = settings, actions = NoActions, initial = stack.toList(), destination = storeDestination)
+}
+
+private const val STORE_PHONE = "spec:width=411dp,height=822dp,dpi=420"
+private const val STORE_TABLET = "spec:width=1280dp,height=800dp,dpi=240"
+private val OVERVIEW_SCREEN = Screen.Top(TopLevel.Overview)
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store1Overview() = Store(false, OVERVIEW_SCREEN)
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store2Logs() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Logs))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store3Lists() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store4Setup() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Setup))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store5Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Security))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store6Parental() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.ParentalControl))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store7Privacy() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Privacy))
+
+@PreviewTest @Preview(device = STORE_PHONE) @Composable
+fun Store8Accounts() = Themed {
+    MainShell(
+        active.copy(accounts = listOf(account, second)),
+        online = true,
+        settings = settings,
+        actions = NoActions,
+        initial = listOf(OVERVIEW_SCREEN, Screen.Top(TopLevel.AppSettings), Screen.ManageAccounts),
+    )
+}
+
+@PreviewTest @Preview(device = STORE_TABLET) @Composable
+fun StoreTablet1Overview() = Store(false, OVERVIEW_SCREEN)
+
+@PreviewTest @Preview(device = STORE_TABLET) @Composable
+fun StoreTablet2Setup() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Setup))
+
+@PreviewTest @Preview(device = STORE_TABLET) @Composable
+fun StoreTablet3Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Profile), Screen.Section(ProfileSection.Security))

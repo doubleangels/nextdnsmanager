@@ -1,10 +1,25 @@
-NextDNS Manager é uma aplicação Android que simplifica a gestão da configuração NextDNS. NextDNS é um filtro DNS baseado na cloud e um firewall concebido para proteger a sua casa, a sua família e a sua privacidade online. Com o NextDNS Manager, pode controlar facilmente as suas definições NextDNS para garantir uma experiência digital mais segura. NextDNS Manager é compatível com qualquer dispositivo Android que execute o Android 12L ou posterior.
+O NextDNS Manager leva a sua conta NextDNS para uma aplicação Android nativa. Veja o que acontece na sua rede, bloqueie ou permita domínios em segundos e altere qualquer definição sem abrir o site.
 
-Funcionalidades:
-- Interface Intuitiva: Desfrute de uma experiência amigável com modo escuro, ícones dinâmicos/temáticos e suporte para 14 línguas.
-- Gestão Abrangente de Configurações: Gerencie facilmente as suas definições NextDNS, incluindo modos de filtragem, listas de bloqueio e listas de permissões.
-- Estatísticas em Tempo Real: Monitorize as consultas DNS, os pedidos bloqueados e os eventos de segurança em tempo real.
-- Segurança e Privacidade Aprimoradas: Beneficie das robustas capacidades de filtragem do NextDNS para proteger as suas atividades online. Um bloqueio com biometria ou código PIN protege as suas definições.
-- Múltiplas Opções de Instalação: Descarregue e instale o NextDNS Manager através da Google Play Store, F-Droid ou diretamente a partir do GitHub.
+FUNCIONALIDADES
+• Vista geral com consultas ao longo do tempo, principais domínios, motivos de bloqueio, dispositivos, protocolos, países e tráfego para as grandes tecnológicas, para qualquer período.
+• Registos de consultas em direto com pesquisa, filtros por estado e dispositivo, detalhes de rastreadores e transferência em CSV. Bloqueie ou permita um domínio a partir de qualquer entrada.
+• Lista de bloqueio e lista de permissões com pesquisa e anular.
+• Segurança, privacidade e controlo parental com todas as proteções do NextDNS, listas de bloqueio, proteção contra rastreio nativo, TLD bloqueados, aplicações, categorias e tempo livre.
+• A configuração mostra se o DNS privado deste telemóvel usa o seu perfil e funciona, e copia o nome do anfitrião com um toque.
+• Definições do perfil para registos, página de bloqueio, desempenho, reescritas e partilha. Duplique, faça cópias de segurança e restaure perfis.
+• Várias contas NextDNS, alternadas na barra superior.
+• Widgets para o ecrã principal e atalhos para qualquer ecrã de qualquer perfil.
+• Partilhe uma ligação a partir de qualquer aplicação para bloquear ou permitir o seu domínio.
 
-<b><u>NextDNS Manager é um projeto completamente open-source e não está oficialmente afiliado ao NextDNS.</u></b>
+PRIVADA DE RAIZ
+• A aplicação não tem servidor. Os seus dados só circulam entre o telemóvel e o NextDNS.
+• A sua chave API é encriptada com uma chave protegida por hardware.
+• Bloqueio opcional da aplicação com impressão digital, rosto ou bloqueio de ecrã.
+• Sem anúncios, sem estatísticas de utilização, sem rastreio. Os relatórios de falhas ficam desativados até os ativar.
+• Código aberto sob a GPLv3.
+
+Material You, tema escuro, esquemas para tablets e dobráveis, suporte para o TalkBack e 14 idiomas.
+
+Requer Android 13 ou posterior e uma conta NextDNS. Precisa da sua chave API do NextDNS, que está na página Conta de my.nextdns.io.
+
+O NextDNS Manager é um projeto independente de código aberto e não está afiliado ao NextDNS.

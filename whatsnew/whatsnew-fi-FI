@@ -1,3 +1,5 @@
-Kiitos, että käytät sovellustani! Olen juuri julkaissut päivityksen, joka korjaa useita virheitä ja parantaa suorituskykyä. Palautteesi on erittäin arvokasta, joten harkitse ystävällisesti arvostelun jättämistä. Saat kattavan listan muutoksista tässä versiossa vierailemalla projektin GitHub-repositoriossa.
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager on nyt NextDNS-rajapintaan perustuva natiivisovellus. Se on nopeampi ja toimii kuin oikea Android-sovellus.
+• Kirjaudu kerran NextDNS-API-avaimellasi, joka löytyy my.nextdns.io-sivuston Tili-sivulta.
+• Live-lokit, kaikki asetukset, useita tilejä, widgetit, pikakuvakkeet ja estäminen jakamalla.
+• Sovelluslukko ja kaatumisraportit on nollattu. Ota ne uudelleen käyttöön sovelluksen asetuksista.
+Kaikki tiedot GitHubissa.

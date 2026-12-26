@@ -1,3 +1,5 @@
-Uygulamamı kullandığınız için teşekkür ederim! Çeşitli hataları gideren ve performansı artıran bir güncelleme yayınladım. Geri bildiriminiz çok değerli, bu yüzden lütfen bir değerlendirme bırakmayı düşünün. Bu sürümdeki değişikliklerin tam listesini görmek için projenin GitHub deposunu ziyaret edin.
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager artık NextDNS API'si üzerine kurulu yerel bir uygulama. Daha hızlı ve gerçek bir Android uygulaması gibi çalışıyor.
+• my.nextdns.io adresindeki Hesap sayfasında bulunan NextDNS API anahtarınızla bir kez oturum açın.
+• Canlı günlükler, tüm ayarlar, birden çok hesap, widget'lar, kısayollar ve paylaşarak engelleme.
+• Uygulama kilidi ve kilitlenme raporları sıfırlandı. Uygulama ayarlarından yeniden açın.
+Tüm ayrıntılar GitHub'da.

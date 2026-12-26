@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16 and M18 to M23 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M24 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 to M24 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M24 waits for review and merge. M25 happens on the legacy branch, so M26 is next here (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -816,7 +816,7 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 | M25 | Legacy branch final release with in-app notice and the last FCM push (outside this branch) | Shipped at T-8 weeks |
 | M26 | Beta programme: internal, closed, open | Crash-free budget met, parity checklist and section 4 issues signed off |
 
-Progress: M23 done on 2026-12-26.
+Progress: M23 and M24 done on 2026-12-26. M24 still needs the maintainer's review and merge.
 
 Notes from M23:
 
@@ -826,6 +826,16 @@ Notes from M23:
 - These translations are machine assisted. They were checked against a glossary, and lint validates placeholders and plurals, but a native speaker has not read them. Before release they go to Weblate or the Tally form for review, and anything a reviewer flags is fixed before M26.
 - `app/lint.xml` is gone, so `MissingTranslation` is an error in every build. The old `check-strings.py` was deleted. CI never ran it, it counted untranslatable strings as missing, and lint already fails on what it checked: `MissingTranslation`, `ExtraTranslation`, `StringFormatMatches`, `StringFormatCount`, `MissingQuantity` and `Typos`.
 - Screenshot tests render Security and Settings in German and Setup in Finnish, the two locales with the longest words. Nothing clips.
+
+Notes from M24:
+
+- README, CONTRIBUTING and SECURITY were rewritten for the native app. The README FAQ covers the API key, Private DNS setup (and why the app can't switch it), multiple accounts, the account website, F-Droid, Sentry, widget names and supported versions. New: [ARCHITECTURE.md](ARCHITECTURE.md), ADRs 0001 to 0014 in [adr/](adr/README.md), [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and [PLAY_STORE.md](PLAY_STORE.md) (listing sources, Data safety answers, permission review, content rating and the pre-beta checklist).
+- The privacy policy is source text. The page at the policy URL still has the old WebView wording and must be replaced before the beta opens. This repository can't publish it.
+- The app had no in-app link to the privacy policy, source, issue tracker, translation form or donations. About in App settings now lists them, with the non-affiliation disclaimer. Unused URL strings were removed from `donottranslate.xml`.
+- D7 (favicons always) was never built. ADR 0008 records it as accepted and not implemented, and the privacy policy doesn't list the favicon host. Adding favicons later means updating the policy, the Data safety notes and ADR 0008 in the same change.
+- Store screenshots come from `Store*` previews that put the real screens with sample data inside the shell, at 1079x2158 (phone, 8) and 1920x1200 (tablet, 3). `scripts/store-screenshots.sh` renders them and replaces the fastlane images. The old WebView screenshots, the 7-inch set and the TV banner were deleted. The feature graphic was a flat blue rectangle and now shows the icon, name and tagline. The store icon is 512x512, built from the launcher layers (it was 192x192, below Play's minimum).
+- Listing text and release notes were rewritten in all 17 store locales, from the same translations as the app. Like those, they need a native speaker's read before release.
+- Section 10.7: the icon and graphics are an original shield, and the app bundles no NextDNS artwork, so nothing needs replacing.
 
 ### Stage 8. Launch and follow-up
 

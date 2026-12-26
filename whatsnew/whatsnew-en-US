@@ -1,3 +1,5 @@
-Thank you for using my app! I've just released an update that addresses various bugs and boosts performance. Your feedback is highly appreciated, so please consider leaving a review. For a comprehensive list of changes in this release, visit the project's GitHub repository.
-
-https://github.com/doubleangels/nextdnsmanager
+NextDNS Manager is now a native app built on the NextDNS API. It is faster and works like a real Android app.
+• Sign in once with your NextDNS API key, found on the Account page at my.nextdns.io.
+• Live logs, every setting, several accounts, widgets, shortcuts and share to block.
+• App lock and crash reports were reset. Turn them on again in App settings.
+Full notes are on GitHub.

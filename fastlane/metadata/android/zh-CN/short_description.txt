@@ -1,2 +1,1 @@
-NextDNS Manager：简化NextDNS配置管理的Android应用.
-
+NextDNS 原生应用：统计、实时日志、列表和私人 DNS 设置。
