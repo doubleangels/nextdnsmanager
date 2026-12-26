@@ -14,6 +14,9 @@
         </intent>
     </queries>
 
+    <!-- Local notifications only. The user is asked once, after signing in. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".NextDnsApplication"
         android:allowBackup="false"

@@ -552,4 +552,14 @@
     <string name="chart_show_table">Pokaż jako tabelę</string>
     <string name="chart_hide_table">Ukryj tabelę</string>
     <string name="chart_interval">Czas</string>
+    <string name="notifications">Powiadomienia</string>
+    <string name="notifications_on">Dozwolone. Aplikacja może pokazywać alerty na tym urządzeniu.</string>
+    <string name="notifications_off">Wyłączone. Dotknij, aby zezwolić na alerty tej aplikacji.</string>
+    <string name="notification_channel">Alerty</string>
+    <string name="notification_channel_description">Alerty z NextDNS Manager, tylko na tym urządzeniu.</string>
+    <string name="overview_glance">W skrócie</string>
+    <string name="overview_per_day">Średnia dzienna</string>
+    <string name="overview_per_hour">Średnia godzinowa</string>
+    <string name="overview_peak">Najwięcej ruchu</string>
+    <string name="overview_top_reason">Główny powód blokady</string>
 </resources>

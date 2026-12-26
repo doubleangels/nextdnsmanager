@@ -119,6 +119,8 @@ data class AppSettingsState(
     /** False for builds without a crash reporting project. */
     val crashReportsAvailable: Boolean = false,
     val crashReports: Boolean = false,
+    /** The app may post local notifications. */
+    val notifications: Boolean = false,
 )
 
 enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
@@ -152,6 +154,9 @@ interface ShellActions {
 
     /** Builds the scrubbed diagnostics text and opens the share sheet. */
     fun shareDiagnostics()
+
+    /** Asks for the notification permission, or opens the system settings once it was refused for good. */
+    fun requestNotifications() {}
 }
 
 @StringRes

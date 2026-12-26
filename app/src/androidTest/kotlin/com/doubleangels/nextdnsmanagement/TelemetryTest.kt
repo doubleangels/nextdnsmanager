@@ -1,5 +1,12 @@
 package com.doubleangels.nextdnsmanagement
 
+import io.sentry.protocol.App
+import io.sentry.protocol.Device
+import io.sentry.protocol.Request
+import io.sentry.protocol.User
+import io.sentry.Breadcrumb
+import io.sentry.SentryEvent
+import io.sentry.protocol.SentryException
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,5 +61,34 @@ class TelemetryTest {
         runBlocking { graph.signOutAndWipe() }
         assertFalse("Wiping turns crash reports off", graph.telemetry.enabled || Sentry.isEnabled())
         assertTrue("Sentry restored the crash recorder", Thread.getDefaultUncaughtExceptionHandler() is CrashRecorder)
+    }
+
+    /** A report keeps what broke, and nothing about queries, profiles, the device or the person. */
+    @Test
+    fun aReportCarriesNoPersonalData() {
+        val event = SentryEvent()
+        event.exceptions = listOf(SentryException().apply { type = "IllegalStateException"; value = "Lookup of tracker.example.com for 192.168.1.20 failed" })
+        event.user = User().apply { id = "install-id"; ipAddress = "{{auto}}" }
+        event.request = Request().apply { url = "https://api.nextdns.io/profiles/abc123/logs" }
+        event.breadcrumbs = listOf(Breadcrumb("Opened logs"))
+        event.setTag("profile", "abc123")
+        event.contexts.setDevice(Device().apply { model = "Pixel 9" })
+        event.contexts["culture"] = mapOf("timezone" to "Europe/Brussels", "locale" to "nl_BE")
+        event.contexts.setApp(App().apply { appVersion = "6.0.0"; permissions = mapOf("POST_NOTIFICATIONS" to "granted") })
+
+        val scrubbed = graph.telemetry.scrub(event)
+
+        val message = scrubbed.exceptions.orEmpty().joinToString { it.value.orEmpty() }
+        assertTrue("The error itself stays: $message", "Lookup of" in message)
+        assertFalse("No domain: $message", "tracker.example.com" in message)
+        assertFalse("No IP: $message", "192.168.1.20" in message)
+        assertEquals(null, scrubbed.user)
+        assertEquals(null, scrubbed.request)
+        assertEquals(null, scrubbed.breadcrumbs)
+        assertEquals(null, scrubbed.tags)
+        assertEquals(null, scrubbed.contexts.device)
+        assertFalse("No locale or time zone", scrubbed.contexts.containsKey("culture"))
+        assertEquals("The app version stays", "6.0.0", scrubbed.contexts.app?.appVersion)
+        assertEquals(null, scrubbed.contexts.app?.permissions)
     }
 }

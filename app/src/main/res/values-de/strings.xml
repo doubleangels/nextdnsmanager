@@ -546,4 +546,14 @@
     <string name="chart_show_table">Als Tabelle anzeigen</string>
     <string name="chart_hide_table">Tabelle ausblenden</string>
     <string name="chart_interval">Zeit</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="notifications_on">Erlaubt. Die App kann auf diesem Gerät Hinweise anzeigen.</string>
+    <string name="notifications_off">Aus. Tippen, um Hinweise dieser App zu erlauben.</string>
+    <string name="notification_channel">Hinweise</string>
+    <string name="notification_channel_description">Hinweise von NextDNS Manager, nur auf diesem Gerät.</string>
+    <string name="overview_glance">Auf einen Blick</string>
+    <string name="overview_per_day">Tagesdurchschnitt</string>
+    <string name="overview_per_hour">Stundendurchschnitt</string>
+    <string name="overview_peak">Spitzenzeit</string>
+    <string name="overview_top_reason">Häufigster Sperrgrund</string>
 </resources>

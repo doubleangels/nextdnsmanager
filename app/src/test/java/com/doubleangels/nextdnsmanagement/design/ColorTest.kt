@@ -46,6 +46,8 @@ class ColorTest {
     fun harmonizationMovesAtMost15DegreesTowardThePrimary() {
         // Red toward blue: the short way round is backwards through 0, capped at 15 degrees.
         assertEquals(12.0, StatusPalette.harmonize(27.0, 260.0), 0.001)
+        // Blocked stays red: 4° at most, even toward a blue primary.
+        assertEquals(23.0, StatusPalette.harmonize(27.0, 260.0, 4.0), 0.001)
         // Close hues move halfway.
         assertEquals(30.0, StatusPalette.harmonize(27.0, 33.0), 0.001)
         assertEquals(352.5, StatusPalette.harmonize(5.0, 340.0), 0.001)

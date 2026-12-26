@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Fingerprint
 import com.doubleangels.nextdnsmanagement.design.components.ListGroup
@@ -123,6 +125,15 @@ fun AppSettingsScreen(
                     supportingContent = { Text(stringResource(R.string.sign_out_wipe_confirm)) },
                     modifier = Modifier.clickable { dialog = SettingsDialog.Wipe },
                 ) { Text(stringResource(R.string.sign_out_wipe), color = MaterialTheme.colorScheme.error) }
+            }
+
+            SectionHeader(stringResource(R.string.notifications))
+            ListGroup {
+                ListItem(
+                    leadingContent = { RowIcon(if (state.notifications) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff) },
+                    supportingContent = { Text(stringResource(if (state.notifications) R.string.notifications_on else R.string.notifications_off)) },
+                    modifier = if (state.notifications) Modifier else Modifier.clickable(onClick = actions::requestNotifications),
+                ) { Text(stringResource(R.string.notifications)) }
             }
 
             SectionHeader(stringResource(R.string.diagnostics))

@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.result.contract.ActivityResultContracts
+import android.provider.Settings
+import android.content.pm.PackageManager
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -101,6 +106,12 @@ class MainActivity : ComponentActivity(), ShellActions {
     /** Bumped on resume, so settings that depend on the device (screen lock, language) are read again. */
     private var resumeCount by mutableIntStateOf(0)
 
+    /** Each answer, granted or not, counts as the one time the app asks by itself. */
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        graph.preferences.notificationsAsked = true
+        resumeCount++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Secure until the vault says app lock is off, so nothing leaks before the state is known.
         applySecureWindow(true)
@@ -155,6 +166,13 @@ class MainActivity : ComponentActivity(), ShellActions {
         setContent {
             val state by graph.session.state.collectAsStateWithLifecycle()
             val online by graph.connectivity.online.collectAsStateWithLifecycle(initialValue = true)
+            // Once signed in, ask for notifications a single time. App Settings can ask again later.
+            val signedIn = state is SessionState.Active
+            LaunchedEffect(signedIn) {
+                if (signedIn && !graph.preferences.notificationsAsked && !graph.notifier.allowed) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
             val settings = remember(state, resumeCount, widgetNames, crashReportsOn) {
                 AppSettingsState(
                     appLock = graph.session.appLockEnabled,
@@ -168,6 +186,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     canPinShortcuts = graph.shortcuts.canPin,
                     crashReportsAvailable = graph.telemetry.available,
                     crashReports = crashReportsOn,
+                    notifications = graph.notifier.allowed,
                 )
             }
             AppTheme {
@@ -508,6 +527,18 @@ class MainActivity : ComponentActivity(), ShellActions {
         PrivateDnsStatus.Off -> "off"
         PrivateDnsStatus.Automatic -> "automatic"
         is PrivateDnsStatus.Hostname -> "hostname, ${match.name}, ${if (working) "working" else "not working"}"
+    }
+
+    override fun requestNotifications() {
+        val permanentlyRefused = graph.preferences.notificationsAsked &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (permanentlyRefused || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            // Refused twice, or granted with the app's notifications turned off: only the system settings can change it.
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } else {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun setWidgetShowsNames(show: Boolean) {

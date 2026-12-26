@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.notifications.Notifier
 import android.content.Context
 import android.os.SystemClock
 import com.doubleangels.nextdnsmanagement.core.api.ApiProfileDirectory
@@ -73,6 +74,8 @@ class AppGraph(
 
     /** Crash reports (opt-in) and the local diagnostics export. */
     val telemetry: Telemetry = Telemetry(context, preferences) { knownValues() }
+
+    val notifier: Notifier = Notifier(context)
 
     /** Conflated: a burst of index writes redraws the widget and checks the shortcuts once. */
     private val indexUpdates = Channel<Unit>(Channel.CONFLATED)

@@ -36,6 +36,10 @@ Next to domains, the app shows the site's icon from NextDNS's own icon service (
 
 The app stores its own settings on your phone, such as which account and profile you last used, app lock options and whether crash reports are on. They never leave the phone. Android device backups are turned off for the app.
 
+### Notifications
+
+If you allow notifications, the app creates them on your phone. They are not sent from a server, and allowing them shares nothing with anyone.
+
 ### Crash reports (optional)
 
 Crash reports are **off by default**. If you turn on **Send crash reports** in App settings and the app crashes, it sends a report to [Sentry](https://sentry.io), a crash reporting service, which passes it to me. A report contains only these items.
@@ -44,7 +48,7 @@ Crash reports are **off by default**. If you turn on **Send crash reports** in A
 - The stack trace, which shows where in the app's code the error happened.
 - The app version.
 
-Reports don't include your device model, settings, account, logs, location, or any identifier for you or your phone. Sentry sees your IP address as part of the connection, as every server does. The app tells Sentry not to attach it or any other personal data to the report. Reports are used only to find and fix bugs and are deleted automatically after Sentry's retention period. Sentry's own handling is described in the [Sentry privacy policy](https://sentry.io/privacy/). Turning the setting off stops all reports.
+Reports don't include your DNS queries, domains, profiles, device model, language, time zone, settings, account, logs, location, or any identifier for you or your phone. There are no screenshots, screen recordings, activity trails or performance traces. Sentry sees your IP address as part of the connection, as every server does. The app tells Sentry not to attach it or any other personal data to the report. Reports are used only to find and fix bugs and are deleted automatically after Sentry's retention period. Sentry's own handling is described in the [Sentry privacy policy](https://sentry.io/privacy/). Turning the setting off stops all reports.
 
 ### Diagnostics you share
 

@@ -546,4 +546,14 @@
     <string name="chart_show_table">Näytä taulukkona</string>
     <string name="chart_hide_table">Piilota taulukko</string>
     <string name="chart_interval">Aika</string>
+    <string name="notifications">Ilmoitukset</string>
+    <string name="notifications_on">Sallittu. Sovellus voi näyttää ilmoituksia tällä laitteella.</string>
+    <string name="notifications_off">Pois. Napauta salliaksesi sovelluksen ilmoitukset.</string>
+    <string name="notification_channel">Hälytykset</string>
+    <string name="notification_channel_description">NextDNS Managerin hälytykset, vain tällä laitteella.</string>
+    <string name="overview_glance">Yhdellä silmäyksellä</string>
+    <string name="overview_per_day">Päivän keskiarvo</string>
+    <string name="overview_per_hour">Tunnin keskiarvo</string>
+    <string name="overview_peak">Vilkkain aika</string>
+    <string name="overview_top_reason">Yleisin estosyy</string>
 </resources>

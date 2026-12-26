@@ -49,6 +49,8 @@ class ShortcutTest {
         graph.session.state.first { it !is SessionState.Initializing }
         graph.signOutAndWipe()
         graph.preferences.showUpgradeNotice = false
+        // No permission dialog over the screen under test.
+        graph.preferences.notificationsAsked = true
     }
 
     @After

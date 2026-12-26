@@ -46,6 +46,8 @@ class AccessibilityTest {
         app.graph.session.state.first { it !is SessionState.Initializing }
         app.graph.signOutAndWipe()
         app.graph.preferences.showUpgradeNotice = false
+        // No permission dialog over the screen under test.
+        app.graph.preferences.notificationsAsked = true
     }
 
     @After

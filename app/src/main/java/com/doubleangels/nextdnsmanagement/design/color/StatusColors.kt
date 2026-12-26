@@ -36,9 +36,10 @@ data class StatusRole(val color: Color, val onColor: Color, val container: Color
 data class StatusColors(val blocked: StatusRole, val allowed: StatusRole, val neutral: StatusRole)
 
 /**
- * Builds the status roles for a scheme. Red and green are turned up to 15°
- * toward the scheme's primary hue (the Material harmonisation rule), so they
- * sit well with any wallpaper colour. Lightness is then pushed until every text
+ * Builds the status roles for a scheme. Green is turned up to 15° toward the
+ * scheme's primary hue (the Material harmonisation rule), so it sits well with
+ * any wallpaper colour. Blocked turns 4° at most: it must read as red on every
+ * wallpaper, never as pink or orange. Lightness is then pushed until every text
  * pair meets [ContrastLevel.text] and every strong colour stands out from the
  * surface by [ContrastLevel.ui]. WCAG AA holds by construction, for fallback
  * and dynamic schemes alike.
@@ -48,20 +49,21 @@ internal object StatusPalette {
     private const val BLOCKED_HUE = 27.0
     private const val ALLOWED_HUE = 145.0
     private const val MAX_SHIFT = 15.0
+    private const val BLOCKED_MAX_SHIFT = 4.0
 
     fun build(primary: Color, surface: Color, dark: Boolean, level: ContrastLevel): StatusColors {
         val primaryHue = ColorMath.toOklch(primary.toArgb()).h
         val surfaceArgb = surface.toArgb()
         return StatusColors(
-            blocked = role(harmonize(BLOCKED_HUE, primaryHue), 0.19, surfaceArgb, dark, level),
+            blocked = role(harmonize(BLOCKED_HUE, primaryHue, BLOCKED_MAX_SHIFT), 0.21, surfaceArgb, dark, level),
             allowed = role(harmonize(ALLOWED_HUE, primaryHue), 0.15, surfaceArgb, dark, level),
             neutral = role(primaryHue, 0.025, surfaceArgb, dark, level),
         )
     }
 
-    fun harmonize(hue: Double, toward: Double): Double {
+    fun harmonize(hue: Double, toward: Double, maxShift: Double = MAX_SHIFT): Double {
         val delta = ColorMath.hueDelta(hue, toward)
-        val shift = min(abs(delta) * 0.5, MAX_SHIFT) * sign(delta)
+        val shift = min(abs(delta) * 0.5, maxShift) * sign(delta)
         return (hue + shift + 360) % 360
     }
 

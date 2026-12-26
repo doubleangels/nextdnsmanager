@@ -14,7 +14,9 @@ import java.io.File
  * Crash reporting, off until the user turns it on (section 7.1). Sentry's
  * content providers are removed from the manifest, so nothing starts and
  * nothing is sent before opt-in. Every event goes through [Scrubber] and keeps
- * only the exception, the stack trace and the app and OS versions.
+ * only the exception, the stack trace and the app and OS versions. No query, domain,
+ * profile, device or account data is ever attached: there are no breadcrumbs, no
+ * screenshots, no session replay, no performance tracing and no user.
  */
 class Telemetry(context: Context, private val preferences: AppPreferences, private val known: () -> Collection<String>) {
     private val appContext = context.applicationContext
@@ -73,11 +75,19 @@ class Telemetry(context: Context, private val preferences: AppPreferences, priva
             options.isCollectAdditionalContext = false
             options.isEnableScopeSync = false
             options.tracesSampleRate = null
+            // Off by default today. Set so that a future SDK default cannot turn them on.
+            options.isSendDefaultPii = false
+            options.profilesSampleRate = null
+            options.sessionReplay.sessionSampleRate = 0.0
+            options.sessionReplay.onErrorSampleRate = 0.0
+            options.logs.isEnabled = false
+            options.isEnableAppStartProfiling = false
             options.setBeforeSend { event, _ -> scrub(event) }
         }
     }
 
-    private fun scrub(event: SentryEvent): SentryEvent {
+    /** Visible for tests. */
+    internal fun scrub(event: SentryEvent): SentryEvent {
         val scrubber = scrubber()
         event.message?.let { message ->
             message.formatted = message.formatted?.let(scrubber::scrub)
@@ -91,7 +101,17 @@ class Telemetry(context: Context, private val preferences: AppPreferences, priva
         event.serverName = null
         event.tags = null
         event.extras = null
+        // Only the app and OS versions and the runtime stay: no device model, locale, time zone or
+        // permissions, so a report says what broke and nothing about who it happened to.
         event.contexts.remove("device")
+        event.contexts.remove("culture")
+        event.contexts.app?.let { app ->
+            app.permissions = null
+            app.viewNames = null
+            app.deviceAppHash = null
+        }
+        event.environment = null
+        event.threads?.forEach { it.name = null }
         return event
     }
 

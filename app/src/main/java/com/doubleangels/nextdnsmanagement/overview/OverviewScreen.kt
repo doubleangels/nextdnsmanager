@@ -2,6 +2,12 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Language
@@ -165,6 +171,7 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
         ) {
             item(key = "filters", span = StaggeredGridItemSpan.FullLine) { Filters(state, actions) }
             item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Headline(overview) }
+            item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "chart", span = StaggeredGridItemSpan.FullLine) {
                 SectionCard(stringResource(R.string.overview_queries_over_time), overview.series, actions, icon = Icons.AutoMirrored.Outlined.ShowChart) { series ->
                     QueriesChart(series, state.filter.range)
@@ -449,6 +456,102 @@ private fun Headline(overview: Overview) {
     }
 }
 
+/**
+ * Small facts under the headline: what was resolved and allowed, the average and
+ * the busiest time, how many devices asked, and what blocked the most.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Glance(overview: Overview) {
+    val format = remember { NumberFormat.getIntegerInstance() }
+    val totals = overview.totals
+    val series = overview.series.valueOrNull
+    val status = AppTheme.status
+    val timeFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
+    val average = remember(series) { series?.let { averageRate(it) } }
+    val peak = remember(series) { series?.peak() }
+    val devices = overview[Breakdown.Devices].valueOrNull?.size
+    val topReason = overview[Breakdown.Reasons].valueOrNull?.maxByOrNull { it.queries }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.overview_glance),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() },
+        )
+        BoxWithConstraints {
+            val perRow = if (maxWidth >= 600.dp) 3 else 2
+            FlowRow(
+                maxItemsInEachRow = perRow,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                val tile = Modifier.weight(1f).fillMaxRowHeight()
+                GlanceTile(stringResource(R.string.status_default), totals?.get("default")?.let(format::format), Icons.Outlined.CheckCircle, status.neutral.color, tile)
+                GlanceTile(stringResource(R.string.status_allowed), totals?.get("allowed")?.let(format::format), Icons.Outlined.Verified, status.allowed.color, tile)
+                GlanceTile(
+                    stringResource(if (average?.perHour == true) R.string.overview_per_hour else R.string.overview_per_day),
+                    average?.let { format.format(it.value) },
+                    Icons.Outlined.Speed,
+                    MaterialTheme.colorScheme.primary,
+                    tile,
+                )
+                GlanceTile(
+                    stringResource(R.string.overview_peak),
+                    peak?.let { format.format(it.second) },
+                    Icons.AutoMirrored.Outlined.TrendingUp,
+                    MaterialTheme.colorScheme.tertiary,
+                    tile,
+                    detail = peak?.let { timeFormatter.format(it.first) },
+                )
+                GlanceTile(stringResource(R.string.overview_devices), devices?.let(format::format), Icons.Outlined.Devices, MaterialTheme.colorScheme.secondary, tile)
+                GlanceTile(
+                    stringResource(R.string.overview_top_reason),
+                    topReason?.let { format.format(it.queries) },
+                    Icons.Outlined.Block,
+                    status.blocked.color,
+                    tile,
+                    detail = topReason?.let { it.label ?: it.key },
+                )
+            }
+        }
+    }
+}
+
+/** Queries per day, or per hour for ranges shorter than a day and a half. */
+private data class Rate(val value: Long, val perHour: Boolean)
+
+private fun averageRate(series: AnalyticsSeries): Rate? {
+    val (total, _) = series.lines() ?: return null
+    val interval = series.intervalSeconds ?: return null
+    val seconds = interval * series.times.size
+    if (seconds <= 0) return null
+    val sum = total.sum()
+    return if (seconds < 36 * 3600) Rate(sum * 3600 / seconds, perHour = true) else Rate(sum * 86_400 / seconds, perHour = false)
+}
+
+@Composable
+private fun GlanceTile(label: String, value: String?, icon: ImageVector, accent: Color, modifier: Modifier = Modifier, detail: String? = null) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            }
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            AnimatedContent(targetState = value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "glance") {
+                Text(it, style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1)
+            }
+            if (detail != null) {
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 @Composable
 private fun StatTile(
     label: String,
@@ -480,7 +583,7 @@ private fun share(rows: List<AnalyticsRow>, key: String): Double? {
 
 @Composable
 private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
-    val (total, blocked) = series.lines() ?: run {
+    val (total, blocked) = remember(series) { series.lines() } ?: run {
         Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
         return
     }
@@ -491,7 +594,7 @@ private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
             .withZone(ZoneId.systemDefault())
     }
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
-    val peak = series.peak()
+    val peak = remember(series) { series.peak() }
     val summary = stringResource(
         R.string.overview_chart_summary,
         format.format(total.sum()),

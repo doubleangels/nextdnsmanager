@@ -1,6 +1,14 @@
 package com.doubleangels.nextdnsmanagement.overview
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -119,27 +127,60 @@ private fun ChartTable(lines: List<ChartLine>, rowLabels: List<String>, format: 
 @Composable
 private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: String, maxLabel: String, summary: String) {
     val grid = MaterialTheme.colorScheme.outlineVariant
+    // The lines draw in from the start each time the data changes.
+    // Previews and screenshots show the finished chart.
+    val still = LocalInspectionMode.current
+    val reveal = remember { Animatable(if (still) 1f else 0f) }
+    val motion = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    LaunchedEffect(lines) {
+        if (still) return@LaunchedEffect
+        reveal.snapTo(0f)
+        reveal.animateTo(1f, motion)
+    }
     Column(Modifier.clearAndSetSemantics { contentDescription = summary }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Canvas(Modifier.fillMaxWidth().height(160.dp)) {
-            val max = lines.maxOf { line -> line.values.maxOrNull() ?: 0L }.coerceAtLeast(1L).toFloat()
-            listOf(0f, 0.5f, 1f).forEach { f ->
-                val y = size.height * f
-                drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
-            }
-            lines.forEach { line ->
-                val count = line.values.size
-                if (count == 0) return@forEach
-                val step = if (count > 1) size.width / (count - 1) else 0f
-                val path = Path()
-                line.values.forEachIndexed { i, v ->
-                    val x = if (count > 1) i * step else size.width / 2
-                    val y = size.height - v / max * size.height
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        // Paths are built once per size and data. The reveal animation only redraws them.
+        Spacer(
+            Modifier.fillMaxWidth().height(180.dp).drawWithCache {
+                val max = lines.maxOf { line -> line.values.maxOrNull() ?: 0L }.coerceAtLeast(1L).toFloat() * 1.08f
+                val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
+                val stroke = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                val shapes = lines.mapNotNull { line ->
+                    val count = line.values.size
+                    if (count == 0) return@mapNotNull null
+                    val step = if (count > 1) size.width / (count - 1) else 0f
+                    val points = line.values.mapIndexed { i, v ->
+                        Offset(if (count > 1) i * step else size.width / 2, size.height - v / max * size.height)
+                    }
+                    val curve = smoothPath(points)
+                    val area = Path().apply {
+                        addPath(curve)
+                        lineTo(points.last().x, size.height)
+                        lineTo(points.first().x, size.height)
+                        close()
+                    }
+                    Triple(curve, area, line.color)
                 }
-                drawPath(path, line.color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-        }
+                onDrawBehind {
+                    listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { f ->
+                        val y = size.height * f
+                        drawLine(
+                            grid.copy(alpha = if (f == 1f) 1f else 0.5f),
+                            Offset(0f, y),
+                            Offset(size.width, y),
+                            strokeWidth = 1.dp.toPx(),
+                            pathEffect = if (f == 1f) null else dash,
+                        )
+                    }
+                    clipRect(right = size.width * reveal.value) {
+                        shapes.forEach { (curve, area, color) ->
+                            drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0f))))
+                            drawPath(curve, color, style = stroke)
+                        }
+                    }
+                }
+            },
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(startLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(endLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -153,6 +194,52 @@ private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: S
             }
         }
     }
+}
+
+/**
+ * A smooth curve through [points], with monotone cubic interpolation (Fritsch and
+ * Carlson). Unlike a plain spline it never overshoots: no dip below zero between two
+ * quiet intervals, and no bump above a peak, so the curve never shows a count that
+ * was not there.
+ */
+internal fun smoothPath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points[0].x, points[0].y)
+    if (points.size == 1) return path
+    val n = points.size
+    val dx = FloatArray(n - 1) { points[it + 1].x - points[it].x }
+    val slope = FloatArray(n - 1) { if (dx[it] == 0f) 0f else (points[it + 1].y - points[it].y) / dx[it] }
+    val tangent = FloatArray(n)
+    tangent[0] = slope[0]
+    tangent[n - 1] = slope[n - 2]
+    for (i in 1 until n - 1) {
+        tangent[i] = if (slope[i - 1] * slope[i] <= 0f) 0f else (slope[i - 1] + slope[i]) / 2f
+    }
+    for (i in 0 until n - 1) {
+        if (slope[i] == 0f) {
+            tangent[i] = 0f
+            tangent[i + 1] = 0f
+        } else {
+            val a = tangent[i] / slope[i]
+            val b = tangent[i + 1] / slope[i]
+            val h = a * a + b * b
+            if (h > 9f) {
+                val t = 3f / kotlin.math.sqrt(h)
+                tangent[i] = t * a * slope[i]
+                tangent[i + 1] = t * b * slope[i]
+            }
+        }
+    }
+    for (i in 0 until n - 1) {
+        val third = dx[i] / 3f
+        path.cubicTo(
+            points[i].x + third, points[i].y + tangent[i] * third,
+            points[i + 1].x - third, points[i + 1].y - tangent[i + 1] * third,
+            points[i + 1].x, points[i + 1].y,
+        )
+    }
+    return path
 }
 
 /** One row of a ranked list. [mono] shows the label in monospace, for domains and IPs. */

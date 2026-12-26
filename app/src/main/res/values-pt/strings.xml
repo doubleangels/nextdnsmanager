@@ -549,4 +549,14 @@
     <string name="chart_show_table">Mostrar como tabela</string>
     <string name="chart_hide_table">Ocultar tabela</string>
     <string name="chart_interval">Hora</string>
+    <string name="notifications">Notificações</string>
+    <string name="notifications_on">Permitidas. A app pode mostrar alertas neste dispositivo.</string>
+    <string name="notifications_off">Desativadas. Toque para permitir alertas desta app.</string>
+    <string name="notification_channel">Alertas</string>
+    <string name="notification_channel_description">Alertas do NextDNS Manager, apenas neste dispositivo.</string>
+    <string name="overview_glance">Em resumo</string>
+    <string name="overview_per_day">Média diária</string>
+    <string name="overview_per_hour">Média por hora</string>
+    <string name="overview_peak">Hora de pico</string>
+    <string name="overview_top_reason">Principal motivo de bloqueio</string>
 </resources>

@@ -103,13 +103,23 @@ fun AppTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val scheme = when {
+    // Material You: every main colour comes from the wallpaper.
+    val wallpaper = when {
         dynamicColor && darkTheme -> dynamicDarkColorScheme(context)
         dynamicColor -> dynamicLightColorScheme(context)
         else -> fallbackScheme(darkTheme, contrast)
     }
-    val status = remember(scheme, darkTheme, contrast) {
-        StatusPalette.build(scheme.primary, scheme.surface, darkTheme, contrast)
+    val status = remember(wallpaper, darkTheme, contrast) {
+        StatusPalette.build(wallpaper.primary, wallpaper.surface, darkTheme, contrast)
+    }
+    // Except red: errors use the same contrast-checked red as blocked queries, on any wallpaper.
+    val scheme = remember(wallpaper, status) {
+        wallpaper.copy(
+            error = status.blocked.color,
+            onError = status.blocked.onColor,
+            errorContainer = status.blocked.container,
+            onErrorContainer = status.blocked.onContainer,
+        )
     }
     val typography = remember { appTypography() }
     val textStyles = remember(typography) {

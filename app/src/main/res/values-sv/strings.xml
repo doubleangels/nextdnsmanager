@@ -546,4 +546,14 @@
     <string name="chart_show_table">Visa som tabell</string>
     <string name="chart_hide_table">Dölj tabell</string>
     <string name="chart_interval">Tid</string>
+    <string name="notifications">Aviseringar</string>
+    <string name="notifications_on">Tillåtna. Appen kan visa aviseringar på den här enheten.</string>
+    <string name="notifications_off">Av. Tryck för att tillåta aviseringar från appen.</string>
+    <string name="notification_channel">Varningar</string>
+    <string name="notification_channel_description">Varningar från NextDNS Manager, bara på den här enheten.</string>
+    <string name="overview_glance">I korthet</string>
+    <string name="overview_per_day">Dagligt snitt</string>
+    <string name="overview_per_hour">Snitt per timme</string>
+    <string name="overview_peak">Mest trafik</string>
+    <string name="overview_top_reason">Vanligaste blockeringsorsak</string>
 </resources>
