@@ -835,6 +835,7 @@ Notes from M24:
 - D7 (favicons always) had never been built. It was added after M24's first commit: log rows (status as a badge), list entries and Overview top domains show icons from `favicons.nextdns.io`, with monograms while loading and on failure. The service only accepts sizes 16, 32 and 48 and answers 404 for unknown sites. The privacy policy, the Data safety notes and ADR 0008 were updated in the same change. Store screenshots show monograms, because previews have no network.
 - Store screenshots come from `Store*` previews that put the real screens with sample data inside the shell, at 1079x2158 (phone, 8) and 1920x1200 (tablet, 3). `scripts/store-screenshots.sh` renders them and replaces the fastlane images. The old WebView screenshots, the 7-inch set and the TV banner were deleted. The feature graphic was a flat blue rectangle and now shows the icon, name and tagline. The store icon is 512x512, built from the launcher layers (it was 192x192, below Play's minimum).
 - Listing text and release notes were rewritten in all 17 store locales, from the same translations as the app. Like those, they need a native speaker's read before release.
+- The version is now 6.0.0 (code 300). The gap from 274 leaves 275 to 299 for the legacy branch's last releases in M25, since Play only accepts rising codes.
 - Section 10.7: the icon and graphics are an original shield, and the app bundles no NextDNS artwork, so nothing needs replacing.
 
 ### Stage 8. Launch and follow-up

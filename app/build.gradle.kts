@@ -13,8 +13,8 @@ android {
         applicationId = "com.doubleangels.nextdnsmanagement"
         minSdk = 33
         targetSdk = 37
-        versionCode = 274
-        versionName = "5.5.25"
+        versionCode = 300
+        versionName = "6.0.0"
         // Replaces the API with a fake profile directory, so UI tests need no key or network.
         testInstrumentationRunner = "com.doubleangels.nextdnsmanagement.TestRunner"
         // The Sentry project of the legacy app. A DSN only allows sending events, so it is not a secret.

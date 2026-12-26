@@ -90,7 +90,7 @@ IARC questionnaire, category **Utility, Productivity, Communication or Other**.
 1. Publish the text of [PRIVACY_POLICY.md](PRIVACY_POLICY.md) at the privacy policy URL and set its date.
 2. In the Sentry project settings, turn on **Prevent storing of IP addresses** and keep the server-side data scrubber on. The app already sends no user or device data, and this closes the one gap the policy mentions.
 3. Fill in the Data safety form with the table above and submit it with the release.
-4. Bump `versionName` and `versionCode` for the release.
+4. Check the version. The rewrite starts at 6.0.0 (version code 300). Codes 275 to 299 are left for the legacy branch's final releases (M25), which must ship first and stay below the rewrite.
 5. Run `scripts/store-screenshots.sh` if any screen changed since the last run, and commit the result.
 6. Check the listing preview in the Console for each locale with a long title or description, such as German and Finnish.
 7. Read the release notes against [REWRITE_PLAN.md](REWRITE_PLAN.md) section 10.1, so users moving from the old app learn that they need an API key and that app lock and crash reports were reset.
