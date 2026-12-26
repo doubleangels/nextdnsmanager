@@ -78,6 +78,7 @@ private val loaded = Overview(
         Breakdown.Companies to Section.Ready(listOf(row("others", 17_000), row("google", 8_400), row("apple", 3_900), row("meta", 2_150))),
     ),
     series = Section.Ready(series),
+    previous = Section.Ready(listOf(row("default", 23_900), row("blocked", 6_620), row("allowed", 300))),
 )
 
 @Composable

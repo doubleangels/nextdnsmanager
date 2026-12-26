@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.runtime.Composable
@@ -118,12 +119,18 @@ internal fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pic
         }
         if (picking) {
             val byId = (ui.catalog as? Section.Ready)?.value.orEmpty().associateBy { it.id }
+            val resources = LocalResources.current
             CatalogPicker(
                 title = stringResource(R.string.privacy_blocklists_add),
                 searchLabel = stringResource(R.string.privacy_blocklists_search),
                 catalog = ui.catalog.mapItems { list ->
                     val name = CatalogNames.blocklist(list.id, list.name)
-                    PickerItem(list.id, name, supporting = list.description, searchText = "$name ${list.description.orEmpty()}")
+                    // Size and freshness help pick between lists that look alike.
+                    val meta = listOfNotNull(
+                        list.entries?.let { resources.getQuantityString(R.plurals.privacy_entries, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), numbers.format(it)) },
+                        list.updatedOn?.let { resources.getString(R.string.privacy_updated, dates.format(it)) },
+                    ).joinToString(" · ").ifEmpty { null }
+                    PickerItem(list.id, name, supporting = list.description, searchText = "$name ${list.description.orEmpty()}", meta = meta)
                 },
                 selected = privacy.blocklists.map { it.id }.toSet(),
                 onToggle = { id, on -> byId[id]?.let { actions.setBlocklist(it, on) } },

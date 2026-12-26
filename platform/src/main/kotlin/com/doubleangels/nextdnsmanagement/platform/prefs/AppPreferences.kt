@@ -68,6 +68,69 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(NOTIFICATIONS_ASKED, false)
         set(value) = prefs.edit().putBoolean(NOTIFICATIONS_ASKED, value).apply()
 
+    /** Summary notification: Off, Daily or Weekly (`SummaryFrequency` names). */
+    public var summaryFrequency: String?
+        get() = prefs.getString(SUMMARY_FREQUENCY, null)
+        set(value) = prefs.edit().putString(SUMMARY_FREQUENCY, value).apply()
+
+    /** When the last summary was posted, in epoch milliseconds, or 0. */
+    public var lastSummaryAt: Long
+        get() = prefs.getLong(LAST_SUMMARY_AT, 0L)
+        set(value) = prefs.edit().putLong(LAST_SUMMARY_AT, value).apply()
+
+    /** Domains that post a notification when queried. */
+    public var watchedDomains: Set<String>
+        get() = prefs.getStringSet(WATCHED_DOMAINS, null).orEmpty().toSortedSet()
+        set(value) = prefs.edit().putStringSet(WATCHED_DOMAINS, value.toSet()).apply()
+
+    /** The newest log time already checked for watched domains, in epoch milliseconds, or 0. */
+    public var lastWatchCheck: Long
+        get() = prefs.getLong(LAST_WATCH_CHECK, 0L)
+        set(value) = prefs.edit().putLong(LAST_WATCH_CHECK, value).apply()
+
+    /** Notify when Private DNS stops using the selected profile. */
+    public var privateDnsAlert: Boolean
+        get() = prefs.getBoolean(PRIVATE_DNS_ALERT, false)
+        set(value) = prefs.edit().putBoolean(PRIVATE_DNS_ALERT, value).apply()
+
+    /** Whether Private DNS used the selected profile at the last check, so an alert fires once per change. */
+    public var privateDnsWasOn: Boolean
+        get() = prefs.getBoolean(PRIVATE_DNS_WAS_ON, false)
+        set(value) = prefs.edit().putBoolean(PRIVATE_DNS_WAS_ON, value).apply()
+
+    /** Domains allowed for a while, as `TemporaryAllow.encode` lines. */
+    public var temporaryAllows: Set<String>
+        get() = prefs.getStringSet(TEMPORARY_ALLOWS, null).orEmpty().toSet()
+        set(value) = prefs.edit().putStringSet(TEMPORARY_ALLOWS, value.toSet()).apply()
+
+    /** Named log filters, as `SavedFilters.encode` JSON. */
+    public var savedLogFilters: String?
+        get() = prefs.getString(SAVED_LOG_FILTERS, null)
+        set(value) = prefs.edit().putString(SAVED_LOG_FILTERS, value).apply()
+
+    /** Today's counts for the statistics widget: total, blocked and when they were read. -1 until first read. */
+    public var statsTotal: Long
+        get() = prefs.getLong(STATS_TOTAL, -1L)
+        set(value) = prefs.edit().putLong(STATS_TOTAL, value).apply()
+
+    public var statsBlocked: Long
+        get() = prefs.getLong(STATS_BLOCKED, -1L)
+        set(value) = prefs.edit().putLong(STATS_BLOCKED, value).apply()
+
+    public var statsUpdatedAt: Long
+        get() = prefs.getLong(STATS_UPDATED_AT, 0L)
+        set(value) = prefs.edit().putLong(STATS_UPDATED_AT, value).apply()
+
+    /** Forgets the alerts, saved filters and widget numbers, for sign out and wipe. */
+    public fun clearAlerts() {
+        prefs.edit().apply {
+            listOf(
+                SUMMARY_FREQUENCY, LAST_SUMMARY_AT, WATCHED_DOMAINS, LAST_WATCH_CHECK, PRIVATE_DNS_ALERT, PRIVATE_DNS_WAS_ON,
+                TEMPORARY_ALLOWS, SAVED_LOG_FILTERS, STATS_TOTAL, STATS_BLOCKED, STATS_UPDATED_AT,
+            ).forEach(::remove)
+        }.apply()
+    }
+
     /** Crash reports are sent only after the user turns this on (section 7.1). */
     public var crashReports: Boolean
         get() = prefs.getBoolean(CRASH_REPORTS, false)
@@ -91,5 +154,16 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val WIDGET_NAMES = "widgetShowsNames"
         private const val CRASH_REPORTS = "crashReports"
         private const val NOTIFICATIONS_ASKED = "notificationsAsked"
+        private const val SUMMARY_FREQUENCY = "summaryFrequency"
+        private const val LAST_SUMMARY_AT = "lastSummaryAt"
+        private const val WATCHED_DOMAINS = "watchedDomains"
+        private const val LAST_WATCH_CHECK = "lastWatchCheck"
+        private const val PRIVATE_DNS_ALERT = "privateDnsAlert"
+        private const val PRIVATE_DNS_WAS_ON = "privateDnsWasOn"
+        private const val TEMPORARY_ALLOWS = "temporaryAllows"
+        private const val SAVED_LOG_FILTERS = "savedLogFilters"
+        private const val STATS_TOTAL = "statsTotal"
+        private const val STATS_BLOCKED = "statsBlocked"
+        private const val STATS_UPDATED_AT = "statsUpdatedAt"
     }
 }

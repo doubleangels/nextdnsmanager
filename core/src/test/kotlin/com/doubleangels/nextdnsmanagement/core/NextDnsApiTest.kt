@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.core
 
+import com.doubleangels.nextdnsmanagement.core.api.CopySection
 import com.doubleangels.nextdnsmanagement.core.api.AnalyticsMetric
 import com.doubleangels.nextdnsmanagement.core.api.AnalyticsQuery
 import com.doubleangels.nextdnsmanagement.core.api.ApiProfileDirectory
@@ -569,6 +570,46 @@ class NextDnsApiTest {
         assertTrue(services.all { it.jsonObject.keys.all { k -> k in setOf("id", "active", "recreation") } })
         assertTrue(body["security"]!!.jsonObject["tlds"]!!.jsonArray.all { it.jsonObject.keys == setOf("id") })
         repeat(rewrites.size) { assertEquals("POST /profiles/new123/rewrites", taken().line()) }
+    }
+
+    @Test
+    fun copySectionsPatchesEachSectionAndSyncsTldsAndRewrites() {
+        val source = """{"data":{"id":"abc123","name":"Home",
+            "security":{"cryptojacking":true,"tlds":[{"id":"zip"},{"id":"mov"}]},
+            "privacy":{"blocklists":[{"id":"oisd","name":"OISD","entries":5}]},
+            "denylist":[{"id":"bad.example","active":true}],
+            "settings":{"web3":true,"logs":{"enabled":true,"location":"eu","retention":86400}},
+            "rewrites":[{"id":"1","name":"r.example","type":"A","content":"192.0.2.1"}]}}"""
+        respond(200, source)
+        respond(204) // security
+        respond(204) // privacy
+        respond(204) // denylist
+        respond(204) // settings
+        respond(200, """{"data":{"threatIntelligenceFeeds":true,"tlds":[{"id":"zip"},{"id":"xyz"}]}}""")
+        respond(204) // remove xyz
+        respond(204) // add mov
+        respond(200, """{"data":[{"id":"old","name":"o.example","type":"A","content":"192.0.2.9"}]}""")
+        respond(204) // remove old rewrite
+        respond(400, """{"errors":[{"code":"invalid"}]}""") // add rewrite refused
+        val sections = setOf(CopySection.Security, CopySection.Privacy, CopySection.Denylist, CopySection.Settings, CopySection.Rewrites)
+        val result = run { api.copySections(p, ProfileId.parse("def456").valueOrNull()!!, sections) }
+        assertEquals(1, result.failed)
+        assertEquals("GET /profiles/abc123", taken().line())
+        val security = taken()
+        assertEquals("PATCH /profiles/def456", security.line())
+        assertEquals("""{"security":{"cryptojacking":true}}""", security.body!!.utf8())
+        assertEquals("""{"privacy":{"blocklists":[{"id":"oisd"}]}}""", taken().body!!.utf8())
+        assertEquals("""{"denylist":[{"id":"bad.example","active":true}]}""", taken().body!!.utf8())
+        assertEquals("""{"settings":{"web3":true,"logs":{"enabled":true,"retention":86400}}}""", taken().body!!.utf8())
+        assertEquals("GET /profiles/def456/security", taken().line())
+        assertEquals("DELETE /profiles/def456/security/tlds/xyz", taken().line())
+        assertEquals("POST /profiles/def456/security/tlds", taken().line())
+        assertEquals("GET /profiles/def456/rewrites", taken().line())
+        assertEquals("DELETE /profiles/def456/rewrites/old", taken().line())
+        assertEquals("POST /profiles/def456/rewrites", taken().line())
+
+        respond(404, """{"errors":[{"code":"notFound"}]}""")
+        assertTrue(fail { api.copySections(p, p, sections) } is AppError.NotFound)
     }
 
     @Test

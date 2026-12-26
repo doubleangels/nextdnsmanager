@@ -29,6 +29,8 @@ open class NextDnsApplication : Application() {
         }
         graph.session.start()
         registerActivityLifecycleCallbacks(Foreground())
+        // Starts or stops the background check to match the alert settings and widgets.
+        runCatching { com.doubleangels.nextdnsmanagement.alerts.Alerts.sync(this, graph) }
     }
 
     /** UI tests override this to put a fake profile directory in place of the API. */

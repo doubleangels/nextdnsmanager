@@ -2,6 +2,15 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.filled.Bookmark
+import com.doubleangels.nextdnsmanagement.core.logs.SavedFilter
+import com.doubleangels.nextdnsmanagement.domains.DomainActionButtons
+import com.doubleangels.nextdnsmanagement.domains.DomainActions
+import com.doubleangels.nextdnsmanagement.domains.domainOutcomeText
 import android.provider.DocumentsContract
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -127,7 +136,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /** What the Logs screen can ask for. Defaults do nothing, so previews implement none. */
-interface LogsActions {
+interface LogsActions : DomainActions {
     fun setSearch(text: String) {}
     fun setFilter(change: (LogFilter) -> LogFilter) {}
     fun refresh() {}
@@ -135,7 +144,6 @@ interface LogsActions {
     fun setLive(on: Boolean) {}
     fun setAbsoluteTime(absolute: Boolean) {}
     fun loadTracker(id: String) {}
-    fun addTo(kind: ListKind, domain: String) {}
 
     /** Asks for confirmation, and authentication when app lock is on, then clears. */
     fun clearLogs() {}
@@ -144,6 +152,9 @@ interface LogsActions {
     fun download() {}
     fun messageShown(id: Long) {}
     fun openUrl(url: String) {}
+    fun applySaved(saved: SavedFilter) {}
+    fun saveFilter(name: String) {}
+    fun deleteFilter(name: String) {}
 }
 
 /**
@@ -186,10 +197,16 @@ fun LogsRoute(
             override fun setAbsoluteTime(absolute: Boolean) = model.setAbsoluteTime(absolute)
             override fun loadTracker(id: String) = model.loadTracker(id)
             override fun addTo(kind: ListKind, domain: String) = model.addTo(kind, domain)
+            override fun allowFor(domain: String) = model.allowFor(domain)
+            override fun toggleWatch(domain: String) = model.toggleWatch(domain)
+            override fun isWatched(domain: String) = graph.domainOps.watched(domain)
             override fun clearLogs() = reauthenticate(R.string.logs_clear) { model.clearLogs() }
             override fun download() = save.launch(fileName)
             override fun messageShown(id: Long) = model.messageShown(id)
             override fun openUrl(url: String) = uriHandler.openUri(url)
+            override fun applySaved(saved: SavedFilter) = model.applySaved(saved)
+            override fun saveFilter(name: String) = model.saveFilter(name)
+            override fun deleteFilter(name: String) = model.deleteFilter(name)
         }
     }
     LogsScreen(state, actions, modifier)
@@ -268,6 +285,7 @@ private fun messageText(message: LogsMessage): String = when (message) {
     is LogsMessage.Cleared -> stringResource(R.string.logs_cleared)
     is LogsMessage.Saved -> stringResource(R.string.logs_saved)
     is LogsMessage.Failed -> errorMessage(message.error)
+    is LogsMessage.Domain -> domainOutcomeText(message.outcome)
 }
 
 // ---- List pane ----
@@ -373,6 +391,7 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
+            SavedFiltersChip(state, actions)
             val live = state.feed.live
             val liveOn = live != LiveState.Off && live !is LiveState.Stopped
             FilterChip(
@@ -397,6 +416,64 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
                 leadingIcon = if (filter.raw) { { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(18.dp)) } } else null,
             )
         }
+    }
+}
+
+/** Named filters: apply one, save the one on screen, or delete one. */
+@Composable
+private fun SavedFiltersChip(state: LogsUiState, actions: LogsActions) {
+    var open by remember { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val current = state.feed.filter.copy(search = state.search)
+    val applied = state.savedFilters.firstOrNull { it.filter == current && current != LogFilter() }
+    Box {
+        FilterChip(
+            selected = applied != null,
+            onClick = { open = true },
+            label = { Text(applied?.name ?: stringResource(R.string.logs_saved_filters)) },
+            leadingIcon = {
+                Icon(if (applied != null) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = null, Modifier.size(18.dp))
+            },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            state.savedFilters.forEach { saved ->
+                DropdownMenuItem(
+                    text = { Text(saved.name) },
+                    onClick = { open = false; actions.applySaved(saved) },
+                    trailingIcon = {
+                        IconButton(onClick = { actions.deleteFilter(saved.name) }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.logs_saved_delete, saved.name))
+                        }
+                    },
+                )
+            }
+            if (state.savedFilters.isNotEmpty()) HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.logs_saved_add)) },
+                leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
+                enabled = current != LogFilter(),
+                onClick = { open = false; naming = true },
+            )
+        }
+    }
+    if (naming) {
+        var name by rememberSaveable { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { naming = false },
+            title = { Text(stringResource(R.string.logs_saved_add)) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(40) },
+                    label = { Text(stringResource(R.string.logs_saved_name)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = name.isNotBlank(), onClick = { naming = false; actions.saveFilter(name) }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { naming = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 
@@ -637,17 +714,8 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
         Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
         entry.tracker?.let { id -> TrackerCard(id, state.trackers[id] ?: Section.Loading, actions) }
         HorizontalDivider()
-        // Only editors and owners can change lists. Viewers see the details only.
-        if (canEdit) {
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { actions.addTo(ListKind.Allowlist, entry.domain) }) {
-                    Text(stringResource(R.string.logs_add_allowlist))
-                }
-                FilledTonalButton(onClick = { actions.addTo(ListKind.Denylist, entry.domain) }) {
-                    Text(stringResource(R.string.logs_add_denylist))
-                }
-            }
-        }
+        // Block and Allow need edit rights. Watch and Copy stay on this device, so viewers get them too.
+        DomainActionButtons(entry.domain, actions)
     }
 }
 

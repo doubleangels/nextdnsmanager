@@ -97,8 +97,11 @@ class OverviewLoaderTest {
         val overview = emissions.last()
         assertEquals(Overview.Loading, emissions.first())
         assertTrue(overview.settled)
-        assertEquals(Breakdown.entries.size + 2, emissions.size)
-        assertEquals(Breakdown.entries.size + 1, requests.size)
+        // Every breakdown, the series and the previous period's totals.
+        assertEquals(Breakdown.entries.size + 3, emissions.size)
+        assertEquals(Breakdown.entries.size + 2, requests.size)
+        assertTrue(requestFor("status", "from=-14d", "to=-7d") != null)
+        assertEquals(mapOf("default" to 6L, "blocked" to 3L), overview.previousTotals)
         assertTrue("at most four requests at once, saw ${maxInFlight.get()}", maxInFlight.get() <= 4)
         assertTrue("requests ran in parallel", maxInFlight.get() > 1)
         Breakdown.entries.forEach { assertTrue("$it loaded", overview[it] is Section.Ready) }

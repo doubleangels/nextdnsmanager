@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.core.api.CopySection
+import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import androidx.lifecycle.ViewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
@@ -28,6 +30,7 @@ sealed interface OpsOutcome {
     data class Renamed(override val id: Long) : OpsOutcome
     data class Deleted(override val id: Long, val name: String) : OpsOutcome
     data class DataCleared(override val id: Long) : OpsOutcome
+    data class Copied(override val id: Long, val target: String, val failed: Int) : OpsOutcome
     data class Failed(override val id: Long, val error: AppError) : OpsOutcome
     data class BackedUp(override val id: Long) : OpsOutcome
     data class Restored(override val id: Long, val name: String, val rewritesMissing: Int) : OpsOutcome
@@ -75,6 +78,14 @@ class ProfileOpsViewModel(private val graph: AppGraph) : ViewModel() {
                 graph.session.reloadProfiles()
                 OpsOutcome.Renamed(ids.incrementAndGet())
             }
+            is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
+        }
+    }
+
+    /** Copies [sections] of [source] onto [target], replacing what [target] had there. */
+    fun copySections(source: ProfileId, target: ProfileSummary, sections: Set<CopySection>) = run { api ->
+        when (val r = api.copySections(source, target.id, sections)) {
+            is ApiResult.Success -> OpsOutcome.Copied(ids.incrementAndGet(), target.name, r.value.failed)
             is ApiResult.Failure -> OpsOutcome.Failed(ids.incrementAndGet(), r.error)
         }
     }

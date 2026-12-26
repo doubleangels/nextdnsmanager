@@ -562,4 +562,96 @@
     <string name="settings_clear_data_body">このプロファイルで記録されたクエリを削除します。</string>
     <string name="settings_clear_data_action">消去</string>
     <string name="settings_data_cleared">クエリデータを消去しました。</string>
+    <string name="alerts">アラート</string>
+    <string name="alerts_summary">サマリー</string>
+    <string name="alerts_summary_off">オフ</string>
+    <string name="alerts_summary_daily">毎日</string>
+    <string name="alerts_summary_weekly">毎週</string>
+    <string name="alerts_private_dns">プライベートDNSアラート</string>
+    <string name="alerts_private_dns_summary">プライベートDNSがこのプロファイルを使わなくなったら通知します。</string>
+    <string name="alerts_watched">監視中のドメイン</string>
+    <string name="alerts_watched_empty">ログや概要からドメインを監視すると、問い合わせがあったときに通知されます。</string>
+    <string name="alerts_unwatch">%1$sの監視をやめる</string>
+    <string name="alerts_need_unlock">アプリのロックがオンのときは、サマリーと監視中のドメインはアプリのロックを解除するまで待機します。</string>
+    <string name="alert_allow_ended_title">許可が終了しました</string>
+    <string name="alert_allow_ended">%1$sは許可されなくなりました。</string>
+    <string name="alert_watch_title">%1$sが問い合わせられました</string>
+    <plurals name="alert_watch_body">
+        <item quantity="other">前回の確認以降、%1$s件のクエリ。</item>
+    </plurals>
+    <plurals name="alert_watch_body_devices">
+        <item quantity="other">%2$sから%1$s件のクエリ。</item>
+    </plurals>
+    <string name="alert_summary_daily">NextDNSでの1日</string>
+    <string name="alert_summary_weekly">NextDNSでの1週間</string>
+    <string name="alert_summary_body">%1$s件のクエリ、%2$s件をブロック（%3$s）。</string>
+    <string name="alert_dns_title">プライベートDNSが変更されました</string>
+    <string name="alert_dns_off">プライベートDNSがオフです。このデバイスはNextDNSを使っていません。</string>
+    <string name="alert_dns_other">プライベートDNSが別のNextDNSプロファイルを指しています。</string>
+    <string name="alert_dns_failing">プライベートDNSはこのプロファイルに設定されていますが、このネットワークでは機能していません。</string>
+    <string name="alert_dns_elsewhere">プライベートDNSがNextDNS以外のサーバーを指しています。</string>
+    <string name="widget_stats_title">過去24時間</string>
+    <string name="widget_stats_description">選択したプロファイルのクエリとブロック率</string>
+    <string name="widget_stats_empty">アプリを開いて読み込み</string>
+    <string name="widget_stats_blocked">%1$s件ブロック · %2$s</string>
+    <string name="widget_stats_updated">%1$sに更新</string>
+    <string name="domain_allow_for">%1$d分間許可</string>
+    <string name="domain_watch">監視</string>
+    <string name="domain_copy">コピー</string>
+    <string name="domain_allowed_for">%1$sを%2$s許可しました。</string>
+    <string name="domain_watching">%1$sが問い合わせられると通知されます。</string>
+    <string name="domain_unwatched">%1$sの監視をやめました。</string>
+    <string name="overview_cached">%1$sに保存したデータです。更新中…</string>
+    <string name="overview_country_domains">この国のサーバーが応答したドメインです。タップすると操作を選べます。</string>
+    <string name="overview_change_queries">クエリ</string>
+    <string name="overview_change_blocked">ブロック</string>
+    <string name="overview_change_up">%1$sは前の期間より%2$s増加</string>
+    <string name="overview_change_down">%1$sは前の期間より%2$s減少</string>
+    <plurals name="lists_add_many">
+        <item quantity="other">%1$d件のドメインを追加</item>
+    </plurals>
+    <plurals name="lists_bulk_added">
+        <item quantity="other">%1$d件のドメインを追加しました。</item>
+    </plurals>
+    <plurals name="lists_bulk_listed">
+        <item quantity="other">%1$d件はすでにリストにありました。</item>
+    </plurals>
+    <plurals name="lists_bulk_rejected">
+        <item quantity="other">%1$d行はドメインではありませんでした。</item>
+    </plurals>
+    <string name="lists_hint_wildcard">*.は不要です。エントリはすべてのサブドメインに適用されます。</string>
+    <string name="lists_hint_pattern">リストにはパターンではなくドメインを入力します。エントリはすべてのサブドメインに適用されます。</string>
+    <string name="lists_sort_newest">新しい順</string>
+    <string name="lists_sort_name">名前順</string>
+    <string name="lists_show_all">すべて</string>
+    <string name="lists_show_on">オン</string>
+    <string name="lists_show_off">オフ</string>
+    <string name="lists_more">%1$sのその他のオプション</string>
+    <string name="lists_export">テキストとしてエクスポート</string>
+    <string name="lists_import">テキストからインポート</string>
+    <string name="hub_search">設定を検索</string>
+    <string name="hub_search_clear">検索をクリア</string>
+    <string name="hub_search_none">一致する設定はありません。</string>
+    <string name="logs_saved_filters">保存済み</string>
+    <string name="logs_saved_add">このフィルタを保存</string>
+    <string name="logs_saved_name">名前</string>
+    <string name="logs_saved_delete">%1$sを削除</string>
+    <string name="settings_copy_to">プロファイルにコピー</string>
+    <string name="settings_copy_body">選んだ項目で、もう一方のプロファイルの同じ項目を置き換えます。名前、ログ、メンバーは変わりません。</string>
+    <string name="settings_copy_target">コピー先</string>
+    <string name="settings_copy_parts">コピーする項目</string>
+    <string name="settings_copy_action">コピー</string>
+    <string name="settings_copied">%1$sにコピーしました。</string>
+    <plurals name="settings_copied_failed">
+        <item quantity="other">%1$sにコピーしましたが、%2$d件の変更が拒否されました。</item>
+    </plurals>
+    <string name="report_title">NextDNSレポート</string>
+    <string name="report_vs_previous">前の期間比</string>
+    <string name="report_blocked">%1$s件ブロック · %2$s</string>
+    <string name="report_footer">NextDNS Managerで作成</string>
+    <string name="report_share">レポートを共有</string>
+    <string name="report_range_day">過去24時間</string>
+    <string name="report_range_week">過去7日間</string>
+    <string name="report_range_month">過去30日間</string>
+    <string name="report_range_quarter">過去90日間</string>
 </resources>

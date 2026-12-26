@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the shared report image is offered to other apps, from its own cache folder. -->
+<paths>
+    <cache-path name="reports" path="reports/" />
+</paths>

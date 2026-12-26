@@ -38,14 +38,15 @@ It runs on Android 13 or later.
 
 ## Features
 
-- **Overview.** Queries over time, top domains, block reasons, devices, protocols, query types, destination countries and Big Tech traffic, for any date range and device. Every chart can be read as a table.
-- **Logs.** Live or paged query logs with search, status filters, tracker details and CSV download. Block or allow a domain straight from a log entry.
-- **Filtering.** The NextDNS blocklists the profile uses, and the denylist and allowlist with search, undo and validation of every domain. A Profile tab opens protection, setup and settings.
+- **Overview.** Queries over time, top domains, block reasons, devices, protocols, query types, a country heat map and Big Tech traffic, for any date range and device, compared with the period before. Tap a domain to block, allow, allow for 15 minutes or watch it, tap a device to filter by it, and share a report picture. The last Overview shows at once while new numbers load.
+- **Logs.** Live or paged query logs with search, status filters, saved filters, tracker details and CSV download. Block, allow, allow for 15 minutes or watch a domain straight from a log entry.
+- **Filtering.** The NextDNS blocklists the profile uses, with entry counts and update dates, and the denylist and allowlist with search, sorting, bulk paste, text import and export, undo and validation of every domain. Swipe between lists. A Profile tab opens protection, setup and settings, with a search across every setting.
 - **Security, privacy and parental control.** Every NextDNS protection, blocklists, native tracking protection, blocked TLDs, apps, categories and recreation time.
 - **Setup.** Shows whether Private DNS on this phone uses your profile and works, with the hostname, endpoints, linked IP and DDNS.
-- **Settings.** Logs and retention, block page, performance, rewrites, sharing, and duplicating, creating, backing up, restoring and deleting profiles.
+- **Settings.** Logs and retention, block page, performance, rewrites, sharing, and duplicating, creating, backing up, restoring and deleting profiles. Copy any part of a profile onto another one.
 - **Several accounts.** Add any number of NextDNS accounts, each with its own API key, and switch from the top bar.
-- **Home screen extras.** A profile widget, a Private DNS settings widget and shortcuts to any screen of any profile.
+- **Home screen extras.** A profile widget, a statistics widget, a Private DNS settings widget and shortcuts to any screen of any profile.
+- **Alerts.** A daily or weekly summary, a notification when a watched domain is queried, and a warning when Private DNS stops using your profile.
 - **Share to block.** Share a link from any app to block or allow its domain.
 - **Private by design.** API keys are encrypted with a hardware-backed key. App lock uses your fingerprint, face or screen lock. Crash reports are off by default.
 - Material You, dark theme, tablet and foldable layouts, TalkBack support, large fonts and 14 languages.
@@ -98,7 +99,7 @@ Sign in at [my.nextdns.io](https://my.nextdns.io), open **Account** and scroll t
 The app has no server. Your API key and your data go only between your phone and NextDNS.
 
 - The key is encrypted with an AES-256 key held in your phone's secure hardware. It never leaves the phone except to `api.nextdns.io`, and the app attaches it to no other host.
-- Logs and statistics are held in memory and are never written to disk, except when you download logs to a file yourself.
+- Logs are held in memory and never written to disk, except when you download them yourself. The last Overview is kept in the app's private storage only while app lock is off, so it shows at once next time.
 - With app lock on, the app asks for your fingerprint, face or screen lock when it opens and again before deleting a profile, clearing logs, changing the log location or signing out.
 - The code is open, so anyone can check this. [SECURITY.md](SECURITY.md) has the full model.
 

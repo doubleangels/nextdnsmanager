@@ -1,5 +1,15 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import com.doubleangels.nextdnsmanagement.R
 import com.doubleangels.nextdnsmanagement.profile.GroupHeading
 import androidx.compose.foundation.clickable
@@ -33,6 +43,47 @@ import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
 fun ProfileHub(onOpen: (ProfileSection) -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(top = 8.dp, bottom = 24.dp)) {
+            var query by rememberSaveable { mutableStateOf("") }
+            val resources = LocalResources.current
+            val results = remember(query, resources) { searchSettings(query) { resources.getString(it) } }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.hub_search)) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.hub_search_clear)) }
+                    }
+                },
+                singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            if (query.isNotBlank()) {
+                if (results.isEmpty()) {
+                    Text(
+                        stringResource(R.string.hub_search_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                    )
+                } else {
+                    ListGroup {
+                        results.forEach { entry ->
+                            ListItem(
+                                supportingContent = {
+                                    Text(listOfNotNull(stringResource(entry.section.label), entry.group?.let { stringResource(it) }).joinToString(" › "))
+                                },
+                                leadingContent = { Icon(entry.section.icon, contentDescription = null) },
+                                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                                modifier = Modifier.clickable { onOpen(entry.section) },
+                            ) { Text(stringResource(entry.title)) }
+                        }
+                    }
+                }
+                return@Column
+            }
             // What the profile blocks first, then how devices connect and the profile's own settings.
             listOf(
                 R.string.hub_protection to listOf(ProfileSection.Security, ProfileSection.Privacy, ProfileSection.ParentalControl),

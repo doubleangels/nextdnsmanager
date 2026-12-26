@@ -21,10 +21,12 @@ You paste an API key so the app can act on your NextDNS account. The key is encr
 
 ### Your NextDNS data
 
-Your profiles, settings, statistics, query logs, lists and members come from NextDNS and are shown in the app. Changes you make are sent to NextDNS. This data stays in the phone's memory while the app runs and is not written to storage, with two exceptions that you start yourself.
+Your profiles, settings, statistics, query logs, lists and members come from NextDNS and are shown in the app. Changes you make are sent to NextDNS. This data stays in the phone's memory while the app runs, with these exceptions.
 
-- **Log downloads and profile backups** are saved as files where you choose, through Android's "Save as" dialog.
+- **Log downloads, list exports, profile backups and report pictures** are saved or shared only when you ask, through Android's "Save as" dialog or share sheet. A shared report picture holds totals, a trend line and block reason names. It has no domains, devices, IP addresses or profile names.
 - **A small list of your profile names and IDs** is kept encrypted on the phone so the home screen widget and shortcuts work when the app is closed.
+- **The last Overview of each profile** is saved in the app's private storage so the screen shows numbers at once and refreshes after. It includes top domains, devices and client IP addresses. It is saved only while app lock is off, is deleted when you turn app lock on or sign out and wipe, and is excluded from backups.
+- **Alert settings** you choose (watched domains, the summary frequency, domains allowed for a limited time, saved log filters and the numbers shown by the statistics widget) are stored with the app's settings.
 
 How NextDNS handles your data is covered by the [NextDNS privacy policy](https://nextdns.io/privacy).
 
@@ -36,9 +38,11 @@ Next to domains, the app shows the site's icon from NextDNS's own icon service (
 
 The app stores its own settings on your phone, such as which account and profile you last used, app lock options and whether crash reports are on. They never leave the phone. Android device backups are turned off for the app.
 
-### Notifications
+### Notifications and background checks
 
 If you allow notifications, the app creates them on your phone. They are not sent from a server, and allowing them shares nothing with anyone.
+
+If you turn on an alert (a daily or weekly summary, a watched domain, the Private DNS alert, a domain allowed for 15 minutes) or place the statistics widget, the app checks every 15 minutes in the background. It asks the NextDNS API for what that alert needs, with your API key, exactly as when the app is open. Nothing goes anywhere else. While app lock is on, the key stays sealed, so these checks wait until you next unlock the app. The Private DNS alert reads only this phone's own settings and needs no request.
 
 ### Crash reports (optional)
 
@@ -74,8 +78,10 @@ Links such as the NextDNS test page, the certificate download, your NextDNS acco
 | Internet | To talk to NextDNS. |
 | View network connections | To show when you're offline and whether Private DNS on this phone uses NextDNS. |
 | Use biometric hardware | For app lock, which is optional. |
+| Show notifications | For alerts, only if you allow it. |
+| Run at startup, prevent the phone from sleeping | So Android's job scheduler can run the background checks above, only while one is turned on. |
 
-The app doesn't ask for location, contacts, storage, camera, microphone, phone or notification permissions.
+The app doesn't ask for location, contacts, storage, camera, microphone or phone permissions.
 
 ## Your choices
 

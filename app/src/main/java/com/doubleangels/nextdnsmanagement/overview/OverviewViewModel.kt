@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import com.doubleangels.nextdnsmanagement.core.api.ListKind
+import com.doubleangels.nextdnsmanagement.domains.DomainOutcome
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,7 +34,13 @@ data class OverviewUiState(
     /** True while a pull to refresh runs. The old values stay on screen meanwhile. */
     val refreshing: Boolean = false,
     val reason: ReasonDrillDown? = null,
+    /** Set while the numbers on screen are the saved ones from this time, until fresh ones load. */
+    val cachedAt: Instant? = null,
+    val message: OverviewMessage? = null,
 )
+
+/** A snackbar for a quick domain action. */
+data class OverviewMessage(val id: Long, val outcome: DomainOutcome)
 
 /**
  * Holds the Overview of the selected profile. It lives as long as the activity,
@@ -47,6 +57,8 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
 
     private var key: Key? = null
     private var loader: OverviewLoader? = null
+    private var api: NextDnsApi? = null
+    private var messages = 0L
     private var job: Job? = null
     private var reasonJob: Job? = null
     private var loadedAt = 0L
@@ -71,8 +83,12 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
         mutableState.value = OverviewUiState(filter = filter)
         key = next
         val api = NextDnsApi(graph.api, context.apiKey) { graph.session.reportKeyRejected(context.account) }
+        this.api = api
         loader = OverviewLoader(api)
-        load(keep = false)
+        // Saved numbers show at once for the default view, then the fresh ones replace them.
+        val cached = if (filter == OverviewFilter()) graph.overviewStore.read(context.account, profile) else null
+        if (cached != null) mutableState.update { it.copy(overview = cached.overview, cachedAt = cached.savedAt) }
+        load(keep = cached != null)
     }
 
     fun refresh() {
@@ -126,8 +142,39 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
                 mutableState.update { it.copy(overview = overview) }
             }
             loadedAt = SystemClock.elapsedRealtime()
-            mutableState.update { it.copy(refreshing = false) }
+            mutableState.update { it.copy(refreshing = false, cachedAt = null) }
+            saveCache(filter)
         }
+    }
+
+    /** Keeps the default view for next time. Not with app lock on: the lock is there to keep this data out of reach. */
+    private fun saveCache(filter: OverviewFilter) {
+        val key = key ?: return
+        if (filter != OverviewFilter() || graph.session.appLockEnabled) return
+        val overview = state.value.overview
+        if (!overview.settled) return
+        graph.scope.launch(Dispatchers.IO) { graph.overviewStore.write(key.account, key.profile, overview) }
+    }
+
+    fun addTo(kind: ListKind, domain: String) = domainAction { api, profile -> graph.domainOps.add(api, profile, kind, domain) }
+
+    fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
+
+    fun toggleWatch(domain: String) = post(graph.domainOps.toggleWatch(domain))
+
+    fun isWatched(domain: String): Boolean = graph.domainOps.watched(domain)
+
+    fun messageShown(id: Long) = mutableState.update { if (it.message?.id == id) it.copy(message = null) else it }
+
+    private fun domainAction(block: suspend (NextDnsApi, ProfileId) -> DomainOutcome) {
+        val profile = key?.profile ?: return
+        val api = api ?: return
+        graph.session.current?.scope?.launch { post(block(api, profile)) }
+    }
+
+    private fun post(outcome: DomainOutcome) {
+        messages++
+        mutableState.update { it.copy(message = OverviewMessage(messages, outcome)) }
     }
 
     private fun clear() {
@@ -135,6 +182,7 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
         reasonJob?.cancel()
         key = null
         loader = null
+        api = null
         loadedAt = 0L
         mutableState.value = OverviewUiState()
     }

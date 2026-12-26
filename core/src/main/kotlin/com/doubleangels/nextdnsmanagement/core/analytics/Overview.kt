@@ -30,17 +30,22 @@ public sealed interface TimeRange {
     public val to: String?
 
     public val intervalSeconds: Long
+
+    /** The same length of time just before this range, as API `from` and `to`, for comparisons. */
+    public val previous: Pair<String, String>
 }
 
 /** The ranges offered as segmented buttons, with the bucket sizes the old app used. */
-public enum class PresetRange(override val from: String, override val intervalSeconds: Long) : TimeRange {
-    Day("-24h", 3_600),
-    Week("-7d", 21_600),
-    Month("-30d", 86_400),
-    Quarter("-90d", 259_200),
+public enum class PresetRange(override val from: String, override val intervalSeconds: Long, private val earlier: String) : TimeRange {
+    Day("-24h", 3_600, "-48h"),
+    Week("-7d", 21_600, "-14d"),
+    Month("-30d", 86_400, "-60d"),
+    Quarter("-90d", 259_200, "-180d"),
     ;
 
     override val to: String? get() = null
+
+    override val previous: Pair<String, String> get() = earlier to from
 }
 
 /** A range picked in the date range picker. The bucket size keeps the chart at 60 points or fewer. */
@@ -51,6 +56,7 @@ public data class CustomRange(val start: Instant, val end: Instant) : TimeRange 
 
     override val from: String get() = start.toString()
     override val to: String get() = end.toString()
+    override val previous: Pair<String, String> get() = start.minus(Duration.between(start, end)).toString() to start.toString()
     override val intervalSeconds: Long
         get() {
             val span = Duration.between(start, end).seconds
@@ -123,12 +129,18 @@ private const val TOP = 10
 public data class Overview(
     val breakdowns: Map<Breakdown, Section<List<AnalyticsRow>>>,
     val series: Section<AnalyticsSeries>,
+    /** Queries by status in the period before, for comparison. Its failure stays quiet. */
+    val previous: Section<List<AnalyticsRow>> = Section.Loading,
 ) {
     public operator fun get(breakdown: Breakdown): Section<List<AnalyticsRow>> = breakdowns[breakdown] ?: Section.Loading
 
     /** Queries by status (`default`, `blocked`, `allowed`), when the status breakdown has loaded. */
     public val totals: Map<String, Long>?
         get() = this[Breakdown.Status].valueOrNull?.associate { it.key to it.queries }
+
+    /** [totals] for the period before, when loaded. */
+    public val previousTotals: Map<String, Long>?
+        get() = previous.valueOrNull?.associate { it.key to it.queries }
 
     /** True once no section is still loading. */
     public val settled: Boolean get() = series != Section.Loading && Breakdown.entries.all { this[it] != Section.Loading }
@@ -163,6 +175,12 @@ public class OverviewLoader(private val api: NextDnsApi, permits: Int = 4) {
             val query = AnalyticsQuery(from = filter.range.from, to = filter.range.to, device = filter.device)
             val result = limiter.withPermit { api.series(profile, AnalyticsMetric.Status, query, filter.range.intervalSeconds) }
             update { it.copy(series = result.toSection()) }
+        }
+        launch {
+            val (from, to) = filter.range.previous
+            val query = AnalyticsQuery(from = from, to = to, device = filter.device)
+            val section = limiter.withPermit { api.analytics(profile, AnalyticsMetric.Status, query) }.rows()
+            update { it.copy(previous = section) }
         }
         Breakdown.entries.forEach { breakdown ->
             launch {

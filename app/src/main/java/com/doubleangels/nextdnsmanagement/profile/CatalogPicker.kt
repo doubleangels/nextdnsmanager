@@ -41,7 +41,14 @@ import com.doubleangels.nextdnsmanagement.design.components.Skeleton
 import com.doubleangels.nextdnsmanagement.design.components.errorMessage
 
 /** How a picker shows one catalog item. */
-data class PickerItem(val id: String, val title: String, val supporting: String? = null, val searchText: String = title)
+data class PickerItem(
+    val id: String,
+    val title: String,
+    val supporting: String? = null,
+    val searchText: String = title,
+    /** A short fact line under [supporting], such as the entry count and last update of a blocklist. */
+    val meta: String? = null,
+)
 
 /**
  * A full-screen picker with search (section 9.3). Each tick adds or removes at
@@ -118,7 +125,18 @@ fun CatalogPicker(
 @Composable
 private fun PickerRow(item: PickerItem, checked: Boolean, onToggle: (String, Boolean) -> Unit) {
     ListItem(
-        supportingContent = item.supporting?.let { { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis) } },
+        supportingContent = if (item.supporting == null && item.meta == null) {
+            null
+        } else {
+            {
+                androidx.compose.foundation.layout.Column {
+                    item.supporting?.let { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                    item.meta?.let {
+                        Text(it, style = androidx.compose.material3.MaterialTheme.typography.labelMedium, color = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
+                    }
+                }
+            }
+        },
         trailingContent = { Checkbox(checked = checked, onCheckedChange = null) },
         modifier = Modifier
             .widthIn(max = 840.dp)

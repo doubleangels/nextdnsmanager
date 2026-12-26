@@ -1,5 +1,29 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import com.doubleangels.nextdnsmanagement.core.lists.ListText
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.annotation.StringRes
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.text.style.TextAlign
 import com.doubleangels.nextdnsmanagement.shell.LocalOpenSection
 import com.doubleangels.nextdnsmanagement.shell.ProfileSection
@@ -102,6 +126,16 @@ interface ListsActions {
     fun undo(removal: Removal) {}
     fun removalShown(id: Long) {}
     fun failureShown(kind: ListKind, id: Long) {}
+
+    /** Adds every domain in [text] at once. */
+    fun addAll(kind: ListKind, text: String): BulkResult? = null
+    fun bulkShown(id: Long) {}
+
+    /** Opens "Save as" for the list as a text file. */
+    fun export(kind: ListKind) {}
+
+    /** Opens a text file and adds the domains in it. */
+    fun import(kind: ListKind) {}
 }
 
 @Composable
@@ -112,8 +146,39 @@ fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, mod
         model.show(profile.id)
         onStopOrDispose { }
     }
-    val actions = remember(model) {
+    val context = LocalContext.current
+    var pending by rememberSaveable { mutableStateOf<ListKind?>(null) }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val kind = pending
+        pending = null
+        val text = kind?.let(model::exportText)
+        if (uri != null && text != null) {
+            runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } }
+        }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val kind = pending
+        pending = null
+        if (uri != null && kind != null) {
+            // A list file is small. Anything past 4 MB is not one, so it is cut off there.
+            val text = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { String(it.readNBytes(IMPORT_LIMIT)) }
+            }.getOrNull()
+            if (text != null) model.addAll(kind, text)
+        }
+    }
+    val actions = remember(model, profile.name) {
         object : ListsActions {
+            override fun addAll(kind: ListKind, text: String) = model.addAll(kind, text)
+            override fun bulkShown(id: Long) = model.bulkShown(id)
+            override fun export(kind: ListKind) {
+                pending = kind
+                save.launch("nextdns-${kind.wire}-${fileSafe(profile.name)}-${LocalDate.now()}.txt")
+            }
+            override fun import(kind: ListKind) {
+                pending = kind
+                open.launch(arrayOf("text/*"))
+            }
             override fun refresh(kind: ListKind) { model.refresh(kind) }
             override fun add(kind: ListKind, text: String) = model.add(kind, text)
             override fun setActive(kind: ListKind, domain: String, active: Boolean) = model.setActive(kind, domain, active)
@@ -125,6 +190,12 @@ fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, mod
     }
     ListsScreen(state, actions, modifier, blocklists = rememberBlocklists(graph, account, profile), onOpenSection = LocalOpenSection.current)
 }
+
+private const val IMPORT_LIMIT = 4 * 1024 * 1024
+
+/** A file name part from a profile name: letters, digits and dashes only. */
+private fun fileSafe(name: String): String =
+    name.lowercase().map { if (it.isLetterOrDigit()) it else '-' }.joinToString("").trim('-').take(40).ifEmpty { "profile" }
 
 /** The tabs of Filtering: the NextDNS blocklists the profile uses, its own two lists, then its settings. */
 enum class ListsTab(val kind: ListKind?) { Blocklists(null), Denylist(ListKind.Denylist), Allowlist(ListKind.Allowlist), Profile(null) }
@@ -175,16 +246,22 @@ fun ListsScreen(
                             }
                         }
                         else -> Column(Modifier.fillMaxSize()) {
-                            SecondaryTabRow(selectedTabIndex = listTabs.indexOf(list)) {
-                                listTabs.forEach { entry ->
+                            // Swipe between the three lists, or tap a tab. Rows of a list keep their own swipe to remove.
+                            val pager = rememberPagerState(initialPage = listTabs.indexOf(list)) { listTabs.size }
+                            val scope = rememberCoroutineScope()
+                            LaunchedEffect(pager.currentPage) { list = listTabs[pager.currentPage] }
+                            SecondaryTabRow(selectedTabIndex = pager.currentPage) {
+                                listTabs.forEachIndexed { index, entry ->
                                     Tab(
-                                        selected = list == entry,
-                                        onClick = { list = entry },
+                                        selected = pager.currentPage == index,
+                                        onClick = { scope.launch { pager.animateScrollToPage(index) } },
                                         text = { Text(tabLabel(entry, state, blocklists), maxLines = 2, textAlign = TextAlign.Center) },
                                     )
                                 }
                             }
-                            SlidingTabs(listTabs.indexOf(list)) { index -> TabContent(listTabs[index], state, actions, blocklists, onOpenSection) }
+                            HorizontalPager(pager, Modifier.fillMaxSize(), key = { listTabs[it] }) { index ->
+                                TabContent(listTabs[index], state, actions, blocklists, onOpenSection)
+                            }
                         }
                     }
                 }
@@ -249,6 +326,14 @@ private fun Messages(state: ListsUiState, actions: ListsActions, snackbar: Snack
             }
         }
     }
+    val bulk = state.bulk
+    val bulkText = bulk?.let { bulkMessage(it) }
+    LaunchedEffect(bulk?.id) {
+        if (bulk != null && bulkText != null) {
+            snackbar.showSnackbar(bulkText, duration = SnackbarDuration.Long)
+            actions.bulkShown(bulk.id)
+        }
+    }
     val removal = state.removal
     val removed = removal?.let { stringResource(R.string.lists_removed, displayDomain(it.entry.domain)) }
     val undo = stringResource(R.string.undo)
@@ -266,11 +351,26 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
     // One field both filters the list and adds to it, so a duplicate shows before it is added.
     var text by rememberSaveable(kind) { mutableStateOf("") }
     var error by remember(kind) { mutableStateOf<AddOutcome?>(null) }
+    var sort by rememberSaveable(kind) { mutableStateOf(ListSort.Newest) }
+    var show by rememberSaveable(kind) { mutableStateOf(ListShow.All) }
     val entries = list.shown.valueOrNull.orEmpty()
     val query = text.trim().lowercase()
-    val shown = if (query.isEmpty()) entries else entries.filter { query in it.domain || query in displayDomain(it.domain) }
+    // A paste of several domains adds them all at once.
+    val many = remember(text) { text.trim().let { t -> t.any { it == '\n' || it == ',' || it == ' ' } && ListText.parse(t).domains.size > 1 } }
+    val manyCount = if (many) ListText.parse(text).domains.size else 0
+    val hint = remember(text) { patternHint(text) }
+    val shown = remember(entries, query, sort, show, many) {
+        entries
+            .filter { if (many || query.isEmpty()) true else query in it.domain || query in displayDomain(it.domain) }
+            .filter { show == ListShow.All || it.active == (show == ListShow.On) }
+            .let { if (sort == ListSort.Name) it.sortedBy { e -> displayDomain(e.domain) } else it }
+    }
 
     fun submit() {
+        if (many) {
+            if (actions.addAll(kind, text) != null) text = ""
+            return
+        }
         val outcome = actions.add(kind, text)
         error = outcome.takeUnless { it == AddOutcome.Added }
         if (outcome == AddOutcome.Added) text = ""
@@ -300,7 +400,11 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                 supportingText = when (val e = error) {
                     is AddOutcome.Invalid -> ({ Text(validationMessage(e.error)) })
                     AddOutcome.AlreadyListed -> ({ Text(stringResource(R.string.error_duplicate)) })
-                    else -> null
+                    else -> when {
+                        many && canEdit -> ({ Text(pluralStringResource(R.plurals.lists_add_many, manyCount, manyCount)) })
+                        hint != null -> ({ Text(stringResource(hint)) })
+                        else -> null
+                    }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = if (canEdit) ImeAction.Done else ImeAction.Search),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
@@ -316,6 +420,7 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                 }
             }
         }
+        ListTools(kind, sort, show, canEdit, entries.isNotEmpty(), onSort = { sort = it }, onShow = { show = it }, actions = actions)
         AppPullToRefresh(isRefreshing = list.refreshing, onRefresh = { actions.refresh(kind) }, modifier = Modifier.weight(1f)) {
             when (val base = list.base) {
                 Section.Loading -> Skeleton(Modifier.fillMaxWidth().padding(16.dp), lines = 6)
@@ -411,3 +516,113 @@ private fun displayDomain(ascii: String): String =
             ascii
         }
     }
+
+enum class ListSort { Newest, Name }
+enum class ListShow { All, On, Off }
+
+/**
+ * NextDNS lists take plain domains, and each covers its subdomains. A leading `*.`
+ * is dropped when added, and pattern characters are not accepted, so say so while typing.
+ */
+@StringRes
+private fun patternHint(text: String): Int? {
+    val t = text.trim()
+    return when {
+        t.startsWith("*.") && '*' !in t.drop(2) -> R.string.lists_hint_wildcard
+        t.any { it in "*^$|()[]{}\\+?" } -> R.string.lists_hint_pattern
+        else -> null
+    }
+}
+
+@Composable
+private fun bulkMessage(result: BulkResult): String {
+    val parts = mutableListOf(pluralStringResource(R.plurals.lists_bulk_added, result.added, result.added))
+    if (result.alreadyListed > 0) parts += pluralStringResource(R.plurals.lists_bulk_listed, result.alreadyListed, result.alreadyListed)
+    if (result.rejected > 0) parts += pluralStringResource(R.plurals.lists_bulk_rejected, result.rejected, result.rejected)
+    return parts.joinToString(" ")
+}
+
+/** Sort, a filter on the state of entries, and export and import. */
+@Composable
+private fun ListTools(
+    kind: ListKind,
+    sort: ListSort,
+    show: ListShow,
+    canEdit: Boolean,
+    hasEntries: Boolean,
+    onSort: (ListSort) -> Unit,
+    onShow: (ListShow) -> Unit,
+    actions: ListsActions,
+) {
+    var sortOpen by remember { mutableStateOf(false) }
+    var showOpen by remember { mutableStateOf(false) }
+    var moreOpen by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+    ) {
+        Box {
+            FilterChip(
+                selected = sort != ListSort.Newest,
+                onClick = { sortOpen = true },
+                label = { Text(stringResource(if (sort == ListSort.Name) R.string.lists_sort_name else R.string.lists_sort_newest)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+            DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                ListSort.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (option == ListSort.Name) R.string.lists_sort_name else R.string.lists_sort_newest)) },
+                        onClick = { sortOpen = false; onSort(option) },
+                        trailingIcon = { if (option == sort) Icon(Icons.Outlined.Check, contentDescription = null) },
+                    )
+                }
+            }
+        }
+        Box {
+            FilterChip(
+                selected = show != ListShow.All,
+                onClick = { showOpen = true },
+                label = { Text(stringResource(show.label())) },
+                leadingIcon = { Icon(Icons.Outlined.FilterList, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+            DropdownMenu(expanded = showOpen, onDismissRequest = { showOpen = false }) {
+                ListShow.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(option.label())) },
+                        onClick = { showOpen = false; onShow(option) },
+                        trailingIcon = { if (option == show) Icon(Icons.Outlined.Check, contentDescription = null) },
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Box {
+            IconButton(onClick = { moreOpen = true }) {
+                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.lists_more, stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist else R.string.lists_allowlist)))
+            }
+            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.lists_export)) },
+                    leadingIcon = { Icon(Icons.Outlined.FileUpload, contentDescription = null) },
+                    enabled = hasEntries,
+                    onClick = { moreOpen = false; actions.export(kind) },
+                )
+                if (canEdit) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.lists_import)) },
+                        leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
+                        onClick = { moreOpen = false; actions.import(kind) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@StringRes
+private fun ListShow.label(): Int = when (this) {
+    ListShow.All -> R.string.lists_show_all
+    ListShow.On -> R.string.lists_show_on
+    ListShow.Off -> R.string.lists_show_off
+}

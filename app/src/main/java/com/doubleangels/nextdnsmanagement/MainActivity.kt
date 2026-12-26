@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.alerts.Alerts
+import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
+import com.doubleangels.nextdnsmanagement.core.setup.HostnameMatch
+import com.doubleangels.nextdnsmanagement.shell.AlertSettings
 import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.Settings
@@ -102,6 +106,7 @@ class MainActivity : ComponentActivity(), ShellActions {
     private var widgetNames by mutableStateOf(false)
 
     private var crashReportsOn by mutableStateOf(false)
+    private var alertsVersion by mutableIntStateOf(0)
 
     /** Bumped on resume, so settings that depend on the device (screen lock, language) are read again. */
     private var resumeCount by mutableIntStateOf(0)
@@ -173,7 +178,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
-            val settings = remember(state, resumeCount, widgetNames, crashReportsOn) {
+            val settings = remember(state, resumeCount, widgetNames, crashReportsOn, alertsVersion) {
                 AppSettingsState(
                     appLock = graph.session.appLockEnabled,
                     canUseLock = graph.deviceAuth.canAuthenticate(),
@@ -187,6 +192,11 @@ class MainActivity : ComponentActivity(), ShellActions {
                     crashReportsAvailable = graph.telemetry.available,
                     crashReports = crashReportsOn,
                     notifications = graph.notifier.allowed,
+                    alerts = AlertSettings(
+                        summary = SummaryFrequency.fromName(graph.preferences.summaryFrequency),
+                        privateDns = graph.preferences.privateDnsAlert,
+                        watched = graph.preferences.watchedDomains.toList(),
+                    ),
                 )
             }
             AppTheme {
@@ -326,6 +336,8 @@ class MainActivity : ComponentActivity(), ShellActions {
     override fun onResume() {
         super.onResume()
         resumeCount++
+        // Allows that ended while the key was locked away come off now that the app is open.
+        if (graph.preferences.temporaryAllows.isNotEmpty()) Alerts.runOnce(this)
     }
 
     override fun onStop() {
@@ -469,6 +481,8 @@ class MainActivity : ComponentActivity(), ShellActions {
         authenticate(title, subtitle) {
             graph.scope.launch {
                 graph.session.setAppLock(enabled)
+                // The saved Overview is written only while the lock is off.
+                if (enabled) graph.overviewStore.clear()
                 resumeCount++
             }
         }
@@ -527,6 +541,34 @@ class MainActivity : ComponentActivity(), ShellActions {
         PrivateDnsStatus.Off -> "off"
         PrivateDnsStatus.Automatic -> "automatic"
         is PrivateDnsStatus.Hostname -> "hostname, ${match.name}, ${if (working) "working" else "not working"}"
+    }
+
+    override fun setSummary(frequency: SummaryFrequency) {
+        graph.preferences.summaryFrequency = frequency.name
+        graph.preferences.lastSummaryAt = 0L
+        alertsChanged()
+    }
+
+    override fun setPrivateDnsAlert(enabled: Boolean) {
+        graph.preferences.privateDnsAlert = enabled
+        // Start from the current state, so turning it on while Private DNS is off does not alert.
+        val reading = graph.privateDns.current()
+        val selected = ((graph.session.state.value as? SessionState.Active)?.profiles as? Profiles.Ready)?.selected
+        graph.preferences.privateDnsWasOn = selected != null && PrivateDnsStatus.classify(reading.connected, reading.serverName, reading.active, reading.validated, selected.id)
+            .let { it is PrivateDnsStatus.Hostname && it.match == HostnameMatch.ThisProfile && it.working }
+        alertsChanged()
+    }
+
+    override fun unwatch(domain: String) {
+        graph.preferences.watchedDomains -= domain
+        alertsChanged()
+    }
+
+    /** Settings that start or stop the background check changed. */
+    fun alertsChanged() {
+        alertsVersion++
+        Alerts.sync(this, graph)
+        if (!graph.notifier.allowed) requestNotifications()
     }
 
     override fun requestNotifications() {

@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.logs
 
+import com.doubleangels.nextdnsmanagement.core.logs.SavedFilters
+import com.doubleangels.nextdnsmanagement.core.logs.SavedFilter
+import com.doubleangels.nextdnsmanagement.domains.DomainOutcome
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.doubleangels.nextdnsmanagement.AppGraph
@@ -40,6 +43,7 @@ sealed interface LogsMessage {
     data class AlreadyListed(override val id: Long, val domain: String, val kind: ListKind) : LogsMessage
     data class Cleared(override val id: Long) : LogsMessage
     data class Saved(override val id: Long) : LogsMessage
+    data class Domain(override val id: Long, val outcome: DomainOutcome) : LogsMessage
     data class Failed(override val id: Long, val error: AppError) : LogsMessage
 }
 
@@ -53,6 +57,8 @@ data class LogsUiState(
     val trackers: Map<String, Section<Tracker>> = emptyMap(),
     val downloading: Boolean = false,
     val message: LogsMessage? = null,
+    /** Named filters, kept on this device across profiles. */
+    val savedFilters: List<SavedFilter> = emptyList(),
 )
 
 /**
@@ -64,7 +70,9 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
 
     private data class Key(val account: AccountId, val profile: ProfileId)
 
-    private val mutableState = MutableStateFlow(LogsUiState(absoluteTime = graph.preferences.logsAbsoluteTime))
+    private val mutableState = MutableStateFlow(
+        LogsUiState(absoluteTime = graph.preferences.logsAbsoluteTime, savedFilters = SavedFilters.decode(graph.preferences.savedLogFilters)),
+    )
     val state: StateFlow<LogsUiState> = mutableState.asStateFlow()
 
     private var key: Key? = null
@@ -124,6 +132,28 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
         feed.setFilter(change(feed.state.value.filter))
     }
 
+    /** Applies a saved filter, search text included. */
+    fun applySaved(saved: SavedFilter) {
+        searchJob?.cancel()
+        mutableState.update { it.copy(search = saved.filter.search) }
+        setFilter { saved.filter }
+    }
+
+    /** Saves the filter on screen as [name], replacing one with the same name. */
+    fun saveFilter(name: String) {
+        val trimmed = name.trim().take(40)
+        if (trimmed.isEmpty()) return
+        val current = (feed?.state?.value?.filter ?: return).copy(search = state.value.search)
+        storeFilters(SavedFilters.upsert(state.value.savedFilters, SavedFilter(trimmed, current)))
+    }
+
+    fun deleteFilter(name: String) = storeFilters(state.value.savedFilters.filterNot { it.name == name })
+
+    private fun storeFilters(filters: List<SavedFilter>) {
+        graph.preferences.savedLogFilters = SavedFilters.encode(filters)
+        mutableState.update { it.copy(savedFilters = filters) }
+    }
+
     fun refresh() = feed?.refresh()
 
     fun loadMore() = feed?.loadMore()
@@ -150,25 +180,25 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** Adds [domain] to the allowlist or denylist of the profile. */
-    fun addTo(kind: ListKind, domain: String) {
+    fun addTo(kind: ListKind, domain: String) = domainAction { api, profile -> graph.domainOps.add(api, profile, kind, domain) }
+
+    /** Allows [domain] for a while. The background check takes it off again. */
+    fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
+
+    fun toggleWatch(domain: String) {
+        val outcome = graph.domainOps.toggleWatch(domain)
+        post { LogsMessage.Domain(it, outcome) }
+    }
+
+    private fun domainAction(block: suspend (NextDnsApi, ProfileId) -> DomainOutcome) {
         val profile = key?.profile ?: return
         val api = api ?: return
-        val parsed = DomainName.parse(domain)
-        if (parsed !is Validation.Valid) {
-            post { LogsMessage.Failed(it, AppError.Invalid((parsed as Validation.Invalid).error)) }
-            return
-        }
         graph.session.current?.scope?.launch {
-            when (val result = api.addEntry(profile, kind, parsed.value)) {
-                is ApiResult.Success -> post { LogsMessage.Added(it, domain, kind) }
-                is ApiResult.Failure -> {
-                    val error = result.error
-                    if (error is AppError.Rejected && error.isDuplicate) {
-                        post { LogsMessage.AlreadyListed(it, domain, kind) }
-                    } else {
-                        post { LogsMessage.Failed(it, error) }
-                    }
-                }
+            when (val outcome = block(api, profile)) {
+                is DomainOutcome.Added -> post { LogsMessage.Added(it, outcome.domain, outcome.kind) }
+                is DomainOutcome.AlreadyListed -> post { LogsMessage.AlreadyListed(it, outcome.domain, outcome.kind) }
+                is DomainOutcome.Failed -> post { LogsMessage.Failed(it, outcome.error) }
+                else -> post { LogsMessage.Domain(it, outcome) }
             }
         }
     }

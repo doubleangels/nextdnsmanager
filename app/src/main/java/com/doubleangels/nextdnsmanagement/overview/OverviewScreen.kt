@@ -2,6 +2,24 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import com.doubleangels.nextdnsmanagement.core.alerts.Change
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
+import com.doubleangels.nextdnsmanagement.design.components.MonoText
+import com.doubleangels.nextdnsmanagement.design.favicon.DomainIcon
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import com.doubleangels.nextdnsmanagement.core.api.ListKind
+import com.doubleangels.nextdnsmanagement.domains.domainOutcomeText
+import com.doubleangels.nextdnsmanagement.domains.DomainSheet
+import com.doubleangels.nextdnsmanagement.domains.DomainActions
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -128,8 +146,10 @@ import java.time.format.FormatStyle
 import androidx.compose.material.icons.outlined.ErrorOutline
 
 /** What the Overview can ask for. Defaults do nothing, so previews implement none. */
-interface OverviewActions {
+interface OverviewActions : DomainActions {
     fun refresh() {}
+    fun shareReport(rangeLabel: String, colors: ReportColors) {}
+    fun messageShown(id: Long) {}
     fun retry() {}
     fun setRange(range: TimeRange) {}
     fun setDevice(device: String?) {}
@@ -148,7 +168,8 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
         model.show(profile.id)
         onStopOrDispose {}
     }
-    val actions = remember(model) {
+    val context = LocalContext.current
+    val actions = remember(model, context) {
         object : OverviewActions {
             override fun refresh() = model.refresh()
             override fun retry() = model.retry()
@@ -157,6 +178,15 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
             override fun setRoot(root: Boolean) = model.setRoot(root)
             override fun openReason(id: String, name: String) = model.openReason(id, name)
             override fun closeReason() = model.closeReason()
+            override fun messageShown(id: Long) = model.messageShown(id)
+            override fun shareReport(rangeLabel: String, colors: ReportColors) {
+                val overview = model.state.value.overview
+                runCatching { ReportImage.share(context, ReportImage.render(context, overview, rangeLabel, colors)) }
+            }
+            override fun addTo(kind: ListKind, domain: String) = model.addTo(kind, domain)
+            override fun allowFor(domain: String) = model.allowFor(domain)
+            override fun toggleWatch(domain: String) = model.toggleWatch(domain)
+            override fun isWatched(domain: String) = model.isWatched(domain)
         }
     }
     OverviewScreen(state, actions, modifier)
@@ -167,7 +197,17 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
     val overview = state.overview
     val format = remember { NumberFormat.getIntegerInstance() }
     val count: (Long) -> String = { format.format(it) }
-    AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = modifier.fillMaxSize()) {
+    var domain by rememberSaveable { mutableStateOf<String?>(null) }
+    var country by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val messageText = state.message?.let { domainOutcomeText(it.outcome) }
+    LaunchedEffect(state.message?.id) {
+        val message = state.message ?: return@LaunchedEffect
+        if (messageText != null) snackbar.showSnackbar(messageText)
+        actions.messageShown(message.id)
+    }
+    Box(modifier.fillMaxSize()) {
+    AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(minSize = 360.dp),
             contentPadding = PaddingValues(16.dp),
@@ -176,6 +216,9 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "filters", span = StaggeredGridItemSpan.FullLine) { Filters(state, actions) }
+            state.cachedAt?.let { at ->
+                item(key = "cached", span = StaggeredGridItemSpan.FullLine) { CachedNote(at) }
+            }
             item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Headline(overview) }
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "chart", span = StaggeredGridItemSpan.FullLine) {
@@ -183,7 +226,7 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
                     QueriesChart(series, state.filter.range)
                 }
             }
-            item(key = "domains") { DomainsCard(overview, actions, count) }
+            item(key = "domains") { DomainsCard(overview, actions, count) { domain = it } }
             item(key = "reasons") {
                 SectionCard(stringResource(R.string.overview_block_reasons), overview[Breakdown.Reasons], actions, stringResource(R.string.overview_tap_reason), icon = Icons.Outlined.Block) { rows ->
                     BarList(rows.map { BarItem(it.key, it.label ?: it.key, it.queries) }, AppTheme.status.blocked.color, count) {
@@ -194,7 +237,10 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
                 SectionCard(stringResource(R.string.overview_devices), overview[Breakdown.Devices], actions, icon = Icons.Outlined.Devices) { rows ->
-                    BarList(rows.map { BarItem(it.key, deviceName(it, unidentified), it.queries) }, MaterialTheme.colorScheme.primary, count)
+                    // A tap shows that device alone, as the device filter would.
+                    BarList(rows.map { BarItem(it.key, deviceName(it, unidentified), it.queries) }, MaterialTheme.colorScheme.primary, count) {
+                        actions.setDevice(it.key)
+                    }
                 }
             }
             item(key = "ips") {
@@ -216,7 +262,7 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
                             rows.sortedByDescending { it.queries }.take(6).map { row -> BarItem(row.key, listOfNotNull(flagOf(row.key), row.label ?: row.key).joinToString(" "), row.queries) },
                             MaterialTheme.colorScheme.primary,
                             count,
-                        )
+                        ) { country = it.key }
                     }
                 }
             }
@@ -240,7 +286,54 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             }
         }
     }
-    state.reason?.let { ReasonSheet(it, actions, count) }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+    state.reason?.let { reason -> ReasonSheet(reason, actions, count) { actions.closeReason(); domain = it } }
+    country?.let { code ->
+        val row = overview[Breakdown.Countries].valueOrNull?.firstOrNull { it.key == code }
+        if (row == null) {
+            country = null
+        } else {
+            CountrySheet(row, onDismiss = { country = null }) { country = null; domain = it }
+        }
+    }
+    domain?.let { DomainSheet(it, actions, onDismiss = { domain = null }) }
+}
+
+/** The numbers on screen are the saved ones while the fresh ones load. */
+@Composable
+private fun CachedNote(at: Instant) {
+    val time = remember(at) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(at) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+        Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        Text(stringResource(R.string.overview_cached, time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The domains NextDNS lists for one country. The API gives no counts for them. */
+@Composable
+private fun CountrySheet(row: AnalyticsRow, onDismiss: () -> Unit, onDomain: (String) -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(listOfNotNull(flagOf(row.key), row.label ?: row.key).joinToString(" "), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.overview_country_domains), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val domains = row.domains.orEmpty()
+            if (domains.isEmpty()) {
+                Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                domains.forEach { name ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onDomain(name) }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        DomainIcon(name, size = 20.dp)
+                        MonoText(name, selectable = false, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** A card with a donut and legend, for breakdowns with a few parts. */
@@ -298,6 +391,19 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
             }
             IconButton(onClick = { picking = true }) {
                 Icon(Icons.Outlined.DateRange, contentDescription = stringResource(R.string.overview_range_custom))
+            }
+            val rangeLabel = rangeLabel(filter.range)
+            val scheme = MaterialTheme.colorScheme
+            val colors = ReportColors(
+                background = scheme.surfaceContainerLow.toArgb(),
+                content = scheme.onSurface.toArgb(),
+                muted = scheme.onSurfaceVariant.toArgb(),
+                accent = scheme.primary.toArgb(),
+                blocked = AppTheme.status.blocked.color.toArgb(),
+                card = scheme.surfaceContainerHighest.toArgb(),
+            )
+            IconButton(onClick = { actions.shareReport(rangeLabel, colors) }, enabled = state.overview.totals != null) {
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.report_share))
             }
         }
         // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
@@ -410,6 +516,15 @@ private fun toRange(startUtc: Long, endUtc: Long): CustomRange? {
 }
 
 @Composable
+private fun rangeLabel(range: TimeRange): String = when (range) {
+    PresetRange.Day -> stringResource(R.string.report_range_day)
+    PresetRange.Week -> stringResource(R.string.report_range_week)
+    PresetRange.Month -> stringResource(R.string.report_range_month)
+    PresetRange.Quarter -> stringResource(R.string.report_range_quarter)
+    is CustomRange -> formatRange(range)
+}
+
+@Composable
 private fun formatRange(range: CustomRange): String {
     val context = LocalContext.current
     // The end is exclusive, so the last day shown is the one before it.
@@ -421,6 +536,7 @@ private fun formatRange(range: CustomRange): String {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Headline(overview: Overview) {
     val totals = overview.totals
@@ -455,6 +571,16 @@ private fun Headline(overview: Overview) {
                         autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = MaterialTheme.typography.displayMediumEmphasized.fontSize),
                     )
                 }
+                val previous = overview.previousTotals
+                if (previous != null && total != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ChangeLine(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()))
+                            ChangeLine(stringResource(R.string.overview_change_blocked), Change(blocked ?: 0L, previous["blocked"] ?: 0L))
+                        }
+                        Text(stringResource(R.string.report_vs_previous), style = MaterialTheme.typography.labelSmall, color = LocalContentColor.current.copy(alpha = 0.75f))
+                    }
+                }
                 // The legend stays compact on wide windows, next to the number it explains.
                 Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     slices.zip(listOf(resolved, allowed, blocked)).forEach { (slice, value) ->
@@ -469,6 +595,28 @@ private fun Headline(overview: Overview) {
                 }
             }
         }
+    }
+}
+
+/** "Queries ▲ 12% vs previous period". Nothing when the previous period had no queries. */
+@Composable
+private fun ChangeLine(label: String, change: Change) {
+    val ratio = change.ratio ?: return
+    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 0 } }
+    val up = ratio >= 0
+    val text = "${percent.format(kotlin.math.abs(ratio))} $label"
+    val description = stringResource(if (up) R.string.overview_change_up else R.string.overview_change_down, label, percent.format(kotlin.math.abs(ratio)))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Icon(
+            if (up) Icons.Outlined.ArrowUpward else Icons.Outlined.ArrowDownward,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(text, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -632,7 +780,7 @@ private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
 }
 
 @Composable
-private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Long) -> String) {
+private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Long) -> String, onDomain: (String) -> Unit) {
     var blockedOnly by rememberSaveable { mutableStateOf(false) }
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
@@ -646,7 +794,7 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
             }
         }
     }) { rows ->
-        BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, color, count)
+        BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, color, count) { onDomain(it.key) }
     }
 }
 
@@ -702,7 +850,7 @@ private fun <T> SectionCard(
 }
 
 @Composable
-private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count: (Long) -> String) {
+private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count: (Long) -> String, onDomain: (String) -> Unit) {
     ModalBottomSheet(onDismissRequest = actions::closeReason) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(reason.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
@@ -713,7 +861,7 @@ private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count
                 is Section.Ready -> if (domains.value.isEmpty()) {
                     Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, AppTheme.status.blocked.color, count)
+                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, AppTheme.status.blocked.color, count) { onDomain(it.key) }
                 }
             }
         }

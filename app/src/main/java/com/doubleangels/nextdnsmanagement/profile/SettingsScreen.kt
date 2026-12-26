@@ -1,5 +1,18 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role as SemanticsRole
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.RadioButton
+import com.doubleangels.nextdnsmanagement.core.session.Profiles
+import com.doubleangels.nextdnsmanagement.core.session.SessionState
+import com.doubleangels.nextdnsmanagement.core.api.CopySection
+import androidx.compose.material.icons.outlined.ContentPasteGo
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Person
@@ -76,7 +89,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -162,6 +174,7 @@ interface SettingsActions {
     fun create(name: ProfileName) {}
     fun delete() {}
     fun clearData() {}
+    fun copyTo(target: ProfileSummary, sections: Set<CopySection>) {}
     fun backUp() {}
     fun pickBackup() {}
     fun restore(name: ProfileName) {}
@@ -282,6 +295,8 @@ fun SettingsRoute(
             override fun create(name: ProfileName) = ops.create(name)
             override fun delete() = reauthenticate(R.string.settings_delete_title) { ops.delete(profile.id, profile.name) }
             override fun clearData() = reauthenticate(R.string.settings_clear_data) { ops.clearData(profile.id) }
+            override fun copyTo(target: ProfileSummary, sections: Set<CopySection>) =
+                reauthenticate(R.string.settings_copy_to) { ops.copySections(profile.id, target, sections) }
             override fun backUp() = createFile.launch(fileName)
             override fun pickBackup() = openFile.launch(arrayOf(ProfileBackup.MIME, "application/octet-stream", "text/plain"))
             override fun restore(name: ProfileName) = ops.restore(name)
@@ -289,7 +304,13 @@ fun SettingsRoute(
             override fun outcomeShown(id: Long) = ops.outcomeShown(id)
         }
     }
-    SettingsScreen(state, profile, certificate, opsState, actions, modifier)
+    // Profiles this one can be copied onto: the user must be able to edit them.
+    val session by graph.session.state.collectAsStateWithLifecycle()
+    val targets = remember(session, profile.id) {
+        ((session as? SessionState.Active)?.profiles as? Profiles.Ready)?.list.orEmpty()
+            .filter { it.id != profile.id && (it.role == Role.Owner || it.role == Role.Editor) }
+    }
+    SettingsScreen(state, profile, certificate, opsState, actions, modifier, targets)
 }
 
 @Composable
@@ -300,6 +321,7 @@ fun SettingsScreen(
     ops: OpsState,
     actions: SettingsActions,
     modifier: Modifier = Modifier,
+    targets: List<ProfileSummary> = emptyList(),
 ) {
     val canEdit = LocalCanEdit.current
     val snackbar = remember { SnackbarHostState() }
@@ -358,7 +380,7 @@ fun SettingsScreen(
 
             RewritesGroup(data.rewrites, canEdit, actions)
             data.members?.let { MembersGroup(it, actions) }
-            ProfileGroup(profile, canEdit, ops, actions)
+            ProfileGroup(profile, canEdit, ops, actions, targets)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -367,6 +389,11 @@ fun SettingsScreen(
 @Composable
 private fun outcomeMessage(outcome: OpsOutcome): String = when (outcome) {
     is OpsOutcome.Created -> stringResource(R.string.settings_created, outcome.name)
+    is OpsOutcome.Copied -> if (outcome.failed == 0) {
+        stringResource(R.string.settings_copied, outcome.target)
+    } else {
+        pluralStringResource(R.plurals.settings_copied_failed, outcome.failed, outcome.target, outcome.failed)
+    }
     is OpsOutcome.Duplicated -> if (outcome.rewritesMissing == 0) {
         stringResource(R.string.settings_duplicated, outcome.name)
     } else {
@@ -652,11 +679,12 @@ private fun InviteDialog(onInvite: (InviteEmail, Role) -> Unit, onDismiss: () ->
 private enum class NameDialog { Rename, Duplicate, Create }
 
 @Composable
-private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsState, actions: SettingsActions) {
+private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsState, actions: SettingsActions, targets: List<ProfileSummary>) {
     val busy = ops.busy
     val uri = LocalUriHandler.current
     var dialog by rememberSaveable { mutableStateOf<NameDialog?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var copying by rememberSaveable { mutableStateOf(false) }
     val owner = profile.role == Role.Owner
     GroupHeading(stringResource(R.string.settings_profile), icon = Icons.Outlined.Badge)
     ListGroup {
@@ -681,6 +709,12 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
         OutlinedButton(onClick = { dialog = NameDialog.Duplicate }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
             Icon(Icons.Outlined.ContentCopy, contentDescription = null)
             Text(stringResource(R.string.settings_duplicate), Modifier.padding(start = 8.dp))
+        }
+        if (targets.isNotEmpty()) {
+            OutlinedButton(onClick = { copying = true }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
+                Icon(Icons.Outlined.ContentPasteGo, contentDescription = null)
+                Text(stringResource(R.string.settings_copy_to), Modifier.padding(start = 8.dp))
+            }
         }
         OutlinedButton(onClick = { dialog = NameDialog.Create }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
             Icon(Icons.Outlined.PostAdd, contentDescription = null)
@@ -710,6 +744,9 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
     Explanation(stringResource(R.string.settings_profile_body))
     Explanation(stringResource(R.string.settings_backup_body))
 
+    if (copying) {
+        CopyDialog(targets, onDismiss = { copying = false }) { target, sections -> copying = false; actions.copyTo(target, sections) }
+    }
     when (dialog) {
         NameDialog.Rename -> NameEntryDialog(R.string.profile_rename, profile.name, R.string.save, actions::rename) { dialog = null }
         NameDialog.Duplicate ->
@@ -871,3 +908,63 @@ internal val Role.label: Int
         Role.Viewer -> R.string.role_viewer
         is Role.Unknown -> R.string.role_unknown
     }
+
+@StringRes
+private fun CopySection.label(): Int = when (this) {
+    CopySection.Security -> R.string.section_security
+    CopySection.Privacy -> R.string.section_privacy
+    CopySection.ParentalControl -> R.string.section_parental
+    CopySection.Denylist -> R.string.lists_denylist
+    CopySection.Allowlist -> R.string.lists_allowlist
+    CopySection.Rewrites -> R.string.profile_rewrites
+    CopySection.Settings -> R.string.section_settings
+}
+
+/** Pick the profile to copy onto and the parts to copy. What the target had there is replaced. */
+@Composable
+private fun CopyDialog(targets: List<ProfileSummary>, onDismiss: () -> Unit, onCopy: (ProfileSummary, Set<CopySection>) -> Unit) {
+    var target by rememberSaveable { mutableStateOf(targets.first().id.value) }
+    var picked by rememberSaveable { mutableStateOf(CopySection.entries.filter { it != CopySection.Settings }.map { it.name }.toSet()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_copy_to)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.settings_copy_body), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.settings_copy_target), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                targets.forEach { candidate ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(selected = target == candidate.id.value, role = SemanticsRole.RadioButton) { target = candidate.id.value },
+                    ) {
+                        RadioButton(selected = target == candidate.id.value, onClick = null)
+                        Text(candidate.name, Modifier.padding(start = 12.dp))
+                    }
+                }
+                Text(stringResource(R.string.settings_copy_parts), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                CopySection.entries.forEach { section ->
+                    val on = section.name in picked
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(value = on, role = SemanticsRole.Checkbox) { picked = if (it) picked + section.name else picked - section.name },
+                    ) {
+                        Checkbox(checked = on, onCheckedChange = null)
+                        Text(stringResource(section.label()), Modifier.padding(start = 12.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = picked.isNotEmpty(),
+                onClick = {
+                    val chosen = targets.first { it.id.value == target }
+                    onCopy(chosen, CopySection.entries.filter { it.name in picked }.toSet())
+                },
+            ) { Text(stringResource(R.string.settings_copy_action)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}

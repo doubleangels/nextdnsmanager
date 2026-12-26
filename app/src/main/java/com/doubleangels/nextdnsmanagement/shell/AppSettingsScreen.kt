@@ -1,5 +1,11 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Widgets
@@ -64,7 +70,7 @@ import com.doubleangels.nextdnsmanagement.design.components.ConfirmDialog
 import com.doubleangels.nextdnsmanagement.design.components.SwitchRow
 import com.doubleangels.nextdnsmanagement.platform.locale.AppLocales
 
-private enum class SettingsDialog { Timeout, Language, Wipe, WhatsNew }
+private enum class SettingsDialog { Timeout, Language, Wipe, WhatsNew, Summary }
 
 @Composable
 fun AppSettingsScreen(
@@ -136,6 +142,9 @@ fun AppSettingsScreen(
                 ) { Text(stringResource(R.string.notifications)) }
             }
 
+            SectionHeader(stringResource(R.string.alerts))
+            AlertsGroup(state, actions, onSummary = { dialog = SettingsDialog.Summary })
+
             SectionHeader(stringResource(R.string.diagnostics))
             ListGroup {
                 if (state.crashReportsAvailable) {
@@ -205,6 +214,14 @@ fun AppSettingsScreen(
             onDismiss = { dialog = null },
         )
         SettingsDialog.WhatsNew -> WhatsNewDialog { dialog = null }
+        SettingsDialog.Summary -> ChoiceDialog(
+            title = stringResource(R.string.alerts_summary),
+            options = SummaryFrequency.entries,
+            selected = state.alerts.summary,
+            label = { stringResource(it.label()) },
+            onSelect = { actions.setSummary(it); dialog = null },
+            onDismiss = { dialog = null },
+        )
         null -> Unit
     }
 }
@@ -270,4 +287,52 @@ private fun LinkRow(@StringRes label: Int, @StringRes url: Int, icon: ImageVecto
 @Composable
 private fun RowIcon(icon: ImageVector, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Icon(icon, contentDescription = null, tint = tint)
+}
+
+@StringRes
+private fun SummaryFrequency.label(): Int = when (this) {
+    SummaryFrequency.Off -> R.string.alerts_summary_off
+    SummaryFrequency.Daily -> R.string.alerts_summary_daily
+    SummaryFrequency.Weekly -> R.string.alerts_summary_weekly
+}
+
+@Composable
+private fun AlertsGroup(state: AppSettingsState, actions: ShellActions, onSummary: () -> Unit) {
+    ListGroup {
+        ListItem(
+            leadingContent = { RowIcon(Icons.Outlined.Insights) },
+            supportingContent = { Text(stringResource(state.alerts.summary.label())) },
+            modifier = Modifier.clickable(onClick = onSummary),
+        ) { Text(stringResource(R.string.alerts_summary)) }
+        SwitchRow(
+            title = stringResource(R.string.alerts_private_dns),
+            checked = state.alerts.privateDns,
+            onCheckedChange = actions::setPrivateDnsAlert,
+            summary = stringResource(R.string.alerts_private_dns_summary),
+            icon = Icons.Outlined.Dns,
+        )
+        if (state.alerts.watched.isEmpty()) {
+            ListItem(
+                leadingContent = { RowIcon(Icons.Outlined.Visibility) },
+                supportingContent = { Text(stringResource(R.string.alerts_watched_empty)) },
+            ) { Text(stringResource(R.string.alerts_watched)) }
+        } else {
+            state.alerts.watched.forEach { domain ->
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Visibility) },
+                    supportingContent = { Text(stringResource(R.string.alerts_watched)) },
+                    trailingContent = {
+                        IconButton(onClick = { actions.unwatch(domain) }) {
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.alerts_unwatch, domain))
+                        }
+                    },
+                ) { Text(domain) }
+            }
+        }
+        if (state.appLock) {
+            ListItem(
+                leadingContent = { RowIcon(Icons.Outlined.Info) },
+            ) { Text(stringResource(R.string.alerts_need_unlock), style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
 }

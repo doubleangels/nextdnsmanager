@@ -2,6 +2,7 @@
 # verification (gradle/verification-metadata.xml) checks every artifact's hash.
 
 [versions]
+work = "2.12.0"
 agp = "9.4.0"
 kotlin = "2.4.21"
 baselineprofile = "1.5.0"
@@ -28,6 +29,7 @@ navigation3 = "1.2.2"
 adaptive = "1.2.0"
 
 [libraries]
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }

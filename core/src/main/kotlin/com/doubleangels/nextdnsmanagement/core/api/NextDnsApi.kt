@@ -20,10 +20,12 @@ import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import com.doubleangels.nextdnsmanagement.core.validation.DomainName
 import com.doubleangels.nextdnsmanagement.core.validation.IpLiteral
 import com.doubleangels.nextdnsmanagement.core.validation.ValidationError
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -154,6 +156,61 @@ public class NextDnsApi(
             }
         }
         return ApiResult.Success(Duplicated(created, missing))
+    }
+
+    /**
+     * Copies [sections] of [source] onto [target], replacing what the target has there.
+     * Each section is its own PATCH, since security TLDs and the denylist conflict in one
+     * request. TLDs and rewrites have no PATCH form, so they are synced one at a time.
+     * The result counts the parts that failed. The log storage location is left alone:
+     * it cannot change once a profile has logs.
+     */
+    public suspend fun copySections(source: ProfileId, target: ProfileId, sections: Set<CopySection>): ApiResult<SectionCopyResult> {
+        val configuration = when (val result = profileConfiguration(source)) {
+            is ApiResult.Success -> result.value
+            is ApiResult.Failure -> return result
+        }
+        val copy = ProfileCopy.of(configuration)
+        var failed = 0
+        for (section in CopySection.entries.filter { it in sections && it.key != null }) {
+            val key = section.key ?: continue
+            var value = copy.body[key] ?: continue
+            if (section == CopySection.Security && value is JsonObject) value = JsonObject(value - "tlds")
+            if (section == CopySection.Settings && value is JsonObject) value = settingsWithoutLocation(value)
+            if (patch(target, emptyList(), JsonObject(mapOf(key to value))) is ApiResult.Failure) failed++
+        }
+        if (CopySection.Security in sections) {
+            val wanted = ((copy.body["security"] as? JsonObject)?.get("tlds") as? JsonArray).orEmpty()
+                .mapNotNull { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content }
+            when (val current = security(target)) {
+                is ApiResult.Success -> {
+                    current.value.tlds.filter { it !in wanted }.forEach { if (removeTld(target, it) is ApiResult.Failure) failed++ }
+                    wanted.filter { it !in current.value.tlds }.forEach { if (addTld(target, it) is ApiResult.Failure) failed++ }
+                }
+                is ApiResult.Failure -> failed++
+            }
+        }
+        if (CopySection.Rewrites in sections) {
+            when (val current = rewrites(target)) {
+                is ApiResult.Success -> {
+                    current.value.forEach { if (removeRewrite(target, it.id) is ApiResult.Failure) failed++ }
+                    copy.rewrites.forEach { rewrite ->
+                        val sent = send(HttpMethod.POST, path(target, "rewrites"), buildJsonObject {
+                            put("name", rewrite.name)
+                            put("content", rewrite.content)
+                        }) { }
+                        if (sent is ApiResult.Failure) failed++
+                    }
+                }
+                is ApiResult.Failure -> failed++
+            }
+        }
+        return ApiResult.Success(SectionCopyResult(failed))
+    }
+
+    private fun settingsWithoutLocation(settings: JsonObject): JsonObject {
+        val logs = settings["logs"] as? JsonObject ?: return settings
+        return JsonObject(settings + ("logs" to JsonObject(logs - "location")))
     }
 
     // ---- Setup and sharing ----

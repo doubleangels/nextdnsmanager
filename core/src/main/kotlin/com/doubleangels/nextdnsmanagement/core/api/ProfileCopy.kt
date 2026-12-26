@@ -59,3 +59,17 @@ public data class ProfileCopy(val body: JsonObject, val rewrites: List<PendingRe
 
 /** A finished duplicate. [rewritesMissing] counts rewrites the API refused, often from the create rate limit (finding 3). */
 public data class Duplicated(val profile: ProfileSummary, val rewritesMissing: Int)
+
+/** The parts of a profile that can be copied onto another profile. [key] is the configuration field, null for rewrites. */
+public enum class CopySection(public val key: String?) {
+    Security("security"),
+    Privacy("privacy"),
+    ParentalControl("parentalControl"),
+    Denylist("denylist"),
+    Allowlist("allowlist"),
+    Rewrites(null),
+    Settings("settings"),
+}
+
+/** A finished section copy. [failed] counts the requests the API refused. */
+public data class SectionCopyResult(val failed: Int)

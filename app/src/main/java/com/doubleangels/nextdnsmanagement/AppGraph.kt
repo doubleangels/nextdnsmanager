@@ -52,6 +52,12 @@ class AppGraph(
     private val appContext: Context = context.applicationContext
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences: AppPreferences = AppPreferences(context)
+
+    /** The last Overview of each profile, shown while the next one loads. */
+    val overviewStore: com.doubleangels.nextdnsmanagement.overview.OverviewStore by lazy { com.doubleangels.nextdnsmanagement.overview.OverviewStore(appContext) }
+
+    /** Quick domain actions shared by Logs and the Overview. */
+    val domainOps: com.doubleangels.nextdnsmanagement.domains.DomainOps by lazy { com.doubleangels.nextdnsmanagement.domains.DomainOps(this, appContext) }
     val deviceAuth: DeviceAuth = DeviceAuth(context)
     val connectivity: Connectivity = Connectivity(context)
     val privateDns: PrivateDns = PrivateDns(context)
@@ -98,6 +104,21 @@ class AppGraph(
                 ProfileWidget.updateAll(appContext, this@AppGraph)
                 withContext(Dispatchers.IO) { cleanUpShortcuts() }
             }
+        }
+        // The statistics widget belongs to the selected profile: on a switch it clears and reloads.
+        scope.launch {
+            session.state
+                .map { ((it as? SessionState.Active)?.profiles as? Profiles.Ready)?.selected?.id }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    preferences.statsTotal = -1L
+                    preferences.statsBlocked = -1L
+                    com.doubleangels.nextdnsmanagement.widget.StatsWidget.updateAll(appContext, this@AppGraph)
+                    if (it != null && com.doubleangels.nextdnsmanagement.widget.StatsWidget.installed(appContext)) {
+                        com.doubleangels.nextdnsmanagement.alerts.Alerts.runOnce(appContext, tag = "stats")
+                    }
+                }
         }
         // The widget marks the profile Private DNS uses, so it follows changes while the app runs.
         scope.launch {
@@ -148,6 +169,10 @@ class AppGraph(
 
     suspend fun signOutAndWipe() {
         telemetry.wipe()
+        overviewStore.clear()
+        preferences.clearAlerts()
+        androidx.work.WorkManager.getInstance(appContext).cancelAllWork()
+        notifier.cancelAll()
         session.signOutAndWipe()
         setLockTimeout(LockTimeout.Immediately)
     }

@@ -17,6 +17,9 @@
     <!-- Local notifications only. The user is asked once, after signing in. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- WorkManager asks for this for long-running work. The background check is short and never runs in the foreground. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+
     <application
         android:name=".NextDnsApplication"
         android:allowBackup="false"
@@ -68,6 +71,17 @@
             android:authorities="${applicationId}.SentryPerformanceProvider"
             tools:node="remove" />
 
+        <!-- Shares the report image with the app the user picks. Not exported, grants are per share. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.reports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/report_paths" />
+        </provider>
+
         <!-- Widget taps (#626). Not exported: only the app's own pending intents reach it. -->
         <activity
             android:name=".widget.WidgetActionActivity"
@@ -101,6 +115,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_private_dns_info" />
         </receiver>
+
+        <receiver
+            android:name=".widget.StatsWidget"
+            android:exported="true"
+            android:label="@string/widget_stats_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stats_info" />
+        </receiver>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
     </application>
 
 </manifest>

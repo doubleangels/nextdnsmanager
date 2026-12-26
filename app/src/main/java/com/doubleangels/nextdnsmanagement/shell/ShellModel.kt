@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -121,6 +122,14 @@ data class AppSettingsState(
     val crashReports: Boolean = false,
     /** The app may post local notifications. */
     val notifications: Boolean = false,
+    val alerts: AlertSettings = AlertSettings(),
+)
+
+/** The background alerts. They read the API only while app lock is off, since the key stays sealed until unlock. */
+data class AlertSettings(
+    val summary: SummaryFrequency = SummaryFrequency.Off,
+    val privateDns: Boolean = false,
+    val watched: List<String> = emptyList(),
 )
 
 enum class KeyError { Format, Rejected, Network, Storage, AlreadyAdded, NoSharedProfiles }
@@ -157,6 +166,10 @@ interface ShellActions {
 
     /** Asks for the notification permission, or opens the system settings once it was refused for good. */
     fun requestNotifications() {}
+
+    fun setSummary(frequency: SummaryFrequency) {}
+    fun setPrivateDnsAlert(enabled: Boolean) {}
+    fun unwatch(domain: String) {}
 }
 
 @StringRes

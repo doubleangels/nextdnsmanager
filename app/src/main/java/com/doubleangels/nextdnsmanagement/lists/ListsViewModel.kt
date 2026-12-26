@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.core.lists.ListText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.doubleangels.nextdnsmanagement.AppGraph
@@ -33,9 +34,13 @@ sealed interface AddOutcome {
 /** A removal the snackbar can undo. [id] makes two equal removals distinct. */
 data class Removal(val id: Long, val kind: ListKind, val entry: ListEntry)
 
+/** What a paste of several domains, or an import, added. [id] makes two equal results distinct. */
+data class BulkResult(val id: Long, val kind: ListKind, val added: Int, val alreadyListed: Int, val rejected: Int)
+
 data class ListsUiState(
     val lists: Map<ListKind, EditState<List<ListEntry>>> = ListKind.entries.associateWith { EditState() },
     val removal: Removal? = null,
+    val bulk: BulkResult? = null,
 ) {
     operator fun get(kind: ListKind): EditState<List<ListEntry>> = lists.getValue(kind)
 }
@@ -58,6 +63,7 @@ class ListsViewModel(private val graph: AppGraph) : ViewModel() {
     private var resources: Map<ListKind, EditableResource<List<ListEntry>>> = emptyMap()
     private val jobs = mutableListOf<Job>()
     private var removalIds = 0L
+    private var bulkIds = 0L
 
     init {
         viewModelScope.launch {
@@ -106,6 +112,35 @@ class ListsViewModel(private val graph: AppGraph) : ViewModel() {
         } ?: return AddOutcome.Unavailable
         return AddOutcome.Added
     }
+
+    /**
+     * Adds every domain in [text], from a paste or an imported file, in one request.
+     * Domains already listed stay as they are. Null when nothing is loaded or nothing was found.
+     */
+    fun addAll(kind: ListKind, text: String): BulkResult? {
+        val profile = key?.profile ?: return null
+        val api = api ?: return null
+        val resource = resources[kind] ?: return null
+        val shown = resource.state.value.shown.valueOrNull ?: return null
+        val parsed = ListText.parse(text)
+        if (parsed.domains.isEmpty() && parsed.rejected.isEmpty()) return null
+        val existing = shown.map { it.domain }.toSet()
+        val fresh = parsed.entries.filterNot { it.domain in existing }
+        val result = BulkResult(++bulkIds, kind, fresh.size, parsed.domains.size - fresh.size, parsed.rejected.size)
+        if (fresh.isNotEmpty()) {
+            val merged = fresh + shown
+            resource.edit({ list -> fresh + list.filterNot { e -> fresh.any { it.domain == e.domain } } }) {
+                api.replaceList(profile, kind, merged)
+            } ?: return null
+        }
+        mutableState.update { it.copy(bulk = result) }
+        return result
+    }
+
+    fun bulkShown(id: Long) = mutableState.update { if (it.bulk?.id == id) it.copy(bulk = null) else it }
+
+    /** The list as text, one domain per line, for export. */
+    fun exportText(kind: ListKind): String? = resources[kind]?.state?.value?.shown?.valueOrNull?.let(ListText::export)
 
     fun setActive(kind: ListKind, domain: String, active: Boolean) {
         val profile = key?.profile ?: return

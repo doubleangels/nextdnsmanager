@@ -562,4 +562,96 @@
     <string name="settings_clear_data_body">Menghapus kueri yang dicatat profil ini.</string>
     <string name="settings_clear_data_action">Hapus</string>
     <string name="settings_data_cleared">Data kueri dihapus.</string>
+    <string name="alerts">Peringatan</string>
+    <string name="alerts_summary">Ringkasan</string>
+    <string name="alerts_summary_off">Mati</string>
+    <string name="alerts_summary_daily">Setiap hari</string>
+    <string name="alerts_summary_weekly">Setiap minggu</string>
+    <string name="alerts_private_dns">Peringatan DNS pribadi</string>
+    <string name="alerts_private_dns_summary">Beri tahu saat DNS pribadi berhenti memakai profil ini.</string>
+    <string name="alerts_watched">Domain yang dipantau</string>
+    <string name="alerts_watched_empty">Pantau domain dari log atau ringkasan untuk mendapat notifikasi saat domain itu dikueri.</string>
+    <string name="alerts_unwatch">Berhenti memantau %1$s</string>
+    <string name="alerts_need_unlock">Saat kunci aplikasi aktif, ringkasan dan domain yang dipantau menunggu sampai Anda membuka kunci aplikasi.</string>
+    <string name="alert_allow_ended_title">Izin berakhir</string>
+    <string name="alert_allow_ended">%1$s tidak lagi diizinkan.</string>
+    <string name="alert_watch_title">%1$s dikueri</string>
+    <plurals name="alert_watch_body">
+        <item quantity="other">%1$s kueri sejak pemeriksaan terakhir.</item>
+    </plurals>
+    <plurals name="alert_watch_body_devices">
+        <item quantity="other">%1$s kueri dari %2$s.</item>
+    </plurals>
+    <string name="alert_summary_daily">Hari Anda dengan NextDNS</string>
+    <string name="alert_summary_weekly">Minggu Anda dengan NextDNS</string>
+    <string name="alert_summary_body">%1$s kueri, %2$s diblokir (%3$s).</string>
+    <string name="alert_dns_title">DNS pribadi berubah</string>
+    <string name="alert_dns_off">DNS pribadi mati. Perangkat ini tidak memakai NextDNS.</string>
+    <string name="alert_dns_other">DNS pribadi mengarah ke profil NextDNS lain.</string>
+    <string name="alert_dns_failing">DNS pribadi disetel ke profil ini, tetapi tidak berfungsi di jaringan ini.</string>
+    <string name="alert_dns_elsewhere">DNS pribadi mengarah ke server yang bukan NextDNS.</string>
+    <string name="widget_stats_title">24 jam terakhir</string>
+    <string name="widget_stats_description">Kueri dan porsi yang diblokir dari profil terpilih</string>
+    <string name="widget_stats_empty">Buka aplikasi untuk memuat</string>
+    <string name="widget_stats_blocked">%1$s diblokir · %2$s</string>
+    <string name="widget_stats_updated">Diperbarui %1$s</string>
+    <string name="domain_allow_for">Izinkan %1$d mnt</string>
+    <string name="domain_watch">Pantau</string>
+    <string name="domain_copy">Salin</string>
+    <string name="domain_allowed_for">%1$s diizinkan selama %2$s.</string>
+    <string name="domain_watching">Anda akan diberi tahu saat %1$s dikueri.</string>
+    <string name="domain_unwatched">Berhenti memantau %1$s.</string>
+    <string name="overview_cached">Disimpan pukul %1$s. Memuat ulang…</string>
+    <string name="overview_country_domains">Domain yang dijawab server di negara ini. Ketuk salah satu untuk tindakan.</string>
+    <string name="overview_change_queries">Kueri</string>
+    <string name="overview_change_blocked">Diblokir</string>
+    <string name="overview_change_up">%1$s naik %2$s dari periode sebelumnya</string>
+    <string name="overview_change_down">%1$s turun %2$s dari periode sebelumnya</string>
+    <plurals name="lists_add_many">
+        <item quantity="other">Tambahkan %1$d domain</item>
+    </plurals>
+    <plurals name="lists_bulk_added">
+        <item quantity="other">%1$d domain ditambahkan.</item>
+    </plurals>
+    <plurals name="lists_bulk_listed">
+        <item quantity="other">%1$d sudah ada di daftar.</item>
+    </plurals>
+    <plurals name="lists_bulk_rejected">
+        <item quantity="other">%1$d baris bukan domain.</item>
+    </plurals>
+    <string name="lists_hint_wildcard">*. tidak diperlukan di sini. Satu entri mencakup semua subdomainnya.</string>
+    <string name="lists_hint_pattern">Daftar menerima domain, bukan pola. Satu entri mencakup semua subdomainnya.</string>
+    <string name="lists_sort_newest">Terbaru dulu</string>
+    <string name="lists_sort_name">Menurut nama</string>
+    <string name="lists_show_all">Semua</string>
+    <string name="lists_show_on">Aktif</string>
+    <string name="lists_show_off">Mati</string>
+    <string name="lists_more">Opsi lainnya untuk %1$s</string>
+    <string name="lists_export">Ekspor sebagai teks</string>
+    <string name="lists_import">Impor dari teks</string>
+    <string name="hub_search">Cari setelan</string>
+    <string name="hub_search_clear">Hapus pencarian</string>
+    <string name="hub_search_none">Tidak ada setelan yang cocok.</string>
+    <string name="logs_saved_filters">Tersimpan</string>
+    <string name="logs_saved_add">Simpan filter ini</string>
+    <string name="logs_saved_name">Nama</string>
+    <string name="logs_saved_delete">Hapus %1$s</string>
+    <string name="settings_copy_to">Salin ke profil</string>
+    <string name="settings_copy_body">Bagian yang Anda pilih menggantikan bagian yang sama di profil lain. Nama, log, dan anggotanya tetap.</string>
+    <string name="settings_copy_target">Salin ke</string>
+    <string name="settings_copy_parts">Bagian yang disalin</string>
+    <string name="settings_copy_action">Salin</string>
+    <string name="settings_copied">Disalin ke %1$s.</string>
+    <plurals name="settings_copied_failed">
+        <item quantity="other">Disalin ke %1$s, tetapi %2$d perubahan ditolak.</item>
+    </plurals>
+    <string name="report_title">Laporan NextDNS saya</string>
+    <string name="report_vs_previous">dibanding periode sebelumnya</string>
+    <string name="report_blocked">%1$s diblokir · %2$s</string>
+    <string name="report_footer">Dibuat dengan NextDNS Manager</string>
+    <string name="report_share">Bagikan laporan</string>
+    <string name="report_range_day">24 jam terakhir</string>
+    <string name="report_range_week">7 hari terakhir</string>
+    <string name="report_range_month">30 hari terakhir</string>
+    <string name="report_range_quarter">90 hari terakhir</string>
 </resources>
