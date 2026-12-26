@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,7 +59,7 @@ fun SecurityRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
         onStopOrDispose { }
     }
     var catalog by remember { mutableStateOf<Section<List<Tld>>>(Section.Loading) }
-    var catalogRequest by remember { mutableStateOf(0) }
+    var catalogRequest by remember { mutableIntStateOf(0) }
     LaunchedEffect(catalogRequest) {
         if (catalogRequest == 0) return@LaunchedEffect
         catalog = Section.Loading

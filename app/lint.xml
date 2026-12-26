@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<lint>
-    <!-- Strings change constantly during the rewrite. Untranslated strings are
-         reported, not fatal, until the string freeze in M23, when this goes back
-         to error. -->
-    <issue id="MissingTranslation" severity="informational" />
-</lint>

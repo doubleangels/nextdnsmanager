@@ -194,3 +194,32 @@ fun SettingsLoggingOffTablet() = Themed {
 @Preview(device = "spec:width=411dp,height=1400dp", fontScale = 2f)
 @Composable
 fun ProfileHubLargeFont() = Themed { ProfileHub(onOpen = {}) }
+
+/** German has the longest strings (M23): long compound words wrap instead of clipping. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2200dp", locale = "de")
+@Composable
+fun SecurityPhoneGerman() = Themed { SecurityScreen(EditState(base = Section.Ready(security)), Section.Loading, NoSecurity) }
+
+/** German settings (M23). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2400dp", locale = "de")
+@Composable
+fun SettingsOwnerPhoneGerman() = Themed {
+    SettingsScreen(
+        EditState(base = Section.Ready(profileSettings)),
+        ProfileSummary(profileId, "Home", Role.Owner),
+        CertificateStatus.NotInstalled,
+        OpsState(),
+        NoSettings,
+    )
+}
+
+/** Finnish setup (M23), the other locale with very long words. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2500dp", locale = "fi")
+@Composable
+fun SetupPhoneFinnish() = Themed {
+    val status = PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = true, match = HostnameMatch.ThisProfile)
+    SetupScreen(EditState(base = Section.Ready(setup)), profileId, status, NoSetup)
+}

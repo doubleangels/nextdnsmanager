@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16 and M18 to M22 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M23 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 to M23 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M24 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -560,7 +560,7 @@ Notes from M2:
 
 Notes from M1:
 
-- Lint runs with warnings as errors in every module. Legacy findings in `:app` were in `app/lint-baseline.xml` until M9 removed the legacy code and the baseline with it. `MissingTranslation` is informational until M23. Version-check lint rules are off because Dependabot handles updates.
+- Lint runs with warnings as errors in every module. Legacy findings in `:app` were in `app/lint-baseline.xml` until M9 removed the legacy code and the baseline with it. `MissingTranslation` was informational until M23 and is an error again since. Version-check lint rules are off because Dependabot handles updates.
 - Dependabot cannot update `gradle/verification-metadata.xml`, so its Gradle pull requests fail verification until someone runs `./gradlew --write-verification-metadata sha256 assemble lint test` on the branch.
 - OSV-Scanner reads `gradle/verification-metadata.xml`, which includes build tooling. Eleven findings in tooling-only versions are ignored with reasons and an expiry in `osv-scanner.toml`. None ships in the APK.
 - The release APK was 9.4 MB against the 8 MB budget, mostly `resources.arsc`. After M9 it is 2.8 MB. M21 checks the budget again.
@@ -815,6 +815,17 @@ These build on the typed routes from M2 and the profile index from M4, so they c
 | M24 | Store and docs: listing, screenshots, Data safety, permission review, privacy policy, README, FAQ (including Private DNS setup and multiple accounts), SECURITY, ADRs | Reviewed and merged |
 | M25 | Legacy branch final release with in-app notice and the last FCM push (outside this branch) | Shipped at T-8 weeks |
 | M26 | Beta programme: internal, closed, open | Crash-free budget met, parity checklist and section 4 issues signed off |
+
+Progress: M23 done on 2026-12-26.
+
+Notes from M23:
+
+- String freeze: 97 unused strings were removed from the base and every locale. The base has 534 strings. Ten are marked `translatable="false"` because they are labels or formats that read the same in every language (protocol names such as DoH and IPv6, Web3, VPN, the Android and Windows guide titles, the list tab count and the shortcut label).
+- All 13 locales (de, es, fi, fr, in, it, ja, nl, pl, pt, sv, tr, zh) now translate every string, including all plural quantities each language needs. The 12 legacy human translations were kept as they were.
+- Style per locale: formal Sie (de), vous (fr), Anda (in) and polite forms (ja, tr), informal tú (es), tu (it), je (nl), du (sv) and the informal imperative (fi, pl). Portuguese is European. Chinese is Simplified. Cache Boost and CNAME Flattening stay in English, as on my.nextdns.io.
+- These translations are machine assisted. They were checked against a glossary, and lint validates placeholders and plurals, but a native speaker has not read them. Before release they go to Weblate or the Tally form for review, and anything a reviewer flags is fixed before M26.
+- `app/lint.xml` is gone, so `MissingTranslation` is an error in every build. A separate `check-strings.py` was not written because lint already fails on what it would check: `MissingTranslation`, `ExtraTranslation`, `StringFormatMatches`, `StringFormatCount`, `MissingQuantity` and `Typos`.
+- Screenshot tests render Security and Settings in German and Setup in Finnish, the two locales with the longest words. Nothing clips.
 
 ### Stage 8. Launch and follow-up
 

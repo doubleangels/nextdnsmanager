@@ -396,7 +396,7 @@
     <string name="setup_ddns_clear">DDNS-Hostnamen entfernen</string>
     <string name="setup_ddns_hint">Hostname, etwa home.example.com</string>
     <string name="setup_update_url">Update-URL</string>
-    <string name="setup_update_url_body">Wer sie öffnet, verknüpft die IP, von der der Aufruf kommt. Jeder mit dieser URL kann die verknüpfte IP ändern.</string>
+    <string name="setup_update_url_body">Wer sie öffnet, verknüpft die IP, über die sie aufgerufen wird. Jeder mit dieser URL kann die verknüpfte IP ändern.</string>
     <string name="setup_show">Anzeigen</string>
     <string name="setup_hide">Ausblenden</string>
     <string name="setup_guides">Andere Geräte</string>
