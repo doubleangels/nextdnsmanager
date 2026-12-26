@@ -95,10 +95,9 @@ fun ToggleRow(title: String, summary: String?, checked: Boolean, canEdit: Boolea
         SwitchRow(title = title, checked = checked, onCheckedChange = onChange, summary = summary)
     } else {
         ListItem(
-            headlineContent = { Text(title) },
             supportingContent = summary?.let { { Text(it) } },
             trailingContent = { StateText(checked) },
-        )
+        ) { Text(title) }
     }
 }
 

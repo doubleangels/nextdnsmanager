@@ -410,7 +410,6 @@ private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, can
     ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, actions::setBlockPage)
     if (!enabled) return
     ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_certificate)) },
         supportingContent = {
             Text(
                 stringResource(
@@ -422,7 +421,7 @@ private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, can
                 ),
             )
         },
-    )
+    ) { Text(stringResource(R.string.settings_certificate)) }
     if (certificate != CertificateStatus.Installed) {
         OutlinedButton(
             onClick = { uri.openUri(CERTIFICATE_URL) },
@@ -489,7 +488,6 @@ private fun MembersGroup(members: List<Member>, actions: SettingsActions) {
     members.forEach { member ->
         val role = Role.fromWire(member.role)
         ListItem(
-            headlineContent = { Text(member.email) },
             supportingContent = {
                 Text(
                     listOfNotNull(
@@ -506,7 +504,7 @@ private fun MembersGroup(members: List<Member>, actions: SettingsActions) {
                     }
                 }
             },
-        )
+        ) { Text(member.email) }
     }
     AddButton(stringResource(R.string.settings_invite), canEdit = true) { inviting = true }
     if (inviting) InviteDialog(onInvite = actions::invite, onDismiss = { inviting = false })
@@ -578,7 +576,6 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
     val owner = profile.role == Role.Owner
     GroupHeading(stringResource(R.string.settings_profile))
     ListItem(
-        headlineContent = { Text(profile.name) },
         supportingContent = { Text(stringResource(profile.role.label)) },
         trailingContent = if (canEdit) {
             {
@@ -589,7 +586,7 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
         } else {
             null
         },
-    )
+    ) { Text(profile.name) }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -733,10 +730,9 @@ private fun <T> ChoiceRow(
     var open by remember { mutableStateOf(false) }
     Box {
         ListItem(
-            headlineContent = { Text(title) },
             supportingContent = { Text(value) },
             modifier = if (canEdit) Modifier.clickable(role = SemanticsRole.DropdownList) { open = true } else Modifier,
-        )
+        ) { Text(title) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { (choice, label) ->
                 DropdownMenuItem(

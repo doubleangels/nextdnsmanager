@@ -105,13 +105,12 @@ fun SwitchRow(
     enabled: Boolean = true,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         modifier = modifier
             .sizeIn(minHeight = 56.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-    )
+    ) { Text(title) }
 }
 
 /** The shared empty and error state: an icon, a heading, one sentence and at most one action. */

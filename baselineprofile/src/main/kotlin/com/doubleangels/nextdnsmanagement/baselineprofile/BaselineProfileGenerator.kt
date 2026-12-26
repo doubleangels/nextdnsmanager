@@ -7,8 +7,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Records the cold start path. Journeys through Overview and Logs are added in
- * M21, once those screens are rebuilt.
+ * Records the cold start path. A fresh install opens on onboarding, and the
+ * benchmark device holds no API key, so screens behind sign-in are not recorded.
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {

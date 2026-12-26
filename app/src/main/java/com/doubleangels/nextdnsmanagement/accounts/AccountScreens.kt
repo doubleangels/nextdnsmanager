@@ -76,19 +76,17 @@ fun ManageAccountsScreen(
         state.damaged.forEach { id ->
             ListItem(
                 leadingContent = { Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                headlineContent = { Text(stringResource(R.string.accounts_damaged)) },
                 supportingContent = { Text(stringResource(R.string.accounts_damaged_body)) },
                 trailingContent = {
                     TextButton(onClick = { actions.removeAccount(id) }) { Text(stringResource(R.string.remove)) }
                 },
-            )
+            ) { Text(stringResource(R.string.accounts_damaged)) }
         }
         HorizontalDivider()
         ListItem(
             leadingContent = { Icon(Icons.Filled.Add, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.accounts_add)) },
             modifier = Modifier.clickableRow(onAdd),
-        )
+        ) { Text(stringResource(R.string.accounts_add)) }
     }
 
     renaming?.let { id -> byId[id] }?.let { account ->
@@ -118,7 +116,6 @@ private fun AccountRow(
     var menu by rememberSaveable { mutableStateOf(false) }
     ListItem(
         leadingContent = { AccountAvatar(account.label) },
-        headlineContent = { Text(account.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             val suffix = stringResource(R.string.accounts_key_suffix, account.keySuffix)
             Text(if (active) stringResource(R.string.accounts_active) + " · " + suffix else suffix)
@@ -139,7 +136,7 @@ private fun AccountRow(
             }
         },
         modifier = Modifier.clickableRow(onSwitch, enabled = !active),
-    )
+    ) { Text(account.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable

@@ -142,3 +142,15 @@ fun LogsFailed() = Themed {
     val state = LogsUiState(feed = LogFeedState(loading = false, error = AppError.Offline, live = LiveState.Stopped(AppError.Offline)))
     LogsScreen(state, NoActions, clock = { now })
 }
+
+/** 200% font (M21). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp", fontScale = 2f)
+@Composable
+fun LogsPhoneLargeFont() = Themed { LogsScreen(loaded, NoActions, clock = { now }) }
+
+/** Right to left (M21). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp", locale = "ar")
+@Composable
+fun LogsPhoneRtl() = Themed { LogsScreen(loaded, NoActions, clock = { now }) }

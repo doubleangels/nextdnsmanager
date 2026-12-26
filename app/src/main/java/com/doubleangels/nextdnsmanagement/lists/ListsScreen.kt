@@ -273,7 +273,6 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
     val shownDomain = displayDomain(entry.domain)
     val row = @Composable { modifier: Modifier ->
         ListItem(
-            headlineContent = { MonoText(shownDomain, maxLines = 2) },
             supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
             trailingContent = {
                 if (canEdit) {
@@ -283,7 +282,7 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
                 }
             },
             modifier = modifier,
-        )
+        ) { MonoText(shownDomain, maxLines = 2) }
     }
     if (!canEdit) {
         row(Modifier)

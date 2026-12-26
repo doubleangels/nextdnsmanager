@@ -66,3 +66,9 @@ fun ListsTabletOneFailed() = Themed {
 fun ListsEmpty() = Themed {
     ListsScreen(ListsUiState(lists = ListKind.entries.associateWith { EditState(base = Section.Ready(emptyList())) }), NoActions)
 }
+
+/** 200% font and right to left together (M21). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp", fontScale = 2f, locale = "ar")
+@Composable
+fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(loaded, NoActions) }

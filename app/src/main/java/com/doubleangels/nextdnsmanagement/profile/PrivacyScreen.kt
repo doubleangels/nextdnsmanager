@@ -204,14 +204,13 @@ internal fun Explanation(text: String) {
 @Composable
 internal fun RemovableRow(title: String, supporting: String?, removeLabel: String, canEdit: Boolean, onRemove: () -> Unit) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = supporting?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         trailingContent = if (canEdit) {
             { IconButton(onClick = onRemove) { Icon(Icons.Outlined.Delete, contentDescription = removeLabel) } }
         } else {
             null
         },
-    )
+    ) { Text(title) }
 }
 
 @Composable

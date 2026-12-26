@@ -188,3 +188,9 @@ fun SettingsLoggingOffTablet() = Themed {
     val off = profileSettings.copy(settings = profileSettings.settings.copy(logs = profileSettings.settings.logs.copy(enabled = false), blockPage = false))
     SettingsScreen(EditState(base = Section.Ready(off)), ProfileSummary(profileId, "Home", Role.Editor), CertificateStatus.Unknown, OpsState(), NoSettings)
 }
+
+/** 200% font (M21). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=1400dp", fontScale = 2f)
+@Composable
+fun ProfileHubLargeFont() = Themed { ProfileHub(onOpen = {}) }

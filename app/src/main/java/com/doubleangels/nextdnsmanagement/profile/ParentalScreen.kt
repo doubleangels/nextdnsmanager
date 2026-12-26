@@ -209,7 +209,6 @@ fun ParentalScreen(
 private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, actions: ParentalActions) {
     val name = itemName(kind, item.id)
     ListItem(
-        headlineContent = { Text(name) },
         supportingContent = {
             FilterChip(
                 selected = item.recreation,
@@ -235,7 +234,7 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
                 }
             }
         },
-    )
+    ) { Text(name) }
 }
 
 @Composable
@@ -263,10 +262,9 @@ private fun Schedule(control: ParentalControl, canEdit: Boolean, onEdit: (Weekda
             else -> stringResource(R.string.parental_recreation_none)
         }
         ListItem(
-            headlineContent = { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) },
             supportingContent = { Text(text) },
             modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
-        )
+        ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
     }
     schedule.timezone?.let { Explanation(stringResource(R.string.parental_recreation_zone, it)) }
 }

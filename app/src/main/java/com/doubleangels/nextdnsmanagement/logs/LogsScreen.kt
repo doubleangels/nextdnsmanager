@@ -574,7 +574,6 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
         leadingContent = {
             Icon(look.icon, contentDescription = statusText, tint = role.color)
         },
-        headlineContent = { MonoText(entry.domain, selectable = false, maxLines = 1) },
         supportingContent = { Text(supporting, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         colors = if (selected) {
             androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
@@ -582,7 +581,7 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
             androidx.compose.material3.ListItemDefaults.colors()
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { MonoText(entry.domain, selectable = false, maxLines = 1) }
 }
 
 // ---- Detail pane ----

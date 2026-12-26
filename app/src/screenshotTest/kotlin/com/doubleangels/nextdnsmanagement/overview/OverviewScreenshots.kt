@@ -113,3 +113,15 @@ fun OverviewLoadingAndFailed() = Themed {
     )
     OverviewScreen(OverviewUiState(overview = partial), NoActions)
 }
+
+/** 200% font (M21): nothing clips or overlaps. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=3600dp", fontScale = 2f)
+@Composable
+fun OverviewPhoneLargeFont() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
+
+/** Right to left (M21). */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=2400dp", locale = "ar")
+@Composable
+fun OverviewPhoneRtl() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }

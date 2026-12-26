@@ -154,9 +154,8 @@ fun SetupScreen(
             Explanation(stringResource(R.string.setup_linked_ip_body))
             linked.servers.forEach { CopyRow(stringResource(R.string.setup_dns_server), it, sensitive = false) }
             ListItem(
-                headlineContent = { Text(stringResource(R.string.setup_linked_ip_current)) },
                 supportingContent = { Text(linked.ip ?: stringResource(R.string.setup_linked_ip_none)) },
-            )
+            ) { Text(stringResource(R.string.setup_linked_ip_current)) }
             val token = linked.updateToken
             if (canEdit && token != null) {
                 FilledTonalButton(
@@ -199,7 +198,6 @@ private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?) {
     Card(colors = colors, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         ListItem(
             leadingContent = { Icon(text.icon, contentDescription = null) },
-            headlineContent = { Text(stringResource(text.title)) },
             supportingContent = {
                 Column {
                     Text(stringResource(text.body))
@@ -221,7 +219,7 @@ private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?) {
                     leadingIconColor = ink,
                 )
             },
-        )
+        ) { Text(stringResource(text.title)) }
     }
 }
 
@@ -263,14 +261,13 @@ private fun CopyRow(title: String, value: String, sensitive: Boolean = true) {
     val context = LocalContext.current
     val copy = stringResource(R.string.setup_copy, title)
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(value, fontFamily = FontFamily.Monospace) },
         trailingContent = {
             IconButton(onClick = { context.copyText(title, value, sensitive) }) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = copy)
             }
         },
-    )
+    ) { Text(title) }
 }
 
 @Composable
@@ -279,7 +276,6 @@ private fun UpdateUrlRow(url: String) {
     var shown by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.setup_update_url)
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = {
             Column {
                 Text(if (shown) url else "••••••••••••", fontFamily = FontFamily.Monospace)
@@ -299,7 +295,7 @@ private fun UpdateUrlRow(url: String) {
                 }
             }
         },
-    )
+    ) { Text(title) }
 }
 
 @Composable
@@ -307,7 +303,6 @@ private fun DdnsRow(current: String?, canEdit: Boolean, onSave: (DomainName?) ->
     var editing by rememberSaveable { mutableStateOf(false) }
     val display = current?.let { (DomainName.parse(it) as? Validation.Valid)?.value?.unicode ?: it }
     ListItem(
-        headlineContent = { Text(stringResource(R.string.setup_ddns)) },
         supportingContent = { Text(display ?: stringResource(R.string.setup_ddns_none)) },
         trailingContent = if (canEdit) {
             {
@@ -325,7 +320,7 @@ private fun DdnsRow(current: String?, canEdit: Boolean, onSave: (DomainName?) ->
         } else {
             null
         },
-    )
+    ) { Text(stringResource(R.string.setup_ddns)) }
     Explanation(stringResource(R.string.setup_ddns_body))
     if (editing) DdnsDialog(display.orEmpty(), onSave = onSave, onDismiss = { editing = false })
 }
@@ -378,9 +373,8 @@ private fun Guides(profile: ProfileId) {
     val uri = LocalUriHandler.current
     guides.forEach { guide ->
         ListItem(
-            headlineContent = { Text(stringResource(guide.title)) },
             supportingContent = { Text(stringResource(guide.body)) },
-        )
+        ) { Text(stringResource(guide.title)) }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         OutlinedButton(onClick = { uri.openUri("https://my.nextdns.io/${profile.value}/setup") }, modifier = Modifier.sizeIn(minHeight = 48.dp)) {

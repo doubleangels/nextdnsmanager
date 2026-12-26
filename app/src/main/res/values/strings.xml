@@ -705,4 +705,9 @@
     <string name="crash_reports_summary">If the app crashes, send the error to the developer through Sentry. API keys, profile names, domains and addresses are removed first.</string>
     <string name="diagnostics_share">Share diagnostics</string>
     <string name="diagnostics_share_summary">App, device and connection details for a bug report, without keys, names or domains. Nothing leaves your device unless you share it.</string>
+
+    <!-- Chart table (M21, section 9.4) -->
+    <string name="chart_show_table">Show as table</string>
+    <string name="chart_hide_table">Hide table</string>
+    <string name="chart_interval">Time</string>
 </resources>

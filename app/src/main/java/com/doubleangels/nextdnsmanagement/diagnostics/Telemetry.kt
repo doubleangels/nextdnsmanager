@@ -54,7 +54,6 @@ class Telemetry(context: Context, private val preferences: AppPreferences, priva
         SentryAndroid.init(appContext) { options ->
             options.dsn = BuildConfig.SENTRY_DSN
             options.release = "${BuildConfig.APPLICATION_ID}@${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
-            options.isSendDefaultPii = false
             options.isEnableAutoSessionTracking = false
             options.maxBreadcrumbs = 0
             options.isAttachScreenshot = false

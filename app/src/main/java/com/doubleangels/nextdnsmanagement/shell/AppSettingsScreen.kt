@@ -57,14 +57,12 @@ fun AppSettingsScreen(
             enabled = state.canUseLock || state.appLock,
         )
         ListItem(
-            headlineContent = { Text(stringResource(R.string.lock_timeout)) },
             supportingContent = { Text(stringResource(state.timeout.label())) },
             modifier = Modifier.clickable(enabled = state.appLock) { dialog = SettingsDialog.Timeout },
-        )
+        ) { Text(stringResource(R.string.lock_timeout)) }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.lock_now)) },
             modifier = Modifier.clickable(enabled = state.appLock, onClick = actions::lockNow),
-        )
+        ) { Text(stringResource(R.string.lock_now)) }
         SwitchRow(
             title = stringResource(R.string.widget_show_names),
             checked = state.widgetShowsNames,
@@ -75,21 +73,18 @@ fun AppSettingsScreen(
 
         SectionHeader(stringResource(R.string.language))
         ListItem(
-            headlineContent = { Text(stringResource(R.string.language)) },
             supportingContent = { Text(state.language?.let(AppLocales::displayName) ?: stringResource(R.string.language_system)) },
             modifier = Modifier.clickable { dialog = SettingsDialog.Language },
-        )
+        ) { Text(stringResource(R.string.language)) }
 
         SectionHeader(stringResource(R.string.accounts))
         ListItem(
-            headlineContent = { Text(stringResource(R.string.accounts_manage)) },
             modifier = Modifier.clickable(onClick = onManageAccounts),
-        )
+        ) { Text(stringResource(R.string.accounts_manage)) }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.sign_out_wipe)) },
             supportingContent = { Text(stringResource(R.string.sign_out_wipe_confirm)) },
             modifier = Modifier.clickable { dialog = SettingsDialog.Wipe },
-        )
+        ) { Text(stringResource(R.string.sign_out_wipe)) }
 
         SectionHeader(stringResource(R.string.diagnostics))
         if (state.crashReportsAvailable) {
@@ -101,20 +96,17 @@ fun AppSettingsScreen(
             )
         }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.diagnostics_share)) },
             supportingContent = { Text(stringResource(R.string.diagnostics_share_summary)) },
             modifier = Modifier.clickable(onClick = actions::shareDiagnostics),
-        )
+        ) { Text(stringResource(R.string.diagnostics_share)) }
 
         SectionHeader(stringResource(R.string.settings_about))
         ListItem(
-            headlineContent = { Text(stringResource(R.string.version)) },
             supportingContent = { Text(BuildConfig.VERSION_NAME) },
-        )
+        ) { Text(stringResource(R.string.version)) }
         ListItem(
-            headlineContent = { Text(stringResource(R.string.whats_new)) },
             modifier = Modifier.clickable { dialog = SettingsDialog.WhatsNew },
-        )
+        ) { Text(stringResource(R.string.whats_new)) }
     }
 
     when (dialog) {

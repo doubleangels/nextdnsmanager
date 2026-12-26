@@ -118,12 +118,11 @@ fun CatalogPicker(
 @Composable
 private fun PickerRow(item: PickerItem, checked: Boolean, onToggle: (String, Boolean) -> Unit) {
     ListItem(
-        headlineContent = { Text(item.title) },
         supportingContent = item.supporting?.let { { Text(it, maxLines = 3, overflow = TextOverflow.Ellipsis) } },
         trailingContent = { Checkbox(checked = checked, onCheckedChange = null) },
         modifier = Modifier
             .widthIn(max = 840.dp)
             .fillMaxWidth()
             .toggleable(value = checked, role = Role.Checkbox) { onToggle(item.id, it) },
-    )
+    ) { Text(item.title) }
 }

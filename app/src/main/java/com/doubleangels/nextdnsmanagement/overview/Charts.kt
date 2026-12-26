@@ -13,10 +13,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +35,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.doubleangels.nextdnsmanagement.R
@@ -57,12 +65,60 @@ fun AnalyticsSeries.peak(): Pair<Instant, Long>? {
 
 /**
  * A line chart. TalkBack reads [summary] instead of the drawing, since a path
- * has nothing to announce (section 9.4). A table view follows in M21.
+ * has nothing to announce (section 9.4). "Show as table" lists every interval
+ * with its values, for screen readers and anyone who wants exact numbers.
+ * [rowLabels] names each interval, one per value.
  */
 @Composable
-fun LineChart(lines: List<ChartLine>, startLabel: String, endLabel: String, maxLabel: String, summary: String, modifier: Modifier = Modifier) {
+fun LineChart(
+    lines: List<ChartLine>,
+    startLabel: String,
+    endLabel: String,
+    maxLabel: String,
+    summary: String,
+    rowLabels: List<String>,
+    format: (Long) -> String,
+    modifier: Modifier = Modifier,
+) {
+    var table by rememberSaveable { mutableStateOf(false) }
+    Column(modifier) {
+        ChartDrawing(lines, startLabel, endLabel, maxLabel, summary)
+        TextButton(onClick = { table = !table }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(if (table) R.string.chart_hide_table else R.string.chart_show_table))
+        }
+        if (table) ChartTable(lines, rowLabels, format)
+    }
+}
+
+@Composable
+private fun ChartTable(lines: List<ChartLine>, rowLabels: List<String>, format: (Long) -> String) {
+    val header = MaterialTheme.typography.labelMedium
+    Column {
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics { heading() }) {
+            Text(stringResource(R.string.chart_interval), style = header, modifier = Modifier.weight(1.4f))
+            lines.forEach { Text(it.label, style = header, textAlign = TextAlign.End, modifier = Modifier.weight(1f)) }
+        }
+        HorizontalDivider()
+        rowLabels.forEachIndexed { i, label ->
+            val cells = lines.map { line -> line.label to format(line.values.getOrElse(i) { 0L }) }
+            val description = (listOf(label) + cells.map { (name, value) -> "$name $value" }).joinToString(", ")
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics { contentDescription = description },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1.4f))
+                cells.forEach { (_, value) ->
+                    Text(value, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: String, maxLabel: String, summary: String) {
     val grid = MaterialTheme.colorScheme.outlineVariant
-    Column(modifier.clearAndSetSemantics { contentDescription = summary }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.clearAndSetSemantics { contentDescription = summary }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Canvas(Modifier.fillMaxWidth().height(160.dp)) {
             val max = lines.maxOf { line -> line.values.maxOrNull() ?: 0L }.coerceAtLeast(1L).toFloat()

@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16 and M18 to M20 done.** Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M21 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 to M21 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M22 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -664,7 +664,7 @@ Notes from M11:
 - Client IPs show the ISP, city and country, with VPN and cellular tags. Devices without an ID read "Unidentified devices".
 - The device filter sits in the Overview's filter row, not the top bar (section 9.2). The top bar already holds the account and profile switchers, and a filter that only applies to analytics belongs next to the range. Logs (M12) gets its own.
 - `OverviewViewModel` lives as long as the activity, so moving between destinations does not reload. It reloads when the Overview comes back after a minute or more, starts from nothing on another profile or account, and drops everything when the session leaves `Active` (lock, sign-out, rejected key). Requests run in the account's scope, so a switch cancels them.
-- The chart is drawn on a `Canvas`. TalkBack reads a summary instead (total, blocked, busiest interval). The table view comes in M21. Bars always carry the count as text.
+- The chart is drawn on a `Canvas`. TalkBack reads a summary instead (total, blocked, busiest interval). "Show as table" lists every interval with its values (M21). Bars always carry the count as text.
 - Errors on screen come from `errorMessage(AppError)`, which maps every error to a short translated message. Raw exception text never reaches the UI.
 - The first device test run found a real bug from M9: Navigation 3 keeps each entry's content lambda, so screens kept the session state from when they were opened, and an account switch left the old account on screen. Entries now read the shell's inputs through `rememberUpdatedState`. Device tests dump every window's semantics tree on a timeout, since CI keeps no screenshots.
 - The shell takes a `ProfileDestination` slot, so the activity supplies real screens and previews keep the placeholder. Device tests now pass an `ApiClient` pointed at a closed local port, so fake keys never reach NextDNS and every analytics call fails as offline. A new UI test checks that sections fail on their own and that filters stay usable. Three screenshot references cover the phone, a filtered dark tablet with three columns, and loading, empty and failed cards.
@@ -765,6 +765,18 @@ Notes from M20:
 - "Share diagnostics" builds a text report (app and Android versions, device model, locale, counts of accounts and profiles, session state, app lock, connection, the kind of Private DNS setting and the last crash, scrubbed again) and opens the share sheet. Nothing is written to a file or sent by the app.
 - The DSN is the legacy app's Sentry project, set as a build config field. `-PsentryDsn=` or `SENTRY_DSN` overrides it, and an empty value hides the setting. The Play Data safety form must list crash reports as optional (section 10).
 - The release APK is 4.6 MB, under the 8 MB budget.
+
+Progress: M21 done on 2026-12-26, except the measured budgets below.
+
+Notes from M21:
+
+- Chart table: "Show as table" under the queries chart lists one row per interval with its time, total and blocked counts. TalkBack reads each row as one item, and the header row is a heading.
+- Screenshots at 200% font for Overview, Logs, Lists and the profile hub, and right to left (Arabic) for Overview, Logs and Lists, on top of the design system ones from M8. The Overview filter chips now wrap instead of scrolling sideways, so none is hidden off screen at large sizes. Rows that are meant to scroll (Logs filters) still do.
+- `AccessibilityTest` runs the Accessibility Test Framework (`enableAccessibilityChecks`) on onboarding, Overview, Logs, Lists, the profile hub, all five profile sections, App settings and Manage accounts. It fails on missing labels, small touch targets, low contrast and duplicate descriptions.
+- `FoldTest` (#682) resizes the window from a phone to an unfolded inner screen and back, three times, with a profile section open, and checks that the same screen stays open. It uses `DeviceConfigurationOverride.ForcedSize` instead of a foldable managed device, because the emulator images for foldables do not run headless in CI. A real fold also recreates the activity. That path relies on `rememberSaveable`, as the rotation tests already cover.
+- Errors were already translated through `errorMessage` and `validationMessage`, and a search found no hardcoded UI text.
+- Budgets: lint has 0 warnings, and the app compiles with 0 Kotlin warnings after moving the 30 deprecated `ListItem` calls to the trailing content form (rows are about 4 dp shorter, still well above 48 dp). The release APK is 4.6 MB against 8 MB.
+- Not measured: cold start (under 500 ms) and jank (under 1%). `StartupBenchmark` compares no compilation with the baseline profile, but Macrobenchmark numbers from an emulator are not meaningful and no physical device is available here. Run `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest` on a mid-range phone before M26 and record the result here. A scrolling jank benchmark needs a signed-in account on the device, so it waits for the beta programme too.
 
 ### Stage 5. Android extras requested by the community
 

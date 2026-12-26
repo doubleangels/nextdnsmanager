@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -232,11 +231,8 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                 Icon(Icons.Outlined.DateRange, contentDescription = stringResource(R.string.overview_range_custom))
             }
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        ) {
+        // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val range = filter.range
             if (range is CustomRange) {
                 InputChip(
@@ -430,6 +426,8 @@ private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
         endLabel = formatter.format(series.times.last()),
         maxLabel = format.format(total.maxOrNull() ?: 0L),
         summary = summary,
+        rowLabels = series.times.map(timeFormatter::format),
+        format = format::format,
     )
 }
 
