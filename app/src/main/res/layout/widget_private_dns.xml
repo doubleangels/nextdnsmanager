@@ -4,20 +4,31 @@
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_row_in_use"
+    android:background="@drawable/widget_private_dns_background"
     android:clipToOutline="true"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="6dp">
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_widget_dns"
+        android:tint="@color/widget_on_accent" />
 
     <TextView
         android:id="@+id/widget_dns_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/plus_jakarta_sans"
         android:gravity="center"
         android:maxLines="2"
-        android:ellipsize="end"
         android:text="@string/widget_dns_label"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
-        android:textColor="@color/widget_on_accent" />
+        android:textColor="@color/widget_on_accent"
+        android:textFontWeight="700"
+        android:lineSpacingMultiplier="0.9"
+        android:textSize="11sp" />
 </LinearLayout>

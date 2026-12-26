@@ -575,7 +575,7 @@
     <string name="widget_profiles_description">Copy a profile\'s Private DNS hostname and open network settings.</string>
     <string name="widget_profiles_hint">Tap a profile to copy its hostname, then paste it into Private DNS.</string>
     <string name="widget_profile_number">Profile %1$d</string>
-    <string name="widget_in_use">In Use</string>
+    <string name="widget_in_use">In use</string>
     <string name="widget_in_use_description">%1$s. In use</string>
     <string name="widget_copy_action">Copy the hostname of %1$s</string>
     <string name="widget_compact_in_use">In use. Tap to copy the hostname.</string>

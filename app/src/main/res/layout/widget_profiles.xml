@@ -1,31 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The list layout of the profile widget (#626). -->
+<!-- The list layout of the profile widget (#626). Styled after the app: a scalloped badge, Plus Jakarta Sans headings and rounded rows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingHorizontal="12dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
-    <TextView
+    <!-- Not a compound drawable: the badge has a scalloped background behind a padded icon. -->
+    <LinearLayout
         android:id="@+id/widget_title"
+        tools:ignore="UseCompoundDrawables"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
         android:gravity="center_vertical"
-        android:paddingHorizontal="4dp"
-        android:text="@string/widget_profiles_title"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
-        android:textColor="@color/widget_text" />
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/widget_cookie"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_shield"
+            android:tint="@color/widget_on_strong" />
+
+        <TextView
+            android:id="@+id/widget_title_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:maxLines="1"
+            android:text="@string/widget_profiles_title"
+            android:textColor="@color/widget_text"
+            android:textFontWeight="800"
+            android:textSize="18sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="4dp"
-        android:paddingBottom="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="10dp"
         android:text="@string/widget_profiles_hint"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
         android:textColor="@color/widget_text_secondary" />
@@ -36,7 +64,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:divider="@android:color/transparent"
-        android:dividerHeight="4dp" />
+        android:dividerHeight="6dp"
+        android:scrollbars="none" />
 
     <TextView
         android:id="@+id/widget_empty"

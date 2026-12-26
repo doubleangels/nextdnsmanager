@@ -119,6 +119,11 @@ class ProfileWidget : AppWidgetProvider() {
                 views.setInt(R.id.widget_row, "setBackgroundResource", R.drawable.widget_row_in_use)
                 views.setTextColor(R.id.widget_row_name, context.getColor(R.color.widget_on_accent))
                 views.setViewVisibility(R.id.widget_row_status, View.VISIBLE)
+                // The profile in use gets the strong badge and a check in place of the copy icon.
+                views.setInt(R.id.widget_row_icon, "setBackgroundResource", R.drawable.widget_row_badge_in_use)
+                views.setColorStateList(R.id.widget_row_icon, "setImageTintList", R.color.widget_on_strong)
+                views.setImageViewResource(R.id.widget_row_action, R.drawable.ic_widget_check)
+                views.setColorStateList(R.id.widget_row_action, "setImageTintList", R.color.widget_on_accent)
             }
             val action = context.getString(R.string.widget_copy_action, label)
             views.setContentDescription(R.id.widget_row, if (row.inUse) context.getString(R.string.widget_in_use_description, action) else action)
