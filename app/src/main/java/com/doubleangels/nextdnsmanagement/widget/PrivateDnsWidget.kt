@@ -14,6 +14,6 @@ class PrivateDnsWidget : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_private_dns)
         val intent = Intent(context, WidgetActionActivity::class.java).setAction(WidgetActionActivity.ACTION_SETTINGS)
         views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE))
-        ids.forEach { manager.updateAppWidget(it, views) }
+        ownWidgetIds(context, manager, PrivateDnsWidget::class.java, ids).forEach { manager.updateAppWidget(it, views) }
     }
 }

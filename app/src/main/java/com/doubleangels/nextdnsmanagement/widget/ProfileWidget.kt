@@ -38,7 +38,9 @@ sealed interface WidgetContent {
  */
 class ProfileWidget : AppWidgetProvider() {
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, requested: IntArray) {
+        val ids = ownWidgetIds(context, manager, ProfileWidget::class.java, requested)
+        if (ids.isEmpty()) return
         val graph = (context.applicationContext as NextDnsApplication).graph
         val pending = goAsync()
         graph.scope.launch {

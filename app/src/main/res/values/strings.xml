@@ -171,6 +171,7 @@
     <string name="profile_logs_drop_domain">Do not log domains</string>
     <string name="profile_logs_retention">Retention</string>
     <string name="profile_logs_location">Storage location</string>
+    <string name="profile_logs_location_note">Changing it deletes the logs already stored.</string>
     <string name="profile_performance">Performance</string>
     <string name="profile_rewrites">Rewrites</string>
     <string name="profile_rewrites_help">Answer queries for a domain with your own address.</string>

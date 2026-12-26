@@ -1,6 +1,6 @@
 # NextDNS Manager Rewrite Roadmap
 
-Status: **M0.1, M0.2, M1 to M16 and M18 to M21 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M22 is next (M17 was removed).
+Status: **M0.1, M0.2, M1 to M16 and M18 to M22 done** (M21 without measured cold start and jank numbers, which need a physical device). Decisions D1 to D15 resolved and the API verified on 2026-12-15 ([API_VERIFICATION.md](API_VERIFICATION.md)). M23 is next (M17 was removed).
 Last updated: 2026-12-15. Branch: `native-api-app`.
 
 This is the single source of truth for the rewrite. It covers the audit of the current code, feature parity with the NextDNS dashboard, modern Android standards, the Material 3 design system, security, distribution changes, release operations, community communication and an ordered roadmap. The app keeps its name and stays NextDNS only.
@@ -777,6 +777,16 @@ Notes from M21:
 - Errors were already translated through `errorMessage` and `validationMessage`, and a search found no hardcoded UI text.
 - Budgets: lint has 0 warnings, and the app compiles with 0 Kotlin warnings after moving the 30 deprecated `ListItem` calls to the trailing content form (rows are about 4 dp shorter, still well above 48 dp). The release APK is 4.6 MB against 8 MB.
 - Not measured: cold start (under 500 ms) and jank (under 1%). `StartupBenchmark` compares no compilation with the baseline profile, but Macrobenchmark numbers from an emulator are not meaningful and no physical device is available here. Run `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest` on a mid-range phone before M26 and record the result here. A scrolling jank benchmark needs a signed-in account on the device, so it waits for the beta programme too.
+
+Progress: M22 done on 2026-12-26. Report: [SECURITY_VERIFICATION.md](SECURITY_VERIFICATION.md).
+
+Notes from M22:
+
+- Every control in section 7 is mapped to MASVS v2 with a test or a written reason. MobSF 4.7.1 on the release APK and mobsfscan with semgrep on the source found nothing in app code that needed more than a justification, apart from the three fixes below. OSV is clean.
+- Fixed: changing the log storage location now asks for authentication when app lock is on, and the row warns that it deletes the stored logs. Before, only delete profile, clear logs, remove account and sign out asked.
+- Fixed: the widget receivers update only widget IDs the system holds for them (`ownWidgetIds`), so another app's forged update does nothing. A device test sends one.
+- Fixed: `MainActivity` has an empty task affinity, against task hijacking.
+- MobSF is not in CI. The scan takes about ten minutes and needs a local server. The report lists the commands to repeat it for each release candidate.
 
 ### Stage 5. Android extras requested by the community
 

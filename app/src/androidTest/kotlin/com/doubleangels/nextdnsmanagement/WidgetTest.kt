@@ -98,6 +98,26 @@ class WidgetTest {
         assertEquals("Signing out empties the widget", WidgetContent.Empty, ProfileWidget.read(graph))
     }
 
+    /** Section 7.2: the receivers are exported, so a forged update with IDs that are not ours changes nothing. */
+    @Test
+    fun aForgedUpdateWithForeignIdsIsIgnored() {
+        add(FakeDirectory.OWNER)
+        val manager = android.appwidget.AppWidgetManager.getInstance(app)
+        val forged = intArrayOf(424242, 424243)
+        assertEquals(0, com.doubleangels.nextdnsmanagement.widget.ownWidgetIds(app, manager, ProfileWidget::class.java, forged).size)
+        for (provider in listOf(ProfileWidget::class.java, com.doubleangels.nextdnsmanagement.widget.PrivateDnsWidget::class.java)) {
+            app.sendBroadcast(
+                Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .setClass(app, provider)
+                    .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, forged),
+            )
+        }
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        Thread.sleep(500)
+        // Still running, and the session is untouched.
+        assertTrue(graph.session.state.value is SessionState.Active)
+    }
+
     @Test
     fun everyLayoutInflates() {
         add(FakeDirectory.OWNER)

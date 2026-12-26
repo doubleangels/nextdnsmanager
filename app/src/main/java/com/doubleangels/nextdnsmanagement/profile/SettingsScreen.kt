@@ -202,8 +202,10 @@ fun SettingsRoute(
             override fun setLogsEnabled(on: Boolean) = settings(logs { it.copy(enabled = on) }) { setLogs(it, enabled = on) }
             override fun setRetention(retention: LogRetention) =
                 settings(logs { it.copy(retentionSeconds = retention.seconds) }) { setLogs(it, retention = retention) }
-            override fun setLocation(location: LogLocation) =
+            // Moving logs to another region deletes the ones already stored, so it asks like other destructive actions.
+            override fun setLocation(location: LogLocation) = reauthenticate(R.string.profile_logs_location) {
                 settings(logs { it.copy(location = location.wire) }) { setLogs(it, location = location) }
+            }
             override fun setDropIp(on: Boolean) = settings(logs { it.copy(dropIp = on) }) { setLogs(it, dropIp = on) }
             override fun setDropDomain(on: Boolean) = settings(logs { it.copy(dropDomain = on) }) { setLogs(it, dropDomain = on) }
             override fun setBlockPage(on: Boolean) = settings({ it.copy(blockPage = on) }) { setBlockPage(it, on) }
@@ -398,6 +400,7 @@ private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsAct
         selected = location,
         canEdit = canEdit,
         onPick = actions::setLocation,
+        note = stringResource(R.string.profile_logs_location_note),
     )
     ToggleRow(stringResource(R.string.profile_logs_drop_ip), null, logs.dropIp, canEdit, actions::setDropIp)
     ToggleRow(stringResource(R.string.profile_logs_drop_domain), null, logs.dropDomain, canEdit, actions::setDropDomain)
@@ -726,11 +729,17 @@ private fun <T> ChoiceRow(
     selected: T?,
     canEdit: Boolean,
     onPick: (T) -> Unit,
+    note: String? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
         ListItem(
-            supportingContent = { Text(value) },
+            supportingContent = {
+                Column {
+                    Text(value)
+                    if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+            },
             modifier = if (canEdit) Modifier.clickable(role = SemanticsRole.DropdownList) { open = true } else Modifier,
         ) { Text(title) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
