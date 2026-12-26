@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,10 +89,10 @@ internal fun WipeButton(onWipe: () -> Unit, primary: Boolean) {
 @Composable
 fun LockScreen(canUnlock: Boolean, onUnlock: () -> Unit, onWipe: () -> Unit) {
     GateLayout {
-        Icon(Icons.Outlined.Lock, contentDescription = null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+        ShapedIcon(Icons.Outlined.Lock, MaterialShapes.Cookie12Sided, size = 112.dp)
         Text(
             stringResource(R.string.lock_locked),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
@@ -132,10 +134,10 @@ fun KeyRejectedScreen(state: SessionState.KeyRejected, actions: ShellActions) {
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     val label = state.account.label
     GateLayout {
-        Icon(Icons.Outlined.Key, contentDescription = null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.error)
+        ShapedIcon(Icons.Outlined.Key, MaterialShapes.Burst, size = 112.dp, container = MaterialTheme.colorScheme.errorContainer, content = MaterialTheme.colorScheme.onErrorContainer)
         Text(
             stringResource(R.string.key_rejected, label),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )

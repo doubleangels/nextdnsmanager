@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.AppPullToRefresh
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.design.components.MessageState
@@ -56,7 +56,7 @@ fun <T> ResourceContent(
         }
     }
     Box(modifier.fillMaxSize()) {
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+        AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
                 when (val shown = state.shown) {
                     Section.Loading -> Skeleton(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(16.dp), lines = 8)
@@ -79,9 +79,9 @@ fun <T> ResourceContent(
 fun GroupHeading(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
+        modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 

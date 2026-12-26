@@ -5,12 +5,14 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import com.doubleangels.nextdnsmanagement.design.color.ContrastLevel
 import com.doubleangels.nextdnsmanagement.design.color.DarkHigh
@@ -44,6 +47,18 @@ fun fallbackScheme(dark: Boolean, contrast: ContrastLevel): ColorScheme = when (
     ContrastLevel.Medium -> if (dark) DarkMedium else LightMedium
     ContrastLevel.High -> if (dark) DarkHigh else LightHigh
 }
+
+/**
+ * Rounder than the Material baseline, as Material 3 Expressive suggests: cards and sheets
+ * read as soft, friendly surfaces, and small controls stay compact.
+ */
+val AppShapes: Shapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
+)
 
 /** Text styles beyond the Material type scale. */
 @Immutable
@@ -96,7 +111,7 @@ fun AppTheme(
     val status = remember(scheme, darkTheme, contrast) {
         StatusPalette.build(scheme.primary, scheme.surface, darkTheme, contrast)
     }
-    val typography = Typography()
+    val typography = remember { appTypography() }
     val textStyles = remember(typography) {
         AppTextStyles(
             mono = typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
@@ -107,7 +122,13 @@ fun AppTheme(
     val selection = remember(scheme) {
         TextSelectionColors(handleColor = scheme.primary, backgroundColor = scheme.primary.copy(alpha = 0.4f))
     }
-    MaterialTheme(colorScheme = scheme, typography = typography, shapes = Shapes()) {
+    MaterialExpressiveTheme(
+        colorScheme = scheme,
+        typography = typography,
+        shapes = AppShapes,
+        // Springy, slightly overshooting motion. "Remove animations" still turns it off system-wide.
+        motionScheme = if (reducedMotion) MotionScheme.standard() else MotionScheme.expressive(),
+    ) {
         CompositionLocalProvider(
             LocalStatusColors provides status,
             LocalAppTextStyles provides textStyles,

@@ -41,7 +41,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +48,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
@@ -67,7 +67,7 @@ import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.doubleangels.nextdnsmanagement.design.components.AppPullToRefresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -295,7 +295,7 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
     Column(Modifier.fillMaxSize()) {
         Filters(state, actions)
         LiveBanner(feed.live)
-        PullToRefreshBox(isRefreshing = feed.refreshing, onRefresh = actions::refresh, modifier = Modifier.weight(1f)) {
+        AppPullToRefresh(isRefreshing = feed.refreshing, onRefresh = actions::refresh, modifier = Modifier.weight(1f)) {
             when {
                 feed.loading -> Skeleton(Modifier.fillMaxWidth(), lines = 8)
                 feed.items.isEmpty() && feed.error != null -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -331,7 +331,7 @@ private fun Footer(state: LogsUiState, actions: LogsActions) {
     val moreError = feed.moreError
     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
         when {
-            feed.loadingMore -> CircularProgressIndicator(Modifier.size(24.dp))
+            feed.loadingMore -> LoadingIndicator()
             moreError != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(errorMessage(moreError), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
                 TextButton(onClick = actions::loadMore) { Text(stringResource(R.string.retry)) }

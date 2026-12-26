@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.CatalogItem
 import com.doubleangels.nextdnsmanagement.core.api.ParentalControl
@@ -163,9 +164,11 @@ fun ParentalScreen(
     var editing by rememberSaveable { mutableStateOf<Weekday?>(null) }
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { control ->
         GroupHeading(stringResource(R.string.parental_options))
-        ParentalToggle.entries.forEach { toggle ->
-            ToggleRow(stringResource(toggle.title), stringResource(toggle.body), control.toggles[toggle.wire] == true, canEdit) {
-                actions.setToggle(toggle, it)
+        ListGroup {
+            ParentalToggle.entries.forEach { toggle ->
+                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), control.toggles[toggle.wire] == true, canEdit) {
+                    actions.setToggle(toggle, it)
+                }
             }
         }
         ParentalKind.entries.forEach { kind ->
@@ -173,7 +176,7 @@ fun ParentalScreen(
             Explanation(stringResource(if (kind == ParentalKind.Services) R.string.parental_services_body else R.string.parental_categories_body))
             val items = control.items(kind)
             if (items.isEmpty()) Explanation(stringResource(R.string.parental_none))
-            items.forEach { item -> ItemRow(kind, item, canEdit, actions) }
+            if (items.isNotEmpty()) ListGroup { items.forEach { item -> ItemRow(kind, item, canEdit, actions) } }
             AddButton(stringResource(if (kind == ParentalKind.Services) R.string.parental_services_add else R.string.parental_categories_add), canEdit) {
                 actions.loadCatalogs()
                 picker = kind
@@ -254,17 +257,19 @@ private fun Schedule(control: ParentalControl, canEdit: Boolean, onEdit: (Weekda
         }
     }
     val locale = LocalConfiguration.current.locales[0]
-    Weekday.entries.forEach { day ->
-        val window = schedule.days[day]
-        val text = when {
-            window != null -> stringResource(R.string.parental_recreation_window, timeText(window.start, false), timeText(window.end, true))
-            day in schedule.unreadable -> stringResource(R.string.parental_recreation_elsewhere)
-            else -> stringResource(R.string.parental_recreation_none)
+    ListGroup {
+        Weekday.entries.forEach { day ->
+            val window = schedule.days[day]
+            val text = when {
+                window != null -> stringResource(R.string.parental_recreation_window, timeText(window.start, false), timeText(window.end, true))
+                day in schedule.unreadable -> stringResource(R.string.parental_recreation_elsewhere)
+                else -> stringResource(R.string.parental_recreation_none)
+            }
+            ListItem(
+                supportingContent = { Text(text) },
+                modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
+            ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
         }
-        ListItem(
-            supportingContent = { Text(text) },
-            modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
-        ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
     }
     schedule.timezone?.let { Explanation(stringResource(R.string.parental_recreation_zone, it)) }
 }

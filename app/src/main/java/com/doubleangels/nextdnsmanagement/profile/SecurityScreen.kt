@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.Security
 import com.doubleangels.nextdnsmanagement.core.api.Tld
@@ -95,13 +96,15 @@ fun SecurityScreen(state: EditState<Security>, catalog: Section<List<Tld>>, acti
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { security ->
         SecurityGroup.entries.forEach { group ->
             GroupHeading(stringResource(group.label))
-            SecurityToggle.entries.filter { it.group == group }.forEach { toggle ->
-                ToggleRow(
-                    title = stringResource(toggle.title),
-                    summary = stringResource(toggle.body),
-                    checked = security.toggles[toggle.wire] == true,
-                    canEdit = canEdit,
-                ) { actions.setToggle(toggle, it) }
+            ListGroup {
+                SecurityToggle.entries.filter { it.group == group }.forEach { toggle ->
+                    ToggleRow(
+                        title = stringResource(toggle.title),
+                        summary = stringResource(toggle.body),
+                        checked = security.toggles[toggle.wire] == true,
+                        canEdit = canEdit,
+                    ) { actions.setToggle(toggle, it) }
+                }
             }
         }
         BlockedTlds(security.tlds, canEdit, onRemove = { actions.setTld(it, blocked = false) }) {

@@ -1,6 +1,16 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.toShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.graphics.shapes.RoundedPolygon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +39,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,10 +115,19 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     summary: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     ListItem(
+        leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supportingContent = summary?.let { { Text(it) } },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+        trailingContent = {
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                enabled = enabled,
+                thumbContent = if (checked) ({ Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }) else null,
+            )
+        },
         modifier = modifier
             .sizeIn(minHeight = 56.dp)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
@@ -128,8 +149,8 @@ fun MessageState(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth().padding(24.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        ShapedIcon(icon, MaterialShapes.Cookie9Sided, size = 96.dp, modifier = Modifier.padding(bottom = 8.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (actionLabel != null) {
             Spacer(Modifier.height(4.dp))
@@ -141,13 +162,20 @@ fun MessageState(
 /** A static placeholder while content loads. It does not shimmer, so it needs no reduced-motion variant. */
 @Composable
 fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.padding(16.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .padding(16.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(20.dp),
+    ) {
         repeat(lines) { i ->
             Box(
                 Modifier
                     .fillMaxWidth(if (i == lines - 1) 0.6f else 1f)
-                    .height(16.dp)
-                    .clip(MaterialTheme.shapes.small)
+                    .height(if (i == 0) 24.dp else 14.dp)
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             )
         }
@@ -186,12 +214,13 @@ fun ConfirmDialog(
 @Composable
 fun WebHandoffCard(title: String, body: String, linkLabel: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+        shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onOpen, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                 Text(linkLabel)
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
@@ -209,9 +238,62 @@ fun AccountAvatar(label: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(40.dp)
-            .clip(CircleShape)
+            .clip(MaterialShapes.Cookie6Sided.toShape())
             .background(MaterialTheme.colorScheme.primaryContainer),
     ) {
-        Text(initial, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(initial, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
+}
+
+/**
+ * Rows grouped on one rounded surface, as in Android's own settings. Rows inside draw on the
+ * group colour, because the group lends them its colour as their `surface`.
+ */
+@Composable
+fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val color = scheme.surfaceContainer
+    Surface(
+        color = color,
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        MaterialTheme(colorScheme = scheme.copy(surface = color)) {
+            Column(Modifier.padding(vertical = 6.dp), content = content)
+        }
+    }
+}
+
+/** An icon on a tonal Material shape: the expressive accent for headers, hubs and empty states. */
+@Composable
+fun ShapedIcon(
+    icon: ImageVector,
+    shape: RoundedPolygon,
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
+    container: Color = MaterialTheme.colorScheme.primaryContainer,
+    content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(size).clip(shape.toShape()).background(container),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(size * 0.45f))
+    }
+}
+
+/** Pull to refresh with the expressive loading indicator. */
+@Composable
+fun AppPullToRefresh(isRefreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val state = rememberPullToRefreshState()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        state = state,
+        modifier = modifier,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(state = state, isRefreshing = isRefreshing, modifier = Modifier.align(Alignment.TopCenter))
+        },
+        content = content,
+    )
 }

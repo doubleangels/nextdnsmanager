@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.onboarding
 
+import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +42,7 @@ fun UpgradeScreen(onContinue: () -> Unit) {
     GateLayout {
         Text(
             stringResource(R.string.upgrade_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
@@ -72,10 +74,10 @@ private fun UpgradePoint(icon: ImageVector, title: String, body: String) {
 @Composable
 fun OnboardingScreen(actions: ShellActions, sessionOnly: Boolean) {
     GateLayout {
-        Icon(Icons.Outlined.Key, contentDescription = null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+        ShapedIcon(Icons.Outlined.Key, MaterialShapes.Cookie9Sided, size = 112.dp)
         Text(
             stringResource(R.string.onboarding_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )

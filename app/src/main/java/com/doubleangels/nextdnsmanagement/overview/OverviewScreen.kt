@@ -2,6 +2,22 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.toShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +57,7 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.doubleangels.nextdnsmanagement.design.components.AppPullToRefresh
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,9 +89,7 @@ import com.doubleangels.nextdnsmanagement.core.api.AnalyticsSeries
 import com.doubleangels.nextdnsmanagement.core.model.AccountId
 import com.doubleangels.nextdnsmanagement.core.session.ProfileSummary
 import com.doubleangels.nextdnsmanagement.design.AppTheme
-import com.doubleangels.nextdnsmanagement.design.components.QueryStatus
 import com.doubleangels.nextdnsmanagement.design.components.Skeleton
-import com.doubleangels.nextdnsmanagement.design.components.StatusLabel
 import com.doubleangels.nextdnsmanagement.design.components.errorMessage
 import java.text.NumberFormat
 import java.time.Instant
@@ -125,7 +139,7 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
     val overview = state.overview
     val format = remember { NumberFormat.getIntegerInstance() }
     val count: (Long) -> String = { format.format(it) }
-    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = modifier.fillMaxSize()) {
+    AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(minSize = 360.dp),
             contentPadding = PaddingValues(16.dp),
@@ -359,32 +373,81 @@ private fun Headline(overview: Overview) {
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
     val total = totals?.values?.sum()
     val blocked = totals?.get("blocked")
+    val blockedShare = if (blocked != null && total != null && total > 0) blocked.toDouble() / total else null
     val encrypted = overview[Breakdown.Encryption].valueOrNull?.let { share(it, "true") }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Stat(stringResource(R.string.overview_total_queries), total?.let(format::format))
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                StatusLabel(QueryStatus.Blocked, stringResource(R.string.status_blocked))
-                Text(blocked?.let(format::format) ?: "–", style = MaterialTheme.typography.headlineSmall)
-                if (blocked != null && total != null && total > 0) {
-                    Text(
-                        stringResource(R.string.overview_blocked_share, percent.format(blocked.toDouble() / total)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The hero: every query in the range, large, on the primary container.
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        ) {
+            Box {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .offset(x = 36.dp)
+                        .size(168.dp)
+                        .clip(MaterialShapes.Cookie12Sided.toShape())
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                )
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.overview_total_queries), style = MaterialTheme.typography.titleMedium)
+                    Text(total?.let(format::format) ?: "–", style = MaterialTheme.typography.displayMediumEmphasized)
                 }
             }
         }
-        Stat(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+            val blockedRole = AppTheme.status.blocked
+            StatTile(
+                label = stringResource(R.string.status_blocked),
+                value = blocked?.let(format::format),
+                icon = Icons.Outlined.Block,
+                container = blockedRole.container,
+                content = blockedRole.onContainer,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) {
+                if (blockedShare != null) {
+                    LinearWavyProgressIndicator(
+                        progress = { blockedShare.toFloat() },
+                        color = blockedRole.onContainer,
+                        trackColor = blockedRole.onContainer.copy(alpha = 0.2f),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    )
+                    Text(stringResource(R.string.overview_blocked_share, percent.format(blockedShare)), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            StatTile(
+                label = stringResource(R.string.overview_encrypted),
+                value = encrypted?.let(percent::format),
+                icon = Icons.Outlined.Lock,
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                content = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String?) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value ?: "–", style = MaterialTheme.typography.headlineSmall)
+private fun StatTile(
+    label: String,
+    value: String?,
+    icon: ImageVector,
+    container: Color,
+    content: Color,
+    modifier: Modifier = Modifier,
+    extra: @Composable ColumnScope.() -> Unit = {},
+) {
+    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.large, modifier = modifier.semantics(mergeDescendants = true) {}) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge)
+            }
+            Text(value ?: "–", style = MaterialTheme.typography.headlineMediumEmphasized)
+            extra()
         }
     }
 }
@@ -488,9 +551,13 @@ private fun <T> SectionCard(
     header: (@Composable () -> Unit)? = null,
     content: @Composable (T) -> Unit,
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             header?.invoke()
             when (section) {

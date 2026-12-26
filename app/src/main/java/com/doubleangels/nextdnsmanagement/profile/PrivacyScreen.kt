@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.BlocklistRef
 import com.doubleangels.nextdnsmanagement.core.api.CatalogItem
@@ -120,17 +121,19 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { privacy ->
         GroupHeading(stringResource(R.string.privacy_blocklists))
         Explanation(stringResource(if (privacy.blocklists.isEmpty()) R.string.privacy_blocklists_none else R.string.privacy_blocklists_body))
-        privacy.blocklists.forEach { list ->
-            val name = CatalogNames.blocklist(list.id, list.name)
-            RemovableRow(
-                title = name,
-                supporting = listOfNotNull(
-                    list.entries?.let { pluralStringResource(R.plurals.privacy_entries, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), numbers.format(it)) },
-                    list.updatedOn?.let { stringResource(R.string.privacy_updated, dates.format(it)) },
-                ).joinToString(" · ").ifEmpty { null },
-                removeLabel = stringResource(R.string.privacy_remove, name),
-                canEdit = canEdit,
-            ) { actions.setBlocklist(list, false) }
+        if (privacy.blocklists.isNotEmpty()) ListGroup {
+            privacy.blocklists.forEach { list ->
+                val name = CatalogNames.blocklist(list.id, list.name)
+                RemovableRow(
+                    title = name,
+                    supporting = listOfNotNull(
+                        list.entries?.let { pluralStringResource(R.plurals.privacy_entries, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), numbers.format(it)) },
+                        list.updatedOn?.let { stringResource(R.string.privacy_updated, dates.format(it)) },
+                    ).joinToString(" · ").ifEmpty { null },
+                    removeLabel = stringResource(R.string.privacy_remove, name),
+                    canEdit = canEdit,
+                ) { actions.setBlocklist(list, false) }
+            }
         }
         AddButton(stringResource(R.string.privacy_blocklists_add), canEdit) {
             actions.loadCatalogs()
@@ -139,9 +142,11 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
 
         GroupHeading(stringResource(R.string.privacy_natives))
         Explanation(stringResource(R.string.privacy_natives_body))
-        privacy.natives.forEach { id ->
-            val name = CatalogNames.native(id)
-            RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit) { actions.setNative(id, false) }
+        if (privacy.natives.isNotEmpty()) ListGroup {
+            privacy.natives.forEach { id ->
+                val name = CatalogNames.native(id)
+                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit) { actions.setNative(id, false) }
+            }
         }
         AddButton(stringResource(R.string.privacy_natives_add), canEdit) {
             actions.loadCatalogs()
@@ -149,9 +154,11 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
         }
 
         GroupHeading(stringResource(R.string.privacy_other))
-        PrivacyToggle.entries.forEach { toggle ->
-            ToggleRow(stringResource(toggle.title), stringResource(toggle.body), privacy.toggles[toggle.wire] == true, canEdit) {
-                actions.setToggle(toggle, it)
+        ListGroup {
+            PrivacyToggle.entries.forEach { toggle ->
+                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), privacy.toggles[toggle.wire] == true, canEdit) {
+                    actions.setToggle(toggle, it)
+                }
             }
         }
 
@@ -197,7 +204,7 @@ internal fun Explanation(text: String) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp),
     )
 }
 

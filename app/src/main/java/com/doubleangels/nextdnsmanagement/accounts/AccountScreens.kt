@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.accounts
 
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.FilledTonalButton
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +65,8 @@ fun ManageAccountsScreen(
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     val byId = state.accounts.associateBy { it.id.value }
 
-    Column(modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+        ListGroup {
         state.accounts.forEach { account ->
             AccountRow(
                 account = account,
@@ -82,11 +86,11 @@ fun ManageAccountsScreen(
                 },
             ) { Text(stringResource(R.string.accounts_damaged)) }
         }
-        HorizontalDivider()
-        ListItem(
-            leadingContent = { Icon(Icons.Filled.Add, contentDescription = null) },
-            modifier = Modifier.clickableRow(onAdd),
-        ) { Text(stringResource(R.string.accounts_add)) }
+        }
+        FilledTonalButton(onClick = onAdd, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).sizeIn(minHeight = 48.dp)) {
+            Icon(Icons.Filled.Add, contentDescription = null)
+            Text(stringResource(R.string.accounts_add), Modifier.padding(start = 8.dp))
+        }
     }
 
     renaming?.let { id -> byId[id] }?.let { account ->

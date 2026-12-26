@@ -2,6 +2,7 @@ package com.doubleangels.nextdnsmanagement.shell
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,13 +23,16 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -237,10 +241,14 @@ private fun ScreenContent(
         is Screen.ReplaceKey -> stringResource(R.string.accounts_replace_key)
         is Screen.Section -> stringResource(screen.section.label)
     }
+    // Large, expressive titles that collapse into a compact bar as the content scrolls.
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LargeFlexibleTopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     if (screen !is Screen.Top) {
                         IconButton(onClick = back) {
@@ -318,12 +326,12 @@ private fun OverflowMenu(onPin: () -> Unit) {
 
 @Composable
 private fun Banner(text: String, color: Color) {
-    Surface(color = color, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = color, shape = CircleShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
@@ -333,7 +341,7 @@ private fun Banner(text: String, color: Color) {
 @Composable
 private fun ProfileContent(screen: Screen, state: SessionState.Active, actions: ShellActions, destination: ProfileDestination, modifier: Modifier) {
     when (val profiles = state.profiles) {
-        Profiles.Loading -> Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        Profiles.Loading -> Box(modifier, contentAlignment = Alignment.Center) { LoadingIndicator() }
         is Profiles.Failed -> Box(modifier, contentAlignment = Alignment.Center) {
             MessageState(
                 icon = Icons.Outlined.ErrorOutline,

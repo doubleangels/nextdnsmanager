@@ -1,5 +1,28 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.Fingerprint
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Policy
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -49,77 +72,100 @@ fun AppSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
-    Column(modifier.verticalScroll(rememberScrollState())) {
-        SectionHeader(stringResource(R.string.settings_security_privacy))
-        SwitchRow(
-            title = stringResource(R.string.app_lock),
-            checked = state.appLock,
-            onCheckedChange = actions::setAppLock,
-            summary = stringResource(if (state.canUseLock || state.appLock) R.string.app_lock_instructions else R.string.lock_needs_screen_lock),
-            enabled = state.canUseLock || state.appLock,
-        )
-        ListItem(
-            supportingContent = { Text(stringResource(state.timeout.label())) },
-            modifier = Modifier.clickable(enabled = state.appLock) { dialog = SettingsDialog.Timeout },
-        ) { Text(stringResource(R.string.lock_timeout)) }
-        ListItem(
-            modifier = Modifier.clickable(enabled = state.appLock, onClick = actions::lockNow),
-        ) { Text(stringResource(R.string.lock_now)) }
-        SwitchRow(
-            title = stringResource(R.string.widget_show_names),
-            checked = state.widgetShowsNames,
-            onCheckedChange = actions::setWidgetShowsNames,
-            summary = stringResource(R.string.widget_show_names_summary),
-            enabled = state.appLock,
-        )
+    Box(modifier.verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(bottom = 24.dp)) {
+            SectionHeader(stringResource(R.string.settings_security_privacy))
+            ListGroup {
+                SwitchRow(
+                    title = stringResource(R.string.app_lock),
+                    checked = state.appLock,
+                    onCheckedChange = actions::setAppLock,
+                    summary = stringResource(if (state.canUseLock || state.appLock) R.string.app_lock_instructions else R.string.lock_needs_screen_lock),
+                    enabled = state.canUseLock || state.appLock,
+                    icon = Icons.Outlined.Fingerprint,
+                )
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Timer) },
+                    supportingContent = { Text(stringResource(state.timeout.label())) },
+                    modifier = Modifier.clickable(enabled = state.appLock) { dialog = SettingsDialog.Timeout },
+                ) { Text(stringResource(R.string.lock_timeout)) }
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Lock) },
+                    modifier = Modifier.clickable(enabled = state.appLock, onClick = actions::lockNow),
+                ) { Text(stringResource(R.string.lock_now)) }
+                SwitchRow(
+                    title = stringResource(R.string.widget_show_names),
+                    checked = state.widgetShowsNames,
+                    onCheckedChange = actions::setWidgetShowsNames,
+                    summary = stringResource(R.string.widget_show_names_summary),
+                    enabled = state.appLock,
+                    icon = Icons.Outlined.Widgets,
+                )
+            }
 
-        SectionHeader(stringResource(R.string.language))
-        ListItem(
-            supportingContent = { Text(state.language?.let(AppLocales::displayName) ?: stringResource(R.string.language_system)) },
-            modifier = Modifier.clickable { dialog = SettingsDialog.Language },
-        ) { Text(stringResource(R.string.language)) }
+            SectionHeader(stringResource(R.string.language))
+            ListGroup {
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Translate) },
+                    supportingContent = { Text(state.language?.let(AppLocales::displayName) ?: stringResource(R.string.language_system)) },
+                    modifier = Modifier.clickable { dialog = SettingsDialog.Language },
+                ) { Text(stringResource(R.string.language)) }
+            }
 
-        SectionHeader(stringResource(R.string.accounts))
-        ListItem(
-            modifier = Modifier.clickable(onClick = onManageAccounts),
-        ) { Text(stringResource(R.string.accounts_manage)) }
-        ListItem(
-            supportingContent = { Text(stringResource(R.string.sign_out_wipe_confirm)) },
-            modifier = Modifier.clickable { dialog = SettingsDialog.Wipe },
-        ) { Text(stringResource(R.string.sign_out_wipe)) }
+            SectionHeader(stringResource(R.string.accounts))
+            ListGroup {
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.ManageAccounts) },
+                    modifier = Modifier.clickable(onClick = onManageAccounts),
+                ) { Text(stringResource(R.string.accounts_manage)) }
+                ListItem(
+                    leadingContent = { RowIcon(Icons.AutoMirrored.Outlined.Logout, MaterialTheme.colorScheme.error) },
+                    supportingContent = { Text(stringResource(R.string.sign_out_wipe_confirm)) },
+                    modifier = Modifier.clickable { dialog = SettingsDialog.Wipe },
+                ) { Text(stringResource(R.string.sign_out_wipe), color = MaterialTheme.colorScheme.error) }
+            }
 
-        SectionHeader(stringResource(R.string.diagnostics))
-        if (state.crashReportsAvailable) {
-            SwitchRow(
-                title = stringResource(R.string.crash_reports),
-                checked = state.crashReports,
-                onCheckedChange = actions::setCrashReports,
-                summary = stringResource(R.string.crash_reports_summary),
+            SectionHeader(stringResource(R.string.diagnostics))
+            ListGroup {
+                if (state.crashReportsAvailable) {
+                    SwitchRow(
+                        title = stringResource(R.string.crash_reports),
+                        checked = state.crashReports,
+                        onCheckedChange = actions::setCrashReports,
+                        summary = stringResource(R.string.crash_reports_summary),
+                        icon = Icons.Outlined.BugReport,
+                    )
+                }
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Share) },
+                    supportingContent = { Text(stringResource(R.string.diagnostics_share_summary)) },
+                    modifier = Modifier.clickable(onClick = actions::shareDiagnostics),
+                ) { Text(stringResource(R.string.diagnostics_share)) }
+            }
+
+            SectionHeader(stringResource(R.string.settings_about))
+            ListGroup {
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Info) },
+                    supportingContent = { Text(BuildConfig.VERSION_NAME) },
+                ) { Text(stringResource(R.string.version)) }
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.NewReleases) },
+                    modifier = Modifier.clickable { dialog = SettingsDialog.WhatsNew },
+                ) { Text(stringResource(R.string.whats_new)) }
+                LinkRow(R.string.logs_privacy_policy, R.string.privacy_policy_url, Icons.Outlined.Policy)
+                LinkRow(R.string.about_source_code, R.string.github_url, Icons.Outlined.Code)
+                LinkRow(R.string.about_report_issue, R.string.github_issues_url, Icons.Outlined.BugReport)
+                LinkRow(R.string.about_report_translation, R.string.tally_incorrect_translation_url, Icons.Outlined.Translate)
+                LinkRow(R.string.about_donate, R.string.donation_url, Icons.Outlined.FavoriteBorder)
+            }
+            Text(
+                stringResource(R.string.disclaimer),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
         }
-        ListItem(
-            supportingContent = { Text(stringResource(R.string.diagnostics_share_summary)) },
-            modifier = Modifier.clickable(onClick = actions::shareDiagnostics),
-        ) { Text(stringResource(R.string.diagnostics_share)) }
-
-        SectionHeader(stringResource(R.string.settings_about))
-        ListItem(
-            supportingContent = { Text(BuildConfig.VERSION_NAME) },
-        ) { Text(stringResource(R.string.version)) }
-        ListItem(
-            modifier = Modifier.clickable { dialog = SettingsDialog.WhatsNew },
-        ) { Text(stringResource(R.string.whats_new)) }
-        LinkRow(R.string.logs_privacy_policy, R.string.privacy_policy_url)
-        LinkRow(R.string.about_source_code, R.string.github_url)
-        LinkRow(R.string.about_report_issue, R.string.github_issues_url)
-        LinkRow(R.string.about_report_translation, R.string.tally_incorrect_translation_url)
-        LinkRow(R.string.about_donate, R.string.donation_url)
-        Text(
-            stringResource(R.string.disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-        )
     }
 
     when (dialog) {
@@ -156,10 +202,10 @@ fun AppSettingsScreen(
 private fun SectionHeader(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
+            .padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp)
             .semantics { heading() },
     )
 }
@@ -200,10 +246,17 @@ private fun <T> ChoiceDialog(
 
 /** Opens a fixed https link of the project in the browser. */
 @Composable
-private fun LinkRow(@StringRes label: Int, @StringRes url: Int) {
+private fun LinkRow(@StringRes label: Int, @StringRes url: Int, icon: ImageVector) {
     val uri = LocalUriHandler.current
     val target = stringResource(url)
     ListItem(
+        leadingContent = { RowIcon(icon) },
+        trailingContent = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp)) },
         modifier = Modifier.clickable(role = Role.Button) { uri.openUri(target) },
     ) { Text(stringResource(label)) }
+}
+
+@Composable
+private fun RowIcon(icon: ImageVector, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Icon(icon, contentDescription = null, tint = tint)
 }

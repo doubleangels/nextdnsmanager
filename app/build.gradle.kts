@@ -79,6 +79,14 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        // Material 3 Expressive (theme, motion, shapes, loading indicator and flexible app bars).
+        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
+        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+    }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(project(":platform"))

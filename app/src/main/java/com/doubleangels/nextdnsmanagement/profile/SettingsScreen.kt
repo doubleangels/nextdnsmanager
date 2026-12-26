@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.core.api.Member
 import com.doubleangels.nextdnsmanagement.core.api.NextDnsApi
 import com.doubleangels.nextdnsmanagement.core.api.Rewrite
@@ -292,35 +293,39 @@ fun SettingsScreen(
             BlockPageGroup(settings.blockPage, certificate, canEdit, actions)
 
             GroupHeading(stringResource(R.string.profile_performance))
-            ToggleRow(stringResource(R.string.settings_ecs), stringResource(R.string.settings_ecs_body), settings.performance.ecs, canEdit, actions::setEcs)
-            ToggleRow(
-                stringResource(R.string.settings_cache_boost),
-                stringResource(R.string.settings_cache_boost_body),
-                settings.performance.cacheBoost,
-                canEdit,
-                actions::setCacheBoost,
-            )
-            ToggleRow(
-                stringResource(R.string.settings_cname),
-                stringResource(R.string.settings_cname_body),
-                settings.performance.cnameFlattening,
-                canEdit,
-                actions::setCnameFlattening,
-            )
+            ListGroup {
+                ToggleRow(stringResource(R.string.settings_ecs), stringResource(R.string.settings_ecs_body), settings.performance.ecs, canEdit, actions::setEcs)
+                ToggleRow(
+                    stringResource(R.string.settings_cache_boost),
+                    stringResource(R.string.settings_cache_boost_body),
+                    settings.performance.cacheBoost,
+                    canEdit,
+                    actions::setCacheBoost,
+                )
+                ToggleRow(
+                    stringResource(R.string.settings_cname),
+                    stringResource(R.string.settings_cname_body),
+                    settings.performance.cnameFlattening,
+                    canEdit,
+                    actions::setCnameFlattening,
+                )
+            }
 
             GroupHeading(stringResource(R.string.settings_more))
-            ToggleRow(
-                stringResource(R.string.settings_bav),
-                stringResource(R.string.settings_bav_body),
-                settings.toggles["bav"] == true,
-                canEdit,
-            ) { actions.setToggle("bav", it) }
-            ToggleRow(
-                stringResource(R.string.settings_web3),
-                stringResource(R.string.settings_web3_body),
-                settings.toggles["web3"] == true,
-                canEdit,
-            ) { actions.setToggle("web3", it) }
+            ListGroup {
+                ToggleRow(
+                    stringResource(R.string.settings_bav),
+                    stringResource(R.string.settings_bav_body),
+                    settings.toggles["bav"] == true,
+                    canEdit,
+                ) { actions.setToggle("bav", it) }
+                ToggleRow(
+                    stringResource(R.string.settings_web3),
+                    stringResource(R.string.settings_web3_body),
+                    settings.toggles["web3"] == true,
+                    canEdit,
+                ) { actions.setToggle("web3", it) }
+            }
 
             RewritesGroup(data.rewrites, canEdit, actions)
             data.members?.let { MembersGroup(it, actions) }
@@ -381,8 +386,14 @@ private fun readBounded(resolver: ContentResolver, uri: Uri): ByteArray? = try {
 private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsActions) {
     val logs = settings.logs
     GroupHeading(stringResource(R.string.profile_logs))
-    ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, actions::setLogsEnabled)
-    if (!logs.enabled) return
+    ListGroup {
+        ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, actions::setLogsEnabled)
+        if (logs.enabled) LogsOptions(logs, canEdit, actions)
+    }
+}
+
+@Composable
+private fun LogsOptions(logs: com.doubleangels.nextdnsmanagement.core.api.LogSettings, canEdit: Boolean, actions: SettingsActions) {
     val retention = logs.retentionSeconds?.let(LogRetention::fromSeconds)
     ChoiceRow(
         title = stringResource(R.string.profile_logs_retention),
@@ -410,21 +421,25 @@ private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsAct
 private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, canEdit: Boolean, actions: SettingsActions) {
     val uri = LocalUriHandler.current
     GroupHeading(stringResource(R.string.settings_block_page))
-    ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, actions::setBlockPage)
+    ListGroup {
+        ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, actions::setBlockPage)
+        if (enabled) {
+            ListItem(
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            when (certificate) {
+                                CertificateStatus.Installed -> R.string.settings_certificate_installed
+                                CertificateStatus.NotInstalled -> R.string.settings_certificate_missing
+                                CertificateStatus.Unknown -> R.string.settings_certificate_unknown
+                            },
+                        ),
+                    )
+                },
+            ) { Text(stringResource(R.string.settings_certificate)) }
+        }
+    }
     if (!enabled) return
-    ListItem(
-        supportingContent = {
-            Text(
-                stringResource(
-                    when (certificate) {
-                        CertificateStatus.Installed -> R.string.settings_certificate_installed
-                        CertificateStatus.NotInstalled -> R.string.settings_certificate_missing
-                        CertificateStatus.Unknown -> R.string.settings_certificate_unknown
-                    },
-                ),
-            )
-        },
-    ) { Text(stringResource(R.string.settings_certificate)) }
     if (certificate != CertificateStatus.Installed) {
         OutlinedButton(
             onClick = { uri.openUri(CERTIFICATE_URL) },
@@ -441,15 +456,17 @@ private fun RewritesGroup(rewrites: List<Rewrite>, canEdit: Boolean, actions: Se
     var adding by rememberSaveable { mutableStateOf(false) }
     GroupHeading(stringResource(R.string.profile_rewrites))
     Explanation(stringResource(if (rewrites.isEmpty()) R.string.settings_rewrites_none else R.string.profile_rewrites_help))
-    rewrites.forEach { rewrite ->
-        val name = (DomainName.parse(rewrite.name, minLabels = 1) as? Validation.Valid)?.value?.unicode ?: rewrite.name
-        RemovableRow(
-            title = name,
-            supporting = "${rewrite.type} ${rewrite.content}",
-            removeLabel = stringResource(R.string.settings_rewrite_remove, name),
-            // A row still waiting for its ID cannot be removed yet.
-            canEdit = canEdit && rewrite.id.isNotEmpty(),
-        ) { actions.removeRewrite(rewrite) }
+    if (rewrites.isNotEmpty()) ListGroup {
+        rewrites.forEach { rewrite ->
+            val name = (DomainName.parse(rewrite.name, minLabels = 1) as? Validation.Valid)?.value?.unicode ?: rewrite.name
+            RemovableRow(
+                title = name,
+                supporting = "${rewrite.type} ${rewrite.content}",
+                removeLabel = stringResource(R.string.settings_rewrite_remove, name),
+                // A row still waiting for its ID cannot be removed yet.
+                canEdit = canEdit && rewrite.id.isNotEmpty(),
+            ) { actions.removeRewrite(rewrite) }
+        }
     }
     AddButton(stringResource(R.string.profile_add_rewrite), canEdit) { adding = true }
     if (adding) RewriteDialog(onAdd = actions::addRewrite, onDismiss = { adding = false })
@@ -488,26 +505,28 @@ private fun MembersGroup(members: List<Member>, actions: SettingsActions) {
     var inviting by rememberSaveable { mutableStateOf(false) }
     GroupHeading(stringResource(R.string.settings_sharing))
     Explanation(stringResource(if (members.isEmpty()) R.string.settings_sharing_none else R.string.settings_sharing_body))
-    members.forEach { member ->
-        val role = Role.fromWire(member.role)
-        ListItem(
-            supportingContent = {
-                Text(
-                    listOfNotNull(
-                        stringResource(role.label),
-                        if (member.pending) stringResource(R.string.settings_member_pending) else null,
-                    ).joinToString(" · "),
-                )
-            },
-            trailingContent = {
-                Row {
-                    RoleMenu(member, role, actions)
-                    IconButton(onClick = { actions.removeMember(member) }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.settings_member_remove, member.email))
+    if (members.isNotEmpty()) ListGroup {
+        members.forEach { member ->
+            val role = Role.fromWire(member.role)
+            ListItem(
+                supportingContent = {
+                    Text(
+                        listOfNotNull(
+                            stringResource(role.label),
+                            if (member.pending) stringResource(R.string.settings_member_pending) else null,
+                        ).joinToString(" · "),
+                    )
+                },
+                trailingContent = {
+                    Row {
+                        RoleMenu(member, role, actions)
+                        IconButton(onClick = { actions.removeMember(member) }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.settings_member_remove, member.email))
+                        }
                     }
-                }
-            },
-        ) { Text(member.email) }
+                },
+            ) { Text(member.email) }
+        }
     }
     AddButton(stringResource(R.string.settings_invite), canEdit = true) { inviting = true }
     if (inviting) InviteDialog(onInvite = actions::invite, onDismiss = { inviting = false })
@@ -578,18 +597,20 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val owner = profile.role == Role.Owner
     GroupHeading(stringResource(R.string.settings_profile))
-    ListItem(
-        supportingContent = { Text(stringResource(profile.role.label)) },
-        trailingContent = if (canEdit) {
-            {
-                IconButton(onClick = { dialog = NameDialog.Rename }, enabled = !busy) {
-                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.profile_rename))
+    ListGroup {
+        ListItem(
+            supportingContent = { Text(stringResource(profile.role.label)) },
+            trailingContent = if (canEdit) {
+                {
+                    IconButton(onClick = { dialog = NameDialog.Rename }, enabled = !busy) {
+                        Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.profile_rename))
+                    }
                 }
-            }
-        } else {
-            null
-        },
-    ) { Text(profile.name) }
+            } else {
+                null
+            },
+        ) { Text(profile.name) }
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

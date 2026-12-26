@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.core.api.Setup
 import com.doubleangels.nextdnsmanagement.core.edit.EditState
 import com.doubleangels.nextdnsmanagement.core.model.AccountId
@@ -141,21 +142,25 @@ fun SetupScreen(
 
         GroupHeading(stringResource(R.string.setup_endpoints))
         Explanation(stringResource(R.string.setup_endpoints_body))
-        CopyRow(stringResource(R.string.setup_id), endpoints.id)
-        endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it) }
-        CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl)
-        setup.ipv4.forEach { CopyRow(stringResource(R.string.setup_ipv4), it) }
-        setup.ipv6.forEach { CopyRow(stringResource(R.string.setup_ipv6), it) }
+        ListGroup {
+            CopyRow(stringResource(R.string.setup_id), endpoints.id)
+            endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it) }
+            CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl)
+            setup.ipv4.forEach { CopyRow(stringResource(R.string.setup_ipv4), it) }
+            setup.ipv6.forEach { CopyRow(stringResource(R.string.setup_ipv6), it) }
+            setup.dnscrypt?.let { CopyRow(stringResource(R.string.setup_dnscrypt), it) }
+        }
         if (setup.ipv6.isNotEmpty()) Explanation(stringResource(R.string.setup_ipv6_body))
-        setup.dnscrypt?.let { CopyRow(stringResource(R.string.setup_dnscrypt), it) }
 
         setup.linkedIp?.let { linked ->
             GroupHeading(stringResource(R.string.setup_linked_ip))
             Explanation(stringResource(R.string.setup_linked_ip_body))
-            linked.servers.forEach { CopyRow(stringResource(R.string.setup_dns_server), it, sensitive = false) }
-            ListItem(
-                supportingContent = { Text(linked.ip ?: stringResource(R.string.setup_linked_ip_none)) },
-            ) { Text(stringResource(R.string.setup_linked_ip_current)) }
+            ListGroup {
+                linked.servers.forEach { CopyRow(stringResource(R.string.setup_dns_server), it, sensitive = false) }
+                ListItem(
+                    supportingContent = { Text(linked.ip ?: stringResource(R.string.setup_linked_ip_none)) },
+                ) { Text(stringResource(R.string.setup_linked_ip_current)) }
+            }
             val token = linked.updateToken
             if (canEdit && token != null) {
                 FilledTonalButton(
@@ -371,10 +376,12 @@ private val guides = listOf(
 @Composable
 private fun Guides(profile: ProfileId) {
     val uri = LocalUriHandler.current
-    guides.forEach { guide ->
-        ListItem(
-            supportingContent = { Text(stringResource(guide.body)) },
-        ) { Text(stringResource(guide.title)) }
+    ListGroup {
+        guides.forEach { guide ->
+            ListItem(
+                supportingContent = { Text(stringResource(guide.body)) },
+            ) { Text(stringResource(guide.title)) }
+        }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         OutlinedButton(onClick = { uri.openUri("https://my.nextdns.io/${profile.value}/setup") }, modifier = Modifier.sizeIn(minHeight = 48.dp)) {

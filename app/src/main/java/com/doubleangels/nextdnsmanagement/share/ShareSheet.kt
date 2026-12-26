@@ -3,8 +3,8 @@ package com.doubleangels.nextdnsmanagement.share
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -117,7 +117,7 @@ fun ShareDialog(
                         }
                         if (domain.isInternationalized) Text(domain.ascii, style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(R.string.share_subdomains), style = MaterialTheme.typography.bodySmall)
-                        if (sending) CircularProgressIndicator()
+                        if (sending) LoadingIndicator()
                     }
                 },
                 confirmButton = {

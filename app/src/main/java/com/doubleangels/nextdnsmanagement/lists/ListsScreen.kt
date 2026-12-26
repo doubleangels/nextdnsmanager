@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +27,6 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +42,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.doubleangels.nextdnsmanagement.design.components.AppPullToRefresh
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -236,7 +238,7 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                 }
             }
         }
-        PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { actions.refresh(kind) }, modifier = Modifier.weight(1f)) {
+        AppPullToRefresh(isRefreshing = list.refreshing, onRefresh = { actions.refresh(kind) }, modifier = Modifier.weight(1f)) {
             when (val base = list.base) {
                 Section.Loading -> Skeleton(Modifier.fillMaxWidth().padding(16.dp), lines = 6)
                 is Section.Failed -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -257,10 +259,20 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                         }
                     }
                 } else {
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 80.dp)) {
-                        items(shown, key = { it.domain }) { entry ->
-                            EntryRow(kind, entry, canEdit, actions)
-                            HorizontalDivider()
+                    // Segmented rows: one rounded run of cards, with tighter corners where rows meet.
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 80.dp)) {
+                        itemsIndexed(shown, key = { _, entry -> entry.domain }) { index, entry ->
+                            val outer = 24.dp
+                            val inner = 6.dp
+                            val shape = RoundedCornerShape(
+                                topStart = if (index == 0) outer else inner,
+                                topEnd = if (index == 0) outer else inner,
+                                bottomStart = if (index == shown.lastIndex) outer else inner,
+                                bottomEnd = if (index == shown.lastIndex) outer else inner,
+                            )
+                            Box(Modifier.padding(vertical = 1.dp).clip(shape).animateItem()) {
+                                EntryRow(kind, entry, canEdit, actions)
+                            }
                         }
                     }
                 }
@@ -276,6 +288,7 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
         ListItem(
             leadingContent = { DomainIcon(entry.domain) },
             supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
+            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             trailingContent = {
                 if (canEdit) {
                     Switch(checked = entry.active, onCheckedChange = { actions.setActive(kind, entry.domain, it) })
