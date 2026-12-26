@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Blocco app</string>
     <string name="app_lock_instructions">Richiede l\'uso di biometria o PIN per accedere a questa app.</string>
-    <string name="text_copied">Testo copiato!</string>
     <string name="enable_app_lock_title">Attiva blocco app</string>
     <string name="disable_app_lock_title">Disattiva blocco app</string>
     <string name="enable_app_lock_subtitle">Autenticati per attivare il blocco app</string>
     <string name="disable_app_lock_subtitle">Autenticati per disattivare il blocco app</string>
     <string name="app_lock_confirm_action">Usa biometria o credenziali del dispositivo per confermare questa azione</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">Modalità Oscura</string>
     <string name="disclaimer">Questa app e il suo sviluppatore NON sono affiliati a NextDNS.</string>
-    <string name="donation">Fai una donazione</string>
-    <string name="feedback_title">Feedback</string>
-    <string name="github">Github</string>
-    <string name="issues">Segnalare un problema</string>
-    <string name="nextdns_privacy_policy">Informativa sulla privacy di NextDNS</string>
-    <string name="nextdns_user_agreement">Accordo per gli utenti di NextDNS</string>
-    <string name="ping_title">Test ping</string>
-    <string name="privacy_policy">Informativa sulla privacy di NextDNS Manager</string>
-    <string name="private_dns">DNS Privato</string>
-    <string name="settings">Impostazioni</string>
-    <string name="translate">Tradurre</string>
     <string name="unlock_description">Autenticati per accedere e modificare le tue impostazioni.</string>
     <string name="unlock_title">Sblocca</string>
     <string name="version">Versione</string>

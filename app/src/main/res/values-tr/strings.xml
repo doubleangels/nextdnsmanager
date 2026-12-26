@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Uygulama Kilidi</string>
     <string name="app_lock_instructions">Bu uygulamaya erişmek için biyometrik doğrulama veya PIN gereklidir.</string>
-    <string name="text_copied">Metin kopyalandı!</string>
     <string name="enable_app_lock_title">Uygulama kilidini etkinleştir</string>
     <string name="disable_app_lock_title">Uygulama kilidini devre dışı bırak</string>
     <string name="enable_app_lock_subtitle">Uygulama kilidini etkinleştirmek için kimlik doğrulayın</string>
     <string name="disable_app_lock_subtitle">Uygulama kilidini devre dışı bırakmak için kimlik doğrulayın</string>
     <string name="app_lock_confirm_action">Bu işlemi onaylamak için biyometri veya cihaz kimlik bilgilerini kullanın</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">Karanlık Mod</string>
     <string name="disclaimer">Bu uygulama ve geliştiricisi NextDNS ile BAĞLANTISI YOKTUR.</string>
-    <string name="donation">Bağış</string>
-    <string name="feedback_title">Geri Bildirim</string>
-    <string name="github">Github</string>
-    <string name="issues">Bir Sorunu Bildir</string>
-    <string name="nextdns_privacy_policy">NextDNS Gizlilik Politikası</string>
-    <string name="nextdns_user_agreement">NextDNS Kullanıcı Sözleşmesi</string>
-    <string name="ping_title">Ping Testi</string>
-    <string name="privacy_policy">NextDNS Yöneticisi Gizlilik Politikası</string>
-    <string name="private_dns">Özel DNS</string>
-    <string name="settings">Ayarlar</string>
-    <string name="translate">Çevirmek</string>
     <string name="unlock_description">Ayarlarınıza erişmek ve değiştirmek için kimlik doğrulaması yapın.</string>
     <string name="unlock_title">Kilidi aç</string>
     <string name="version">Versiyon</string>

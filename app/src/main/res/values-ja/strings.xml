@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">アプリロック</string>
     <string name="app_lock_instructions">このアプリにアクセスするには生体認証またはPINコードが必要です。</string>
-    <string name="text_copied">テキストをコピーしました！</string>
     <string name="enable_app_lock_title">アプリロックを有効にする</string>
     <string name="disable_app_lock_title">アプリロックを無効にする</string>
     <string name="enable_app_lock_subtitle">アプリロックを有効にするには認証してください</string>
     <string name="disable_app_lock_subtitle">アプリロックを無効にするには認証してください</string>
     <string name="app_lock_confirm_action">生体認証またはデバイス認証情報でこの操作を確認してください</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">ダークモード</string>
     <string name="disclaimer">このアプリとその開発者はNextDNSとは提携していません。</string>
-    <string name="donation">寄付</string>
-    <string name="feedback_title">フィードバック</string>
-    <string name="github">Github</string>
-    <string name="issues">問題を報告する</string>
-    <string name="nextdns_privacy_policy">ネクストDNSプライバシーポリシー</string>
-    <string name="nextdns_user_agreement">ネクストDNSユーザー契約</string>
-    <string name="ping_title">ピングテスト</string>
-    <string name="privacy_policy">NextDNSマネージャープライバシーポリシー</string>
-    <string name="private_dns">プライベート DNS</string>
-    <string name="settings">設定</string>
-    <string name="translate">翻訳</string>
     <string name="unlock_description">設定にアクセスし、変更するには認証してください。</string>
     <string name="unlock_title">解除</string>
     <string name="version">バージョン</string>

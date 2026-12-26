@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">应用锁</string>
     <string name="app_lock_instructions">访问此应用需要生物识别或 PIN 码。</string>
-    <string name="text_copied">文本已复制！</string>
     <string name="enable_app_lock_title">启用应用锁</string>
     <string name="disable_app_lock_title">禁用应用锁</string>
     <string name="enable_app_lock_subtitle">请进行身份验证以启用应用锁</string>
     <string name="disable_app_lock_subtitle">请进行身份验证以禁用应用锁</string>
     <string name="app_lock_confirm_action">使用生物识别或设备凭据确认此操作</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">黑暗模式</string>
     <string name="disclaimer">这个应用及其开发者不附属于NextDNS。</string>
-    <string name="donation">捐款</string>
-    <string name="feedback_title">反馈</string>
-    <string name="github">Gith</string>
-    <string name="issues">报告问题</string>
-    <string name="nextdns_privacy_policy">nextDNS 隐私政策</string>
-    <string name="nextdns_user_agreement">NextDNS 用户协议</string>
-    <string name="ping_title">Ping 测试</string>
-    <string name="privacy_policy">NextDNS 管理器隐私政策</string>
-    <string name="private_dns">私有DNS</string>
-    <string name="settings">设置</string>
-    <string name="translate">翻译</string>
     <string name="unlock_description">请验证身份以访问并更改您的设置。</string>
     <string name="unlock_title">解锁</string>
     <string name="version">版本</string>

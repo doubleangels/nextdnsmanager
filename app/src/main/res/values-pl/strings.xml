@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Blokada aplikacji</string>
     <string name="app_lock_instructions">Wymagane są dane biometryczne lub PIN, aby uzyskać dostęp do tej aplikacji.</string>
-    <string name="text_copied">Tekst skopiowany!</string>
     <string name="enable_app_lock_title">Włącz blokadę aplikacji</string>
     <string name="disable_app_lock_title">Wyłącz blokadę aplikacji</string>
     <string name="enable_app_lock_subtitle">Uwierzytelnij się, aby włączyć blokadę aplikacji</string>
     <string name="disable_app_lock_subtitle">Uwierzytelnij się, aby wyłączyć blokadę aplikacji</string>
     <string name="app_lock_confirm_action">Użyj biometrii lub danych logowania urządzenia, aby potwierdzić tę czynność</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">Tryb Ciemny</string>
     <string name="disclaimer">Ta aplikacja i jej programista NIE są powiązane z NextDNS.</string>
-    <string name="donation">Wpłać</string>
-    <string name="feedback_title">Opinie</string>
-    <string name="github">Github</string>
-    <string name="issues">Zgłoś problem</string>
-    <string name="nextdns_privacy_policy">NextDNS Polityka prywatności</string>
-    <string name="nextdns_user_agreement">Umowa użytkownika NextDNS</string>
-    <string name="ping_title">Test ping</string>
-    <string name="privacy_policy">NextDNS Manager Polityka prywatności</string>
-    <string name="private_dns">Prywatny DNS</string>
-    <string name="settings">Ustawienia</string>
-    <string name="translate">Przetłumacz</string>
     <string name="unlock_description">Uwierzytelnij się, aby uzyskać dostęp do ustawień i je zmienić.</string>
     <string name="unlock_title">Odblokuj</string>
     <string name="version">Wersja</string>

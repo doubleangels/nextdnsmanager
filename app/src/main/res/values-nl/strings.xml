@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">App-vergrendeling</string>
     <string name="app_lock_instructions">Biometrie of PIN vereist om toegang te krijgen tot deze app.</string>
-    <string name="text_copied">Tekst gekopieerd!</string>
     <string name="enable_app_lock_title">App-vergrendeling inschakelen</string>
     <string name="disable_app_lock_title">App-vergrendeling uitschakelen</string>
     <string name="enable_app_lock_subtitle">Authenticeer om app-vergrendeling in te schakelen</string>
     <string name="disable_app_lock_subtitle">Authenticeer om app-vergrendeling uit te schakelen</string>
     <string name="app_lock_confirm_action">Gebruik biometrie of apparaatreferenties om deze actie te bevestigen</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">Donkere Modus</string>
     <string name="disclaimer">Deze app en zijn ontwikkelaar zijn NIET verbonden met NextDNS.</string>
-    <string name="donation">Doneer</string>
-    <string name="feedback_title">Feedback</string>
-    <string name="github">Github</string>
-    <string name="issues">Een probleem melden</string>
-    <string name="nextdns_privacy_policy">Privacybeleid van NextDNS</string>
-    <string name="nextdns_user_agreement">NextDNS-gebruikersovereenkomst</string>
-    <string name="ping_title">Ping-test</string>
-    <string name="privacy_policy">Privacybeleid van NextDNS Manager</string>
-    <string name="private_dns">Privé DNS</string>
-    <string name="settings">Instellingen</string>
-    <string name="translate">Vertaal</string>
     <string name="unlock_description">Verifieer je identiteit om toegang te krijgen tot en wijzigingen aan te brengen in je instellingen.</string>
     <string name="unlock_title">Ontgrendel</string>
     <string name="version">Versie</string>

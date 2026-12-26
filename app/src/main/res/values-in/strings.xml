@@ -2,26 +2,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <string name="app_lock">Kunci Aplikasi</string>
     <string name="app_lock_instructions">Memerlukan biometrik atau PIN untuk mengakses aplikasi ini.</string>
-    <string name="text_copied">Teks disalin!</string>
     <string name="enable_app_lock_title">Aktifkan kunci aplikasi</string>
     <string name="disable_app_lock_title">Nonaktifkan kunci aplikasi</string>
     <string name="enable_app_lock_subtitle">Autentikasi untuk mengaktifkan kunci aplikasi</string>
     <string name="disable_app_lock_subtitle">Autentikasi untuk menonaktifkan kunci aplikasi</string>
     <string name="app_lock_confirm_action">Gunakan biometrik atau kredensial perangkat untuk mengonfirmasi tindakan ini</string>
     <string name="app_name">NextDNS Manager</string>
-    <string name="dark_mode">Mode Gelap</string>
     <string name="disclaimer">Aplikasi ini dan pengembangnya TIDAK berafiliasi dengan NextDNS.</string>
-    <string name="donation">Donasi</string>
-    <string name="feedback_title">Umpan Balik</string>
-    <string name="github">Github</string>
-    <string name="issues">Laporkan Masalah</string>
-    <string name="nextdns_privacy_policy">Kebijakan Privasi NextDNS</string>
-    <string name="nextdns_user_agreement">Perjanjian Pengguna NextDNS</string>
-    <string name="ping_title">Tes Ping</string>
-    <string name="privacy_policy">Kebijakan Privasi Manajer NextDNS</string>
-    <string name="private_dns">DNS Pribadi</string>
-    <string name="settings">Pengaturan</string>
-    <string name="translate">Terjemahkan</string>
     <string name="unlock_description">Otentikasi untuk mengakses dan mengubah pengaturan Anda.</string>
     <string name="unlock_title">Buka kunci</string>
     <string name="version">Versi</string>
