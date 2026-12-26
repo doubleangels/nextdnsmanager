@@ -559,4 +559,9 @@
     <string name="overview_per_hour">Media oraria</string>
     <string name="overview_peak">Momento di picco</string>
     <string name="overview_top_reason">Motivo di blocco principale</string>
+    <string name="overview_ip_versions">Versioni IP</string>
+    <string name="overview_map_fewer">Meno</string>
+    <string name="overview_map_more">Più</string>
+    <string name="hub_protection">Protezione</string>
+    <string name="hub_general">Generale</string>
 </resources>

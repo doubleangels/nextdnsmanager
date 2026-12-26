@@ -553,4 +553,9 @@
     <string name="overview_per_hour">Rata-rata per jam</string>
     <string name="overview_peak">Waktu tersibuk</string>
     <string name="overview_top_reason">Alasan blokir teratas</string>
+    <string name="overview_ip_versions">Versi IP</string>
+    <string name="overview_map_fewer">Lebih sedikit</string>
+    <string name="overview_map_more">Lebih banyak</string>
+    <string name="hub_protection">Perlindungan</string>
+    <string name="hub_general">Umum</string>
 </resources>

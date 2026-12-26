@@ -556,4 +556,9 @@
     <string name="overview_per_hour">Stundendurchschnitt</string>
     <string name="overview_peak">Spitzenzeit</string>
     <string name="overview_top_reason">Häufigster Sperrgrund</string>
+    <string name="overview_ip_versions">IP-Versionen</string>
+    <string name="overview_map_fewer">Weniger</string>
+    <string name="overview_map_more">Mehr</string>
+    <string name="hub_protection">Schutz</string>
+    <string name="hub_general">Allgemein</string>
 </resources>

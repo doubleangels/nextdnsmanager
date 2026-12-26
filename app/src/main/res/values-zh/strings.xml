@@ -553,4 +553,9 @@
     <string name="overview_per_hour">每小时平均</string>
     <string name="overview_peak">高峰时间</string>
     <string name="overview_top_reason">主要拦截原因</string>
+    <string name="overview_ip_versions">IP 版本</string>
+    <string name="overview_map_fewer">较少</string>
+    <string name="overview_map_more">较多</string>
+    <string name="hub_protection">防护</string>
+    <string name="hub_general">常规</string>
 </resources>

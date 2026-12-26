@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The list layout of the profile widget (#626). Styled after the app: a scalloped badge, Plus Jakarta Sans headings and rounded rows. -->
+<!-- The list layout of the profile widget (#626). Styled after the app: a scalloped badge, system font headings and rounded rows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -39,7 +39,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/widget_profiles_title"
             android:textColor="@color/widget_text"

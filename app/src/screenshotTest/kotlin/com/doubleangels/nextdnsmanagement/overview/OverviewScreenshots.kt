@@ -68,7 +68,13 @@ private val loaded = Overview(
         Breakdown.Dnssec to Section.Ready(listOf(row("true", 2_900), row("false", 28_550))),
         Breakdown.IpVersions to Section.Ready(listOf(row("4", 19_900), row("6", 11_550))),
         Breakdown.QueryTypes to Section.Ready(listOf(row("1", 17_000, "A"), row("28", 9_800, "AAAA"), row("65", 4_650, "HTTPS"))),
-        Breakdown.Countries to Section.Ready(listOf(row("US", 14_800, "United States"), row("NL", 9_900, "Netherlands"), row("IE", 3_100, "Ireland"))),
+        Breakdown.Countries to Section.Ready(
+            listOf(
+                row("US", 14_800, "United States"), row("NL", 9_900, "Netherlands"), row("IE", 3_100, "Ireland"), row("DE", 1_400, "Germany"),
+                row("GB", 900, "United Kingdom"), row("FR", 420, "France"), row("JP", 260, "Japan"), row("SG", 180, "Singapore"),
+                row("BR", 90, "Brazil"), row("CA", 60, "Canada"), row("AU", 25, "Australia"),
+            ),
+        ),
         Breakdown.Companies to Section.Ready(listOf(row("others", 17_000), row("google", 8_400), row("apple", 3_900), row("meta", 2_150))),
     ),
     series = Section.Ready(series),
@@ -82,7 +88,7 @@ private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
 
 /** Tall enough to show every section in one column. */
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=2400dp")
+@Preview(device = "spec:width=411dp,height=4600dp")
 @Composable
 fun OverviewPhone() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
 

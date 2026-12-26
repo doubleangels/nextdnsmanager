@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.hasScrollToKeyAction
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -172,14 +174,24 @@ class AppFlowTest {
         launch()
         signIn()
         // The test API is unreachable, so every section fails as offline, each with its own retry.
+        // The sections sit under the headline and the tiles, so scroll down to the first one.
+        scrollOverviewTo("chart")
         waitForText(str(R.string.error_offline))
         assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
         // Filters stay usable while sections fail.
+        scrollOverviewTo("filters")
         click(str(R.string.overview_group_root))
         rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsSelected()
         click(str(R.string.range_day))
         rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
+        scrollOverviewTo("chart")
         waitForText(str(R.string.error_offline))
+    }
+
+    /** Scrolls the Overview grid to the item with [key]. Lazy items off screen are not composed. */
+    private fun scrollOverviewTo(key: String) {
+        rule.onNode(hasScrollToKeyAction()).performScrollToKey(key)
+        rule.waitForIdle()
     }
 
     @Test

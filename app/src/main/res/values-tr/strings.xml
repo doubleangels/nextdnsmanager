@@ -556,4 +556,9 @@
     <string name="overview_per_hour">Saatlik ortalama</string>
     <string name="overview_peak">En yoğun zaman</string>
     <string name="overview_top_reason">En sık engelleme nedeni</string>
+    <string name="overview_ip_versions">IP sürümleri</string>
+    <string name="overview_map_fewer">Daha az</string>
+    <string name="overview_map_more">Daha çok</string>
+    <string name="hub_protection">Koruma</string>
+    <string name="hub_general">Genel</string>
 </resources>

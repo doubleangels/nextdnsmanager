@@ -46,7 +46,7 @@ private fun Themed(dark: Boolean = false, canEdit: Boolean = true, content: @Com
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun ListsPhone() = Themed { ListsScreen(loaded, NoActions) }
+fun ListsPhone() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Denylist) }
 
 /** Viewers can search but not add, toggle or remove. */
 @PreviewTest
@@ -98,15 +98,15 @@ fun ListsBlocklistsViewOnlyDark() = Themed(dark = true, canEdit = false) {
 @Preview(device = "spec:width=411dp,height=600dp")
 @Composable
 fun ListsEmpty() = Themed {
-    ListsScreen(ListsUiState(lists = ListKind.entries.associateWith { EditState(base = Section.Ready(emptyList())) }), NoActions)
+    ListsScreen(ListsUiState(lists = ListKind.entries.associateWith { EditState(base = Section.Ready(emptyList())) }), NoActions, initialTab = ListsTab.Denylist)
 }
 
 /** 200% font and right to left together (M21). */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp", fontScale = 2f, locale = "ar")
 @Composable
-fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(loaded, NoActions) }
+fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Denylist) }
 
 /** Lists with sample data, for the store screenshots in the shell (M24). */
 @Composable
-internal fun StoreLists(modifier: Modifier) = ListsScreen(loaded, NoActions, modifier)
+internal fun StoreLists(modifier: Modifier) = ListsScreen(loaded, NoActions, modifier, initialTab = ListsTab.Denylist)

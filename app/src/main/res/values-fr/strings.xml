@@ -559,4 +559,9 @@
     <string name="overview_per_hour">Moyenne par heure</string>
     <string name="overview_peak">Pic d\'activité</string>
     <string name="overview_top_reason">Principal motif de blocage</string>
+    <string name="overview_ip_versions">Versions IP</string>
+    <string name="overview_map_fewer">Moins</string>
+    <string name="overview_map_more">Plus</string>
+    <string name="hub_protection">Protection</string>
+    <string name="hub_general">Général</string>
 </resources>

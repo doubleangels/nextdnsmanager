@@ -2,6 +2,12 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Verified
@@ -198,10 +204,22 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
                     BarList(rows.map { it.toIpItem(vpn, cellular) }, MaterialTheme.colorScheme.primary, count)
                 }
             }
-            item(key = "health") { HealthCard(overview, actions) }
-            simpleCard("protocols", R.string.overview_protocols, Icons.Outlined.SwapHoriz, Breakdown.Protocols, overview, actions, count)
-            simpleCard("types", R.string.overview_query_types, Icons.Outlined.Category, Breakdown.QueryTypes, overview, actions, count)
-            simpleCard("countries", R.string.overview_countries, Icons.Outlined.Public, Breakdown.Countries, overview, actions, count)
+            distributionCard("protocols", R.string.overview_protocols, Icons.Outlined.SwapHoriz, Breakdown.Protocols, overview, actions, count)
+            distributionCard("types", R.string.overview_query_types, Icons.Outlined.Category, Breakdown.QueryTypes, overview, actions, count)
+            distributionCard("ipversions", R.string.overview_ip_versions, Icons.Outlined.Lan, Breakdown.IpVersions, overview, actions, count) { "IPv" + it.key }
+            item(key = "countries") {
+                SectionCard(stringResource(R.string.overview_countries), overview[Breakdown.Countries], actions, icon = Icons.Outlined.Public) { rows ->
+                    val byCountry = remember(rows) { rows.associate { it.key.uppercase() to it.queries } }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CountryHeatMap(byCountry, Modifier.padding(vertical = 4.dp))
+                        BarList(
+                            rows.sortedByDescending { it.queries }.take(6).map { row -> BarItem(row.key, listOfNotNull(flagOf(row.key), row.label ?: row.key).joinToString(" "), row.queries) },
+                            MaterialTheme.colorScheme.primary,
+                            count,
+                        )
+                    }
+                }
+            }
             item(key = "companies") {
                 val others = stringResource(R.string.overview_others)
                 SectionCard(
@@ -211,8 +229,13 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
                     stringResource(R.string.overview_companies_subtitle),
                     icon = Icons.Outlined.Business,
                 ) { rows ->
-                    val items = rows.map { BarItem(it.key, if (it.key == "others") others else it.key.replaceFirstChar(Char::titlecase), it.queries) }
-                    BarList(items, MaterialTheme.colorScheme.tertiary, count)
+                    val palette = chartPalette()
+                    // Named companies by size, with everything else last.
+                    val slices = rows.sortedWith(compareBy<AnalyticsRow> { it.key == "others" }.thenByDescending { it.queries }).mapIndexed { i, row ->
+                        val other = row.key == "others"
+                        Slice(if (other) others else row.key.replaceFirstChar(Char::titlecase), row.queries, if (other) palette.last() else palette[i % (palette.size - 1)])
+                    }
+                    Distribution(slices, count)
                 }
             }
         }
@@ -220,7 +243,8 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
     state.reason?.let { ReasonSheet(it, actions, count) }
 }
 
-private fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope.simpleCard(
+/** A card with a donut and legend, for breakdowns with a few parts. */
+private fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope.distributionCard(
     key: String,
     title: Int,
     icon: ImageVector,
@@ -228,9 +252,15 @@ private fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScop
     overview: Overview,
     actions: OverviewActions,
     count: (Long) -> String,
+    label: @Composable (AnalyticsRow) -> String = { it.label ?: it.key },
 ) = item(key = key) {
     SectionCard(stringResource(title), overview[breakdown], actions, icon = icon) { rows ->
-        BarList(rows.map { BarItem(it.key, it.label ?: it.key, it.queries) }, MaterialTheme.colorScheme.secondary, count)
+        val palette = chartPalette()
+        val others = stringResource(R.string.overview_others)
+        val slices = rows.mapIndexed { i, row -> Slice(label(row), row.queries, palette[i % (palette.size - 1)]) }
+            .top(6, others, palette.last())
+            .mapIndexed { i, slice -> if (slice.label == others) slice else slice.copy(color = palette[i % (palette.size - 1)]) }
+        Distribution(slices, count)
     }
 }
 
@@ -396,82 +426,78 @@ private fun Headline(overview: Overview) {
     val totals = overview.totals
     val format = remember { NumberFormat.getIntegerInstance() }
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
+    val status = AppTheme.status
     val total = totals?.values?.sum()
-    val blocked = totals?.get("blocked")
-    val blockedShare = if (blocked != null && total != null && total > 0) blocked.toDouble() / total else null
-    val encrypted = overview[Breakdown.Encryption].valueOrNull?.let { share(it, "true") }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The hero: every query in the range, large, on the primary container.
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        ) {
-            Box {
-                Box(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .offset(x = 36.dp)
-                        .size(168.dp)
-                        .clip(MaterialShapes.Cookie12Sided.toShape())
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                )
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // A status with no queries is missing from the answer: that is zero, not unknown.
+    val blocked = totals?.let { it["blocked"] ?: 0L }
+    val allowed = totals?.let { it["allowed"] ?: 0L }
+    val resolved = if (total != null) (total - (blocked ?: 0L) - (allowed ?: 0L)).coerceAtLeast(0L) else null
+    val slices = listOf(
+        Slice(stringResource(R.string.status_default), resolved ?: 0L, MaterialTheme.colorScheme.primary),
+        Slice(stringResource(R.string.status_allowed), allowed ?: 0L, status.allowed.color),
+        Slice(stringResource(R.string.status_blocked), blocked ?: 0L, status.blocked.color),
+    )
+    fun share(value: Long?) = if (value != null && total != null && total > 0) percent.format(value.toDouble() / total) else "–"
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(stringResource(R.string.overview_total_queries), style = MaterialTheme.typography.titleMedium)
-                    Text(total?.let(format::format) ?: "–", style = MaterialTheme.typography.displayMediumEmphasized)
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-            val blockedRole = AppTheme.status.blocked
-            StatTile(
-                label = stringResource(R.string.status_blocked),
-                value = blocked?.let(format::format),
-                icon = Icons.Outlined.Block,
-                container = blockedRole.container,
-                content = blockedRole.onContainer,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            ) {
-                if (blockedShare != null) {
-                    val animatedShare by animateFloatAsState(blockedShare.toFloat(), MaterialTheme.motionScheme.slowSpatialSpec(), label = "share")
-                    LinearWavyProgressIndicator(
-                        progress = { animatedShare },
-                        color = blockedRole.onContainer,
-                        trackColor = blockedRole.onContainer.copy(alpha = 0.2f),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    Text(
+                        total?.let(format::format) ?: "–",
+                        style = MaterialTheme.typography.displayMediumEmphasized,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = MaterialTheme.typography.displayMediumEmphasized.fontSize),
                     )
-                    Text(stringResource(R.string.overview_blocked_share, percent.format(blockedShare)), style = MaterialTheme.typography.bodySmall)
+                }
+                // The legend stays compact on wide windows, next to the number it explains.
+                Column(Modifier.widthIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    slices.zip(listOf(resolved, allowed, blocked)).forEach { (slice, value) ->
+                        LegendRow(slice.label, share(value), value?.let(format::format) ?: "–", slice.color, LocalContentColor.current.copy(alpha = 0.8f))
+                    }
                 }
             }
-            StatTile(
-                label = stringResource(R.string.overview_encrypted),
-                value = encrypted?.let(percent::format),
-                icon = Icons.Outlined.Lock,
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
+            Donut(slices, Modifier.size(128.dp), thickness = 18.dp, track = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(share(blocked), style = MaterialTheme.typography.titleLargeEmphasized)
+                    Text(stringResource(R.string.status_blocked), style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
     }
 }
 
 /**
- * Small facts under the headline: what was resolved and allowed, the average and
- * the busiest time, how many devices asked, and what blocked the most.
+ * Key numbers under the headline, two or four to a row: blocked and allowed counts,
+ * the shares of encrypted, DNSSEC-validated and IPv6 queries, the average, the busiest
+ * time and the number of devices.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Glance(overview: Overview) {
     val format = remember { NumberFormat.getIntegerInstance() }
+    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
     val totals = overview.totals
+    val total = totals?.values?.sum()
     val series = overview.series.valueOrNull
     val status = AppTheme.status
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
     val average = remember(series) { series?.let { averageRate(it) } }
     val peak = remember(series) { series?.peak() }
     val devices = overview[Breakdown.Devices].valueOrNull?.size
-    val topReason = overview[Breakdown.Reasons].valueOrNull?.maxByOrNull { it.queries }
+    val blocked = totals?.let { it["blocked"] ?: 0L }
+    val allowed = totals?.let { it["allowed"] ?: 0L }
+    fun of(value: Long?) = if (value != null && total != null && total > 0) value.toDouble() / total else null
+    val encrypted = overview[Breakdown.Encryption].valueOrNull?.let { share(it, "true") }
+    val dnssec = overview[Breakdown.Dnssec].valueOrNull?.let { share(it, "true") }
+    val ipv6 = overview[Breakdown.IpVersions].valueOrNull?.let { share(it, "6") }
+    val resources = LocalResources.current
+    val ofAll = { value: Double? -> value?.let { resources.getString(R.string.overview_blocked_share, percent.format(it)) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.overview_glance),
@@ -479,7 +505,7 @@ private fun Glance(overview: Overview) {
             modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() },
         )
         BoxWithConstraints {
-            val perRow = if (maxWidth >= 600.dp) 3 else 2
+            val perRow = if (maxWidth >= 600.dp) 4 else 2
             FlowRow(
                 maxItemsInEachRow = perRow,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -487,8 +513,11 @@ private fun Glance(overview: Overview) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 val tile = Modifier.weight(1f).fillMaxRowHeight()
-                GlanceTile(stringResource(R.string.status_default), totals?.get("default")?.let(format::format), Icons.Outlined.CheckCircle, status.neutral.color, tile)
-                GlanceTile(stringResource(R.string.status_allowed), totals?.get("allowed")?.let(format::format), Icons.Outlined.Verified, status.allowed.color, tile)
+                GlanceTile(stringResource(R.string.status_blocked), blocked?.let(format::format), Icons.Outlined.Block, status.blocked.color, tile, detail = ofAll(of(blocked)), progress = of(blocked))
+                GlanceTile(stringResource(R.string.status_allowed), allowed?.let(format::format), Icons.Outlined.Verified, status.allowed.color, tile, detail = ofAll(of(allowed)), progress = of(allowed))
+                GlanceTile(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), Icons.Outlined.Lock, MaterialTheme.colorScheme.tertiary, tile, progress = encrypted)
+                GlanceTile(stringResource(R.string.overview_dnssec), dnssec?.let(percent::format), Icons.Outlined.VerifiedUser, MaterialTheme.colorScheme.secondary, tile, progress = dnssec)
+                GlanceTile(stringResource(R.string.overview_ipv6), ipv6?.let(percent::format), Icons.Outlined.Lan, MaterialTheme.colorScheme.primary, tile, progress = ipv6)
                 GlanceTile(
                     stringResource(if (average?.perHour == true) R.string.overview_per_hour else R.string.overview_per_day),
                     average?.let { format.format(it.value) },
@@ -505,14 +534,6 @@ private fun Glance(overview: Overview) {
                     detail = peak?.let { timeFormatter.format(it.first) },
                 )
                 GlanceTile(stringResource(R.string.overview_devices), devices?.let(format::format), Icons.Outlined.Devices, MaterialTheme.colorScheme.secondary, tile)
-                GlanceTile(
-                    stringResource(R.string.overview_top_reason),
-                    topReason?.let { format.format(it.queries) },
-                    Icons.Outlined.Block,
-                    status.blocked.color,
-                    tile,
-                    detail = topReason?.let { it.label ?: it.key },
-                )
             }
         }
     }
@@ -531,45 +552,39 @@ private fun averageRate(series: AnalyticsSeries): Rate? {
 }
 
 @Composable
-private fun GlanceTile(label: String, value: String?, icon: ImageVector, accent: Color, modifier: Modifier = Modifier, detail: String? = null) {
+private fun GlanceTile(
+    label: String,
+    value: String?,
+    icon: ImageVector,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    progress: Double? = null,
+) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large,
         modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(28.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+                }
+                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             AnimatedContent(targetState = value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "glance") {
                 Text(it, style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1)
+            }
+            if (progress != null) {
+                val animated by animateFloatAsState(progress.toFloat(), MaterialTheme.motionScheme.slowEffectsSpec(), label = "progress")
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f))) {
+                    Box(Modifier.fillMaxWidth(animated.coerceIn(0f, 1f)).height(6.dp).clip(CircleShape).background(accent))
+                }
             }
             if (detail != null) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
-    }
-}
-
-@Composable
-private fun StatTile(
-    label: String,
-    value: String?,
-    icon: ImageVector,
-    container: Color,
-    content: Color,
-    modifier: Modifier = Modifier,
-    extra: @Composable ColumnScope.() -> Unit = {},
-) {
-    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.large, modifier = modifier.semantics(mergeDescendants = true) {}) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge)
-            }
-            Text(value ?: "–", style = MaterialTheme.typography.headlineMediumEmphasized)
-            extra()
         }
     }
 }
@@ -632,31 +647,6 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
         }
     }) { rows ->
         BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, color, count)
-    }
-}
-
-@Composable
-private fun HealthCard(overview: Overview, actions: OverviewActions) {
-    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
-    val parts = listOf(
-        Triple(R.string.overview_encrypted, Breakdown.Encryption, "true"),
-        Triple(R.string.overview_dnssec, Breakdown.Dnssec, "true"),
-        Triple(R.string.overview_ipv6, Breakdown.IpVersions, "6"),
-    )
-    // One card for three small breakdowns: it shows the first failure, or loading until all three are in.
-    val sections = parts.map { overview[it.second] }
-    val combined: Section<Unit> = sections.firstOrNull { it is Section.Failed } as? Section.Failed
-        ?: if (sections.any { it == Section.Loading }) Section.Loading else Section.Ready(Unit)
-    SectionCard(stringResource(R.string.overview_health), combined, actions, icon = Icons.Outlined.HealthAndSafety) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            parts.forEach { (label, breakdown, key) ->
-                val value = overview[breakdown].valueOrNull?.let { share(it, key) }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Text(value?.let(percent::format) ?: "–", style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
     }
 }
 

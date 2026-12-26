@@ -2,32 +2,18 @@ package com.doubleangels.nextdnsmanagement.design
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import com.doubleangels.nextdnsmanagement.R
 
 /**
- * Plus Jakarta Sans (SIL OFL 1.1, licence in assets/licenses) for display, headline and title
- * styles: a rounder, warmer voice for the app. Body and label text stay on the system font,
- * which reads best at small sizes and covers every script. Glyphs the font lacks (Japanese,
- * Chinese) fall back to the system font per character.
+ * The system font (Roboto Flex or the device maker's font) for every style, so the app
+ * reads like the rest of the phone and covers every script. Headings and numbers get
+ * heavier weights and slightly tighter tracking.
  */
-private fun jakarta(weight: Int) = Font(
-    R.font.plus_jakarta_sans,
-    weight = FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
-val BrandFont: FontFamily = FontFamily(jakarta(400), jakarta(500), jakarta(600), jakarta(700), jakarta(800))
-
-/** The Material type scale with the brand font and tighter, heavier headings. */
 fun appTypography(): Typography {
     val base = Typography()
     fun TextStyle.brand(weight: FontWeight, tracking: Double? = null) =
-        copy(fontFamily = BrandFont, fontWeight = weight, letterSpacing = tracking?.em ?: letterSpacing)
+        copy(fontWeight = weight, letterSpacing = tracking?.em ?: letterSpacing)
     return base.copy(
         displayLarge = base.displayLarge.brand(FontWeight.ExtraBold, -0.02),
         displayMedium = base.displayMedium.brand(FontWeight.ExtraBold, -0.02),

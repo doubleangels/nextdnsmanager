@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.profile.GroupHeading
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,15 +33,22 @@ import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
 fun ProfileHub(onOpen: (ProfileSection) -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(top = 8.dp, bottom = 24.dp)) {
-            ListGroup {
-                ProfileSection.entries.forEach { section ->
-                    val (container, content) = section.colors()
-                    ListItem(
-                        supportingContent = { Text(stringResource(section.description)) },
-                        leadingContent = { ShapedIcon(section.icon, section.shape, size = 48.dp, container = container, content = content) },
-                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                        modifier = Modifier.clickable { onOpen(section) },
-                    ) { Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium) }
+            // What the profile blocks first, then how devices connect and the profile's own settings.
+            listOf(
+                R.string.hub_protection to listOf(ProfileSection.Security, ProfileSection.Privacy, ProfileSection.ParentalControl),
+                R.string.hub_general to listOf(ProfileSection.Setup, ProfileSection.Settings),
+            ).forEach { (heading, sections) ->
+                GroupHeading(stringResource(heading))
+                ListGroup {
+                    sections.forEach { section ->
+                        val (container, content) = section.colors()
+                        ListItem(
+                            supportingContent = { Text(stringResource(section.description)) },
+                            leadingContent = { ShapedIcon(section.icon, section.shape, size = 48.dp, container = container, content = content) },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                            modifier = Modifier.clickable { onOpen(section) },
+                        ) { Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium) }
+                    }
                 }
             }
         }

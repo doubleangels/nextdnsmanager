@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import java.text.NumberFormat
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -308,4 +313,105 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
             }
         }
     }
+}
+
+/** One part of a whole, for [Donut] and [Distribution]. */
+data class Slice(val label: String, val value: Long, val color: Color)
+
+/**
+ * A ring split into [slices], drawn clockwise from the top with a small gap between
+ * parts. It sweeps in when the data changes. The ring is decoration: callers put the
+ * numbers beside it as text, so TalkBack skips the drawing.
+ */
+@Composable
+fun Donut(
+    slices: List<Slice>,
+    modifier: Modifier = Modifier,
+    thickness: Dp = 14.dp,
+    track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    center: @Composable () -> Unit = {},
+) {
+    val still = LocalInspectionMode.current
+    val sweep = remember { Animatable(if (still) 1f else 0f) }
+    // Effects motion does not overshoot, so the parts never wrap past the top.
+    val motion = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    LaunchedEffect(slices) {
+        if (still) return@LaunchedEffect
+        sweep.snapTo(0f)
+        sweep.animateTo(1f, motion)
+    }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Spacer(
+            Modifier.matchParentSize().clearAndSetSemantics {}.drawBehind {
+                val stroke = thickness.toPx()
+                val side = size.minDimension - stroke
+                val topLeft = Offset((size.width - side) / 2, (size.height - side) / 2)
+                val arc = Size(side, side)
+                drawArc(track, 0f, 360f, useCenter = false, topLeft = topLeft, size = arc, style = Stroke(stroke))
+                val visible = slices.filter { it.value > 0 }
+                val total = visible.sumOf { it.value }.toFloat()
+                if (total <= 0f) return@drawBehind
+                val gap = if (visible.size > 1) 4f else 0f
+                var start = -90f
+                visible.forEach { slice ->
+                    val full = slice.value / total * 360f * sweep.value
+                    val angle = (full - gap).coerceAtLeast(0.6f)
+                    drawArc(slice.color, start + gap / 2, angle, useCenter = false, topLeft = topLeft, size = arc, style = Stroke(stroke, cap = StrokeCap.Butt))
+                    start += full
+                }
+            },
+        )
+        center()
+    }
+}
+
+/** At most [limit] slices: the largest ones, and the rest summed up as [others]. */
+fun List<Slice>.top(limit: Int, others: String, color: Color): List<Slice> {
+    val sorted = sortedByDescending { it.value }
+    if (sorted.size <= limit) return sorted
+    val rest = sorted.drop(limit - 1).sumOf { it.value }
+    return sorted.take(limit - 1) + Slice(others, rest, color)
+}
+
+/** Colours for parts of a whole, from the wallpaper scheme. Red stays for blocked. */
+@Composable
+fun chartPalette(): List<Color> = with(MaterialTheme.colorScheme) {
+    listOf(primary, tertiary, secondary, primary.copy(alpha = 0.55f), tertiary.copy(alpha = 0.55f), outline)
+}
+
+/** A donut with a legend: each part's name, share and count, as text. */
+@Composable
+fun Distribution(slices: List<Slice>, format: (Long) -> String, modifier: Modifier = Modifier) {
+    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
+    val total = slices.sumOf { it.value }.coerceAtLeast(1L)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Donut(slices, Modifier.size(104.dp), thickness = 16.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            slices.forEach { slice ->
+                val share = percent.format(slice.value.toDouble() / total)
+                LegendRow(slice.label, share, format(slice.value), slice.color)
+            }
+        }
+    }
+}
+
+/** A coloured dot, a name, a share and a count, read as one item. */
+@Composable
+fun LegendRow(label: String, share: String, count: String, color: Color, contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label, $share, $count" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(count, style = MaterialTheme.typography.bodySmall, color = contentColor, maxLines = 1)
+        Text(share, style = MaterialTheme.typography.labelLarge, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 48.dp))
+    }
+}
+
+/** The flag emoji of a two-letter country code, or null for anything else. */
+fun flagOf(code: String): String? {
+    if (code.length != 2 || !code.all { it in 'A'..'Z' || it in 'a'..'z' }) return null
+    return code.uppercase().map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
 }

@@ -41,7 +41,7 @@ Dependencies point one way. `:app` depends on `:platform` and `:core`, and `:pla
 
 ### `:app`
 
-One package per area: `overview`, `logs`, `lists`, `profile` (setup, security, privacy, parental control and settings), `accounts`, `onboarding`, `share`, `shell` (navigation, lock screen and App settings), `widget`, `shortcuts`, `diagnostics` and `design` (theme, shared components and the favicon loader, which has its own HTTP client without the API key). The theme is Material 3 Expressive: expressive motion, rounder shapes, and Plus Jakarta Sans (SIL OFL 1.1, licence in `app/src/main/assets/licenses`) for display, headline and title text. Settings-style screens put rows in `ListGroup` surfaces under a `GroupHeading`.
+One package per area: `overview`, `logs`, `lists`, `profile` (setup, security, privacy, parental control and settings), `accounts`, `onboarding`, `share`, `shell` (navigation, lock screen and App settings), `widget`, `shortcuts`, `diagnostics` and `design` (theme, shared components and the favicon loader, which has its own HTTP client without the API key). The theme is Material 3 Expressive: expressive motion, rounder shapes and the system font, with heavier weights for headings and numbers. Settings-style screens put rows in `ListGroup` surfaces under a `GroupHeading`.
 
 `AppGraph` is the hand-written dependency graph. It is created once in `NextDnsApplication` and passed to view models. There is no DI framework.
 

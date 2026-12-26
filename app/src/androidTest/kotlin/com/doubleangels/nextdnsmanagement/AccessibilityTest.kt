@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.ui.test.isSelected
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -65,7 +66,7 @@ class AccessibilityTest {
     }
 
     private fun open(@StringRes label: Int, expect: String) {
-        rule.onNode(hasText(str(label), substring = label == R.string.privacy_blocklists) and hasClickAction()).performClick()
+        rule.onNode(hasText(str(label)) and hasClickAction()).performClick()
         waitForText(expect)
         check()
     }
@@ -90,7 +91,12 @@ class AccessibilityTest {
         check()
         open(R.string.tab_logs, str(R.string.tab_logs))
         open(R.string.tab_filtering, str(R.string.lists_denylist))
-        open(R.string.privacy_blocklists, str(R.string.privacy_blocklists_add))
+        // The test API is unreachable, so wait for the tab to be selected rather than for its content.
+        rule.onNode(hasText(str(R.string.privacy_blocklists), substring = true) and hasClickAction()).performClick()
+        rule.waitUntil(TIMEOUT) {
+            rule.onAllNodes(hasText(str(R.string.privacy_blocklists), substring = true) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        check()
         open(R.string.tab_profile, str(R.string.section_setup))
         for (section in listOf(R.string.section_setup, R.string.section_security, R.string.section_privacy, R.string.section_parental, R.string.section_settings)) {
             open(section, str(section))

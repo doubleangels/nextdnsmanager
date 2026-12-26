@@ -617,4 +617,9 @@
     <string name="overview_per_hour">Hourly Average</string>
     <string name="overview_peak">Busiest Time</string>
     <string name="overview_top_reason">Top Block Reason</string>
+    <string name="overview_ip_versions">IP Versions</string>
+    <string name="overview_map_fewer">Fewer</string>
+    <string name="overview_map_more">More</string>
+    <string name="hub_protection">Protection</string>
+    <string name="hub_general">General</string>
 </resources>
