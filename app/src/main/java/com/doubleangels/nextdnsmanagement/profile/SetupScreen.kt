@@ -1,5 +1,21 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.DesktopWindows
+import androidx.compose.material.icons.outlined.PhoneIphone
+import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.Https
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.PhonelinkLock
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
@@ -124,7 +140,7 @@ fun SetupScreen(
     val device = deviceText.takeIf { it.isNotBlank() }?.let(DeviceName::parse)
     val endpoints = ProfileEndpoints.of(profile, (device as? Validation.Valid)?.value)
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { setup ->
-        GroupHeading(stringResource(R.string.setup_private_dns))
+        GroupHeading(stringResource(R.string.setup_private_dns), icon = Icons.Outlined.PhonelinkLock)
         PrivateDnsCard(status, endpoints.dotHostname)
         OutlinedTextField(
             value = deviceText,
@@ -140,24 +156,25 @@ fun SetupScreen(
         )
         PrivateDnsButtons(endpoints.dotHostname)
 
-        GroupHeading(stringResource(R.string.setup_endpoints))
+        GroupHeading(stringResource(R.string.setup_endpoints), icon = Icons.Outlined.Dns)
         Explanation(stringResource(R.string.setup_endpoints_body))
         ListGroup {
-            CopyRow(stringResource(R.string.setup_id), endpoints.id)
-            endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it) }
-            CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl)
-            setup.ipv4.forEach { CopyRow(stringResource(R.string.setup_ipv4), it) }
-            setup.ipv6.forEach { CopyRow(stringResource(R.string.setup_ipv6), it) }
-            setup.dnscrypt?.let { CopyRow(stringResource(R.string.setup_dnscrypt), it) }
+            CopyRow(stringResource(R.string.setup_id), endpoints.id, icon = Icons.Outlined.Badge)
+            endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it, icon = Icons.Outlined.Lock) }
+            CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl, icon = Icons.Outlined.Https)
+            setup.ipv4.forEach { CopyRow(stringResource(R.string.setup_ipv4), it, icon = Icons.Outlined.Lan) }
+            setup.ipv6.forEach { CopyRow(stringResource(R.string.setup_ipv6), it, icon = Icons.Outlined.Lan) }
+            setup.dnscrypt?.let { CopyRow(stringResource(R.string.setup_dnscrypt), it, icon = Icons.Outlined.Key) }
         }
         if (setup.ipv6.isNotEmpty()) Explanation(stringResource(R.string.setup_ipv6_body))
 
         setup.linkedIp?.let { linked ->
-            GroupHeading(stringResource(R.string.setup_linked_ip))
+            GroupHeading(stringResource(R.string.setup_linked_ip), icon = Icons.Outlined.Router)
             Explanation(stringResource(R.string.setup_linked_ip_body))
             ListGroup {
-                linked.servers.forEach { CopyRow(stringResource(R.string.setup_dns_server), it, sensitive = false) }
+                linked.servers.forEach { CopyRow(stringResource(R.string.setup_dns_server), it, sensitive = false, icon = Icons.Outlined.Dns) }
                 ListItem(
+                    leadingContent = { Icon(Icons.Outlined.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     supportingContent = { Text(linked.ip ?: stringResource(R.string.setup_linked_ip_none)) },
                 ) { Text(stringResource(R.string.setup_linked_ip_current)) }
             }
@@ -174,7 +191,7 @@ fun SetupScreen(
             if (token != null) UpdateUrlRow("https://link-ip.nextdns.io/${profile.value}/$token")
         }
 
-        GroupHeading(stringResource(R.string.setup_guides))
+        GroupHeading(stringResource(R.string.setup_guides), icon = Icons.Outlined.Devices)
         Guides(profile)
     }
 }
@@ -262,10 +279,11 @@ private fun PrivateDnsButtons(hostname: String?) {
 }
 
 @Composable
-private fun CopyRow(title: String, value: String, sensitive: Boolean = true) {
+private fun CopyRow(title: String, value: String, sensitive: Boolean = true, icon: ImageVector? = null) {
     val context = LocalContext.current
     val copy = stringResource(R.string.setup_copy, title)
     ListItem(
+        leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supportingContent = { Text(value, fontFamily = FontFamily.Monospace) },
         trailingContent = {
             IconButton(onClick = { context.copyText(title, value, sensitive) }) {
@@ -281,6 +299,7 @@ private fun UpdateUrlRow(url: String) {
     var shown by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.setup_update_url)
     ListItem(
+        leadingContent = { Icon(Icons.Outlined.Link, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         supportingContent = {
             Column {
                 Text(if (shown) url else "••••••••••••", fontFamily = FontFamily.Monospace)
@@ -308,6 +327,7 @@ private fun DdnsRow(current: String?, canEdit: Boolean, onSave: (DomainName?) ->
     var editing by rememberSaveable { mutableStateOf(false) }
     val display = current?.let { (DomainName.parse(it) as? Validation.Valid)?.value?.unicode ?: it }
     ListItem(
+        leadingContent = { Icon(Icons.Outlined.SyncAlt, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         supportingContent = { Text(display ?: stringResource(R.string.setup_ddns_none)) },
         trailingContent = if (canEdit) {
             {
@@ -363,14 +383,14 @@ private fun DdnsDialog(initial: String, onSave: (DomainName) -> Unit, onDismiss:
     )
 }
 
-private data class Guide(val title: Int, val body: Int)
+private data class Guide(val title: Int, val body: Int, val icon: ImageVector)
 
 private val guides = listOf(
-    Guide(R.string.setup_guide_android, R.string.setup_guide_android_body),
-    Guide(R.string.setup_guide_apple, R.string.setup_guide_apple_body),
-    Guide(R.string.setup_guide_windows, R.string.setup_guide_windows_body),
-    Guide(R.string.setup_guide_router, R.string.setup_guide_router_body),
-    Guide(R.string.setup_guide_browser, R.string.setup_guide_browser_body),
+    Guide(R.string.setup_guide_android, R.string.setup_guide_android_body, Icons.Outlined.Android),
+    Guide(R.string.setup_guide_apple, R.string.setup_guide_apple_body, Icons.Outlined.PhoneIphone),
+    Guide(R.string.setup_guide_windows, R.string.setup_guide_windows_body, Icons.Outlined.DesktopWindows),
+    Guide(R.string.setup_guide_router, R.string.setup_guide_router_body, Icons.Outlined.Router),
+    Guide(R.string.setup_guide_browser, R.string.setup_guide_browser_body, Icons.Outlined.Language),
 )
 
 @Composable
@@ -379,6 +399,7 @@ private fun Guides(profile: ProfileId) {
     ListGroup {
         guides.forEach { guide ->
             ListItem(
+                leadingContent = { Icon(guide.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 supportingContent = { Text(stringResource(guide.body)) },
             ) { Text(stringResource(guide.title)) }
         }

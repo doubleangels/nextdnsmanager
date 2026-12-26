@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -82,8 +83,11 @@ class AppFlowTest {
         }
     }
 
+    /** Scrolls the node into view first: the large top bar leaves less of each screen visible. */
     private fun click(text: String) {
-        rule.onNode(hasText(text) and hasClickAction()).performClick()
+        val node = rule.onNode(hasText(text) and hasClickAction())
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun enterKey(key: String, submit: String) {

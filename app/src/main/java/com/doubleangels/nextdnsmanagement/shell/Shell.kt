@@ -1,5 +1,13 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
@@ -206,6 +214,12 @@ fun MainShell(
         NavDisplay(
             backStack = backStack,
             onBack = { back() },
+            // Tab switches fade through. Drilling into a screen and back slides a short
+            // distance along the reading direction, as Material's shared axis does.
+            transitionSpec = {
+                if (backStack.last() is Screen.Top) fadeThrough() else sharedAxis(forward = true)
+            },
+            popTransitionSpec = { sharedAxis(forward = false) },
             entryProvider = { screen ->
                 NavEntry(screen, contentKey = Screen.encode(screen)) {
                     ScreenContent(screen, latestState, latestOnline, latestSettings, latestActions, latestDestination, open = ::open, back = ::back) {
@@ -400,4 +414,14 @@ private fun ProfileSwitcher(profiles: Profiles, actions: ShellActions) {
             }
         }
     }
+}
+
+private fun fadeThrough(): ContentTransform =
+    (fadeIn(tween(210, delayMillis = 90)) + scaleIn(tween(210, delayMillis = 90), initialScale = 0.96f)) togetherWith
+        fadeOut(tween(90))
+
+private fun sharedAxis(forward: Boolean): ContentTransform {
+    val sign = if (forward) 1 else -1
+    return (slideInHorizontally(tween(300)) { sign * it / 8 } + fadeIn(tween(210, delayMillis = 90))) togetherWith
+        (slideOutHorizontally(tween(300)) { -sign * it / 8 } + fadeOut(tween(90)))
 }

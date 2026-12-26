@@ -2,6 +2,22 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -150,13 +166,13 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             item(key = "filters", span = StaggeredGridItemSpan.FullLine) { Filters(state, actions) }
             item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Headline(overview) }
             item(key = "chart", span = StaggeredGridItemSpan.FullLine) {
-                SectionCard(stringResource(R.string.overview_queries_over_time), overview.series, actions) { series ->
+                SectionCard(stringResource(R.string.overview_queries_over_time), overview.series, actions, icon = Icons.AutoMirrored.Outlined.ShowChart) { series ->
                     QueriesChart(series, state.filter.range)
                 }
             }
             item(key = "domains") { DomainsCard(overview, actions, count) }
             item(key = "reasons") {
-                SectionCard(stringResource(R.string.overview_block_reasons), overview[Breakdown.Reasons], actions, stringResource(R.string.overview_tap_reason)) { rows ->
+                SectionCard(stringResource(R.string.overview_block_reasons), overview[Breakdown.Reasons], actions, stringResource(R.string.overview_tap_reason), icon = Icons.Outlined.Block) { rows ->
                     BarList(rows.map { BarItem(it.key, it.label ?: it.key, it.queries) }, AppTheme.status.blocked.color, count) {
                         actions.openReason(it.key, it.label)
                     }
@@ -164,21 +180,21 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             }
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
-                SectionCard(stringResource(R.string.overview_devices), overview[Breakdown.Devices], actions) { rows ->
+                SectionCard(stringResource(R.string.overview_devices), overview[Breakdown.Devices], actions, icon = Icons.Outlined.Devices) { rows ->
                     BarList(rows.map { BarItem(it.key, deviceName(it, unidentified), it.queries) }, MaterialTheme.colorScheme.primary, count)
                 }
             }
             item(key = "ips") {
                 val vpn = stringResource(R.string.overview_vpn)
                 val cellular = stringResource(R.string.overview_cellular)
-                SectionCard(stringResource(R.string.overview_client_ips), overview[Breakdown.ClientIps], actions) { rows ->
+                SectionCard(stringResource(R.string.overview_client_ips), overview[Breakdown.ClientIps], actions, icon = Icons.Outlined.Router) { rows ->
                     BarList(rows.map { it.toIpItem(vpn, cellular) }, MaterialTheme.colorScheme.primary, count)
                 }
             }
             item(key = "health") { HealthCard(overview, actions) }
-            simpleCard("protocols", R.string.overview_protocols, Breakdown.Protocols, overview, actions, count)
-            simpleCard("types", R.string.overview_query_types, Breakdown.QueryTypes, overview, actions, count)
-            simpleCard("countries", R.string.overview_countries, Breakdown.Countries, overview, actions, count)
+            simpleCard("protocols", R.string.overview_protocols, Icons.Outlined.SwapHoriz, Breakdown.Protocols, overview, actions, count)
+            simpleCard("types", R.string.overview_query_types, Icons.Outlined.Category, Breakdown.QueryTypes, overview, actions, count)
+            simpleCard("countries", R.string.overview_countries, Icons.Outlined.Public, Breakdown.Countries, overview, actions, count)
             item(key = "companies") {
                 val others = stringResource(R.string.overview_others)
                 SectionCard(
@@ -186,6 +202,7 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
                     overview[Breakdown.Companies],
                     actions,
                     stringResource(R.string.overview_companies_subtitle),
+                    icon = Icons.Outlined.Business,
                 ) { rows ->
                     val items = rows.map { BarItem(it.key, if (it.key == "others") others else it.key.replaceFirstChar(Char::titlecase), it.queries) }
                     BarList(items, MaterialTheme.colorScheme.tertiary, count)
@@ -199,12 +216,13 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
 private fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope.simpleCard(
     key: String,
     title: Int,
+    icon: ImageVector,
     breakdown: Breakdown,
     overview: Overview,
     actions: OverviewActions,
     count: (Long) -> String,
 ) = item(key = key) {
-    SectionCard(stringResource(title), overview[breakdown], actions) { rows ->
+    SectionCard(stringResource(title), overview[breakdown], actions, icon = icon) { rows ->
         BarList(rows.map { BarItem(it.key, it.label ?: it.key, it.queries) }, MaterialTheme.colorScheme.secondary, count)
     }
 }
@@ -409,8 +427,9 @@ private fun Headline(overview: Overview) {
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             ) {
                 if (blockedShare != null) {
+                    val animatedShare by animateFloatAsState(blockedShare.toFloat(), MaterialTheme.motionScheme.slowSpatialSpec(), label = "share")
                     LinearWavyProgressIndicator(
-                        progress = { blockedShare.toFloat() },
+                        progress = { animatedShare },
                         color = blockedRole.onContainer,
                         trackColor = blockedRole.onContainer.copy(alpha = 0.2f),
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -499,7 +518,7 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
     var blockedOnly by rememberSaveable { mutableStateOf(false) }
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
-    SectionCard(stringResource(R.string.overview_top_domains), overview[breakdown], actions, header = {
+    SectionCard(stringResource(R.string.overview_top_domains), overview[breakdown], actions, icon = Icons.Outlined.Language, header = {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SegmentedButton(selected = !blockedOnly, onClick = { blockedOnly = false }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
                 Text(stringResource(R.string.overview_all_queries))
@@ -525,7 +544,7 @@ private fun HealthCard(overview: Overview, actions: OverviewActions) {
     val sections = parts.map { overview[it.second] }
     val combined: Section<Unit> = sections.firstOrNull { it is Section.Failed } as? Section.Failed
         ?: if (sections.any { it == Section.Loading }) Section.Loading else Section.Ready(Unit)
-    SectionCard(stringResource(R.string.overview_health), combined, actions) {
+    SectionCard(stringResource(R.string.overview_health), combined, actions, icon = Icons.Outlined.HealthAndSafety) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             parts.forEach { (label, breakdown, key) ->
                 val value = overview[breakdown].valueOrNull?.let { share(it, key) }
@@ -548,6 +567,7 @@ private fun <T> SectionCard(
     section: Section<T>,
     actions: OverviewActions,
     subtitle: String? = null,
+    icon: ImageVector? = null,
     header: (@Composable () -> Unit)? = null,
     content: @Composable (T) -> Unit,
 ) {
@@ -557,9 +577,20 @@ private fun <T> SectionCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (icon != null) {
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(36.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            }
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             header?.invoke()
+            // Fades from the skeleton to the data, or to the error, instead of popping.
+            AnimatedContent(targetState = section, contentKey = { it::class }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "section") { section ->
             when (section) {
                 Section.Loading -> Skeleton(lines = 3)
                 is Section.Failed -> InlineError(errorMessage(section.error), actions::retry)
@@ -571,6 +602,7 @@ private fun <T> SectionCard(
                         content(value)
                     }
                 }
+            }
             }
         }
     }

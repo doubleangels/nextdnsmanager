@@ -1,5 +1,16 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,7 +69,17 @@ fun <T> ResourceContent(
     Box(modifier.fillMaxSize()) {
         AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
-                when (val shown = state.shown) {
+                // The settings rise slightly into place as they replace the skeleton.
+                AnimatedContent(
+                    targetState = state.shown,
+                    contentKey = { it::class },
+                    transitionSpec = {
+                        (fadeIn(tween(240)) + slideInVertically(tween(320)) { it / 24 }) togetherWith fadeOut(tween(120))
+                    },
+                    contentAlignment = Alignment.TopCenter,
+                    label = "resource",
+                ) { shown ->
+                when (shown) {
                     Section.Loading -> Skeleton(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(16.dp), lines = 8)
                     is Section.Failed -> MessageState(
                         icon = Icons.Outlined.ErrorOutline,
@@ -69,6 +90,7 @@ fun <T> ResourceContent(
                     )
                     is Section.Ready -> Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(bottom = 80.dp)) { content(shown.value) }
                 }
+                }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -76,13 +98,15 @@ fun <T> ResourceContent(
 }
 
 @Composable
-fun GroupHeading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmallEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp).semantics { heading() },
-    )
+fun GroupHeading(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
+    }
 }
 
 /**
@@ -90,11 +114,12 @@ fun GroupHeading(text: String, modifier: Modifier = Modifier) {
  * switch shows on and off with too little contrast to read, in dark mode above all.
  */
 @Composable
-fun ToggleRow(title: String, summary: String?, checked: Boolean, canEdit: Boolean, onChange: (Boolean) -> Unit) {
+fun ToggleRow(title: String, summary: String?, checked: Boolean, canEdit: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
     if (canEdit) {
-        SwitchRow(title = title, checked = checked, onCheckedChange = onChange, summary = summary)
+        SwitchRow(title = title, checked = checked, onCheckedChange = onChange, summary = summary, icon = icon)
     } else {
         ListItem(
+            leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
             supportingContent = summary?.let { { Text(it) } },
             trailingContent = { StateText(checked) },
         ) { Text(title) }

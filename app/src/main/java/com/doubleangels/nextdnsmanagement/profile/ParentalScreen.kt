@@ -1,5 +1,14 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
+import androidx.compose.material.icons.outlined.VpnKeyOff
+import androidx.compose.material.icons.outlined.SmartDisplay
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -163,16 +172,19 @@ fun ParentalScreen(
     var picker by rememberSaveable { mutableStateOf<ParentalKind?>(null) }
     var editing by rememberSaveable { mutableStateOf<Weekday?>(null) }
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { control ->
-        GroupHeading(stringResource(R.string.parental_options))
+        GroupHeading(stringResource(R.string.parental_options), icon = Icons.Outlined.Tune)
         ListGroup {
             ParentalToggle.entries.forEach { toggle ->
-                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), control.toggles[toggle.wire] == true, canEdit) {
+                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), control.toggles[toggle.wire] == true, canEdit, toggle.icon) {
                     actions.setToggle(toggle, it)
                 }
             }
         }
         ParentalKind.entries.forEach { kind ->
-            GroupHeading(stringResource(if (kind == ParentalKind.Services) R.string.parental_services else R.string.parental_categories))
+            GroupHeading(
+                stringResource(if (kind == ParentalKind.Services) R.string.parental_services else R.string.parental_categories),
+                icon = if (kind == ParentalKind.Services) Icons.Outlined.Apps else Icons.Outlined.Category,
+            )
             Explanation(stringResource(if (kind == ParentalKind.Services) R.string.parental_services_body else R.string.parental_categories_body))
             val items = control.items(kind)
             if (items.isEmpty()) Explanation(stringResource(R.string.parental_none))
@@ -212,6 +224,7 @@ fun ParentalScreen(
 private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, actions: ParentalActions) {
     val name = itemName(kind, item.id)
     ListItem(
+        leadingContent = { Icon(if (kind == ParentalKind.Services) Icons.Outlined.Apps else Icons.Outlined.Category, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         supportingContent = {
             FilterChip(
                 selected = item.recreation,
@@ -243,7 +256,7 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
 @Composable
 private fun Schedule(control: ParentalControl, canEdit: Boolean, onEdit: (Weekday) -> Unit) {
     val schedule = control.recreation
-    GroupHeading(stringResource(R.string.parental_recreation))
+    GroupHeading(stringResource(R.string.parental_recreation), icon = Icons.Outlined.Schedule)
     Explanation(stringResource(R.string.parental_recreation_body))
     if (schedule.unreadable.isNotEmpty()) {
         Card(
@@ -266,6 +279,7 @@ private fun Schedule(control: ParentalControl, canEdit: Boolean, onEdit: (Weekda
                 else -> stringResource(R.string.parental_recreation_none)
             }
             ListItem(
+                leadingContent = { Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 supportingContent = { Text(text) },
                 modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
             ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
@@ -409,4 +423,11 @@ private val ParentalToggle.body: Int
         ParentalToggle.SafeSearch -> R.string.parental_safeSearch_body
         ParentalToggle.YoutubeRestrictedMode -> R.string.parental_youtubeRestrictedMode_body
         ParentalToggle.BlockBypass -> R.string.parental_blockBypass_body
+    }
+
+private val ParentalToggle.icon: ImageVector
+    get() = when (this) {
+        ParentalToggle.SafeSearch -> Icons.AutoMirrored.Outlined.ManageSearch
+        ParentalToggle.YoutubeRestrictedMode -> Icons.Outlined.SmartDisplay
+        ParentalToggle.BlockBypass -> Icons.Outlined.VpnKeyOff
     }

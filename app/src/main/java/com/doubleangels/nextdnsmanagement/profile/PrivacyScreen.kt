@@ -1,5 +1,14 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.TrackChanges
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.Icons
@@ -119,7 +128,7 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
     val numbers = remember { NumberFormat.getIntegerInstance() }
     val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault()) }
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { privacy ->
-        GroupHeading(stringResource(R.string.privacy_blocklists))
+        GroupHeading(stringResource(R.string.privacy_blocklists), icon = Icons.Outlined.FilterList)
         Explanation(stringResource(if (privacy.blocklists.isEmpty()) R.string.privacy_blocklists_none else R.string.privacy_blocklists_body))
         if (privacy.blocklists.isNotEmpty()) ListGroup {
             privacy.blocklists.forEach { list ->
@@ -131,6 +140,7 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
                         list.updatedOn?.let { stringResource(R.string.privacy_updated, dates.format(it)) },
                     ).joinToString(" · ").ifEmpty { null },
                     removeLabel = stringResource(R.string.privacy_remove, name),
+                    icon = Icons.AutoMirrored.Outlined.List,
                     canEdit = canEdit,
                 ) { actions.setBlocklist(list, false) }
             }
@@ -140,12 +150,12 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
             picker = PrivacyPicker.Blocklists
         }
 
-        GroupHeading(stringResource(R.string.privacy_natives))
+        GroupHeading(stringResource(R.string.privacy_natives), icon = Icons.Outlined.PhoneAndroid)
         Explanation(stringResource(R.string.privacy_natives_body))
         if (privacy.natives.isNotEmpty()) ListGroup {
             privacy.natives.forEach { id ->
                 val name = CatalogNames.native(id)
-                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit) { actions.setNative(id, false) }
+                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone) { actions.setNative(id, false) }
             }
         }
         AddButton(stringResource(R.string.privacy_natives_add), canEdit) {
@@ -153,10 +163,10 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
             picker = PrivacyPicker.Natives
         }
 
-        GroupHeading(stringResource(R.string.privacy_other))
+        GroupHeading(stringResource(R.string.privacy_other), icon = Icons.Outlined.Tune)
         ListGroup {
             PrivacyToggle.entries.forEach { toggle ->
-                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), privacy.toggles[toggle.wire] == true, canEdit) {
+                ToggleRow(stringResource(toggle.title), stringResource(toggle.body), privacy.toggles[toggle.wire] == true, canEdit, toggle.icon) {
                     actions.setToggle(toggle, it)
                 }
             }
@@ -209,8 +219,9 @@ internal fun Explanation(text: String) {
 }
 
 @Composable
-internal fun RemovableRow(title: String, supporting: String?, removeLabel: String, canEdit: Boolean, onRemove: () -> Unit) {
+internal fun RemovableRow(title: String, supporting: String?, removeLabel: String, canEdit: Boolean, icon: ImageVector? = null, onRemove: () -> Unit) {
     ListItem(
+        leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supportingContent = supporting?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         trailingContent = if (canEdit) {
             { IconButton(onClick = onRemove) { Icon(Icons.Outlined.Delete, contentDescription = removeLabel) } }
@@ -241,4 +252,11 @@ private val PrivacyToggle.body: Int
         PrivacyToggle.DisguisedTrackers -> R.string.privacy_disguisedTrackers_body
         PrivacyToggle.AllowAffiliate -> R.string.privacy_allowAffiliate_body
         PrivacyToggle.RotatingAdDomains -> R.string.privacy_rotatingAdDomains_body
+    }
+
+private val PrivacyToggle.icon: ImageVector
+    get() = when (this) {
+        PrivacyToggle.DisguisedTrackers -> Icons.Outlined.TrackChanges
+        PrivacyToggle.AllowAffiliate -> Icons.Outlined.Sell
+        PrivacyToggle.RotatingAdDomains -> Icons.Outlined.Autorenew
     }

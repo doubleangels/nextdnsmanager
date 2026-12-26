@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -256,7 +257,8 @@ fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     Surface(
         color = color,
         shape = MaterialTheme.shapes.large,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        // Rows that appear or go, such as the log options, grow the group smoothly.
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         MaterialTheme(colorScheme = scheme.copy(surface = color)) {
             Column(Modifier.padding(vertical = 6.dp), content = content)

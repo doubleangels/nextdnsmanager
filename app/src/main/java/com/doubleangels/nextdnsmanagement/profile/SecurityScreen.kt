@@ -1,5 +1,31 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.NoEncryption
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.VpnLock
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.LocalParking
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.outlined.FiberNew
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.Lan
+import androidx.compose.material.icons.outlined.CurrencyBitcoin
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.FamilyRestroom
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.GppMaybe
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -95,7 +121,7 @@ fun SecurityScreen(state: EditState<Security>, catalog: Section<List<Tld>>, acti
     var picking by rememberSaveable { mutableStateOf(pickerOpen) }
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { security ->
         SecurityGroup.entries.forEach { group ->
-            GroupHeading(stringResource(group.label))
+            GroupHeading(stringResource(group.label), icon = group.icon)
             ListGroup {
                 SecurityToggle.entries.filter { it.group == group }.forEach { toggle ->
                     ToggleRow(
@@ -103,6 +129,7 @@ fun SecurityScreen(state: EditState<Security>, catalog: Section<List<Tld>>, acti
                         summary = stringResource(toggle.body),
                         checked = security.toggles[toggle.wire] == true,
                         canEdit = canEdit,
+                        icon = toggle.icon,
                     ) { actions.setToggle(toggle, it) }
                 }
             }
@@ -137,7 +164,7 @@ fun SecurityScreen(state: EditState<Security>, catalog: Section<List<Tld>>, acti
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BlockedTlds(tlds: List<String>, canEdit: Boolean, onRemove: (String) -> Unit, onAdd: () -> Unit) {
-    GroupHeading(stringResource(R.string.security_tlds))
+    GroupHeading(stringResource(R.string.security_tlds), icon = Icons.Outlined.Public)
     Text(
         stringResource(if (tlds.isEmpty()) R.string.security_tlds_none else R.string.security_tlds_body),
         style = MaterialTheme.typography.bodyMedium,
@@ -236,4 +263,36 @@ private val SecurityToggle.body: Int
         SecurityToggle.FastFluxNetworks -> R.string.sec_fastFluxNetworks_body
         SecurityToggle.DecentralizedWebGateways -> R.string.sec_decentralizedWebGateways_body
         SecurityToggle.Csam -> R.string.sec_csam_body
+    }
+
+private val SecurityGroup.icon: ImageVector
+    get() = when (this) {
+        SecurityGroup.Threats -> Icons.Outlined.GppMaybe
+        SecurityGroup.Domains -> Icons.Outlined.Dns
+        SecurityGroup.Infrastructure -> Icons.Outlined.Hub
+        SecurityGroup.Content -> Icons.Outlined.FamilyRestroom
+    }
+
+private val SecurityToggle.icon: ImageVector
+    get() = when (this) {
+        SecurityToggle.ThreatIntelligenceFeeds -> Icons.Outlined.Shield
+        SecurityToggle.AiThreatDetection -> Icons.Outlined.AutoAwesome
+        SecurityToggle.Cryptojacking -> Icons.Outlined.CurrencyBitcoin
+        SecurityToggle.DnsRebinding -> Icons.Outlined.Lan
+        SecurityToggle.DnsDataExfiltration -> Icons.Outlined.CloudUpload
+        SecurityToggle.DnsPayloadDelivery -> Icons.Outlined.CloudDownload
+        SecurityToggle.NewlyRegisteredDomains -> Icons.Outlined.FiberNew
+        SecurityToggle.NewlyActiveDomains -> Icons.Outlined.Update
+        SecurityToggle.AlgorithmicallyGeneratedDomains -> Icons.Outlined.Shuffle
+        SecurityToggle.ParkedDomains -> Icons.Outlined.LocalParking
+        SecurityToggle.HighRiskTlds -> Icons.Outlined.Warning
+        SecurityToggle.DynamicDns -> Icons.Outlined.SyncAlt
+        SecurityToggle.FreeHostingDomains -> Icons.Outlined.Storage
+        SecurityToggle.TunnelingEndpoints -> Icons.Outlined.VpnLock
+        SecurityToggle.DataDropServices -> Icons.Outlined.Inventory2
+        SecurityToggle.ResidentialHosting -> Icons.Outlined.Home
+        SecurityToggle.UntrustedCertificates -> Icons.Outlined.NoEncryption
+        SecurityToggle.FastFluxNetworks -> Icons.Outlined.Speed
+        SecurityToggle.DecentralizedWebGateways -> Icons.Outlined.Language
+        SecurityToggle.Csam -> Icons.Outlined.ChildCare
     }

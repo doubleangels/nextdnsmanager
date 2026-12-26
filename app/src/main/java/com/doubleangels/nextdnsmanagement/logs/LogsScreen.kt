@@ -316,7 +316,10 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
                 }
                 else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(feed.items, key = { it.key }) { item ->
-                        LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices) { onOpen(item) }
+                        // Live queries slide in at the top instead of jumping the list.
+                        Box(Modifier.animateItem()) {
+                            LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices) { onOpen(item) }
+                        }
                     }
                     item(key = "footer") { Footer(state, actions) }
                 }

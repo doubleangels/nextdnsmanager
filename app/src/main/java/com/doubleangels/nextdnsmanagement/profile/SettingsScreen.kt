@@ -1,5 +1,27 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Token
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Compress
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Web
+import androidx.compose.material.icons.outlined.DomainDisabled
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.AltRoute
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -292,14 +314,15 @@ fun SettingsScreen(
             LogsGroup(settings, canEdit, actions)
             BlockPageGroup(settings.blockPage, certificate, canEdit, actions)
 
-            GroupHeading(stringResource(R.string.profile_performance))
+            GroupHeading(stringResource(R.string.profile_performance), icon = Icons.Outlined.Speed)
             ListGroup {
-                ToggleRow(stringResource(R.string.settings_ecs), stringResource(R.string.settings_ecs_body), settings.performance.ecs, canEdit, actions::setEcs)
+                ToggleRow(stringResource(R.string.settings_ecs), stringResource(R.string.settings_ecs_body), settings.performance.ecs, canEdit, Icons.Outlined.MyLocation, actions::setEcs)
                 ToggleRow(
                     stringResource(R.string.settings_cache_boost),
                     stringResource(R.string.settings_cache_boost_body),
                     settings.performance.cacheBoost,
                     canEdit,
+                    Icons.Outlined.Bolt,
                     actions::setCacheBoost,
                 )
                 ToggleRow(
@@ -307,23 +330,26 @@ fun SettingsScreen(
                     stringResource(R.string.settings_cname_body),
                     settings.performance.cnameFlattening,
                     canEdit,
+                    Icons.Outlined.Compress,
                     actions::setCnameFlattening,
                 )
             }
 
-            GroupHeading(stringResource(R.string.settings_more))
+            GroupHeading(stringResource(R.string.settings_more), icon = Icons.Outlined.MoreHoriz)
             ListGroup {
                 ToggleRow(
                     stringResource(R.string.settings_bav),
                     stringResource(R.string.settings_bav_body),
                     settings.toggles["bav"] == true,
                     canEdit,
+                    Icons.Outlined.VerifiedUser,
                 ) { actions.setToggle("bav", it) }
                 ToggleRow(
                     stringResource(R.string.settings_web3),
                     stringResource(R.string.settings_web3_body),
                     settings.toggles["web3"] == true,
                     canEdit,
+                    Icons.Outlined.Token,
                 ) { actions.setToggle("web3", it) }
             }
 
@@ -385,9 +411,9 @@ private fun readBounded(resolver: ContentResolver, uri: Uri): ByteArray? = try {
 @Composable
 private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsActions) {
     val logs = settings.logs
-    GroupHeading(stringResource(R.string.profile_logs))
+    GroupHeading(stringResource(R.string.profile_logs), icon = Icons.AutoMirrored.Outlined.ReceiptLong)
     ListGroup {
-        ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, actions::setLogsEnabled)
+        ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, Icons.Outlined.History, actions::setLogsEnabled)
         if (logs.enabled) LogsOptions(logs, canEdit, actions)
     }
 }
@@ -402,6 +428,7 @@ private fun LogsOptions(logs: com.doubleangels.nextdnsmanagement.core.api.LogSet
         selected = retention,
         canEdit = canEdit,
         onPick = actions::setRetention,
+        icon = Icons.Outlined.HourglassEmpty,
     )
     val location = LogLocation.fromWire(logs.location)
     ChoiceRow(
@@ -412,19 +439,21 @@ private fun LogsOptions(logs: com.doubleangels.nextdnsmanagement.core.api.LogSet
         canEdit = canEdit,
         onPick = actions::setLocation,
         note = stringResource(R.string.profile_logs_location_note),
+        icon = Icons.Outlined.LocationOn,
     )
-    ToggleRow(stringResource(R.string.profile_logs_drop_ip), null, logs.dropIp, canEdit, actions::setDropIp)
-    ToggleRow(stringResource(R.string.profile_logs_drop_domain), null, logs.dropDomain, canEdit, actions::setDropDomain)
+    ToggleRow(stringResource(R.string.profile_logs_drop_ip), null, logs.dropIp, canEdit, Icons.Outlined.VisibilityOff, actions::setDropIp)
+    ToggleRow(stringResource(R.string.profile_logs_drop_domain), null, logs.dropDomain, canEdit, Icons.Outlined.DomainDisabled, actions::setDropDomain)
 }
 
 @Composable
 private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, canEdit: Boolean, actions: SettingsActions) {
     val uri = LocalUriHandler.current
-    GroupHeading(stringResource(R.string.settings_block_page))
+    GroupHeading(stringResource(R.string.settings_block_page), icon = Icons.Outlined.Block)
     ListGroup {
-        ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, actions::setBlockPage)
+        ToggleRow(stringResource(R.string.settings_block_page), stringResource(R.string.settings_block_page_body), enabled, canEdit, Icons.Outlined.Web, actions::setBlockPage)
         if (enabled) {
             ListItem(
+                leadingContent = { Icon(Icons.Outlined.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 supportingContent = {
                     Text(
                         stringResource(
@@ -454,7 +483,7 @@ private fun BlockPageGroup(enabled: Boolean, certificate: CertificateStatus, can
 @Composable
 private fun RewritesGroup(rewrites: List<Rewrite>, canEdit: Boolean, actions: SettingsActions) {
     var adding by rememberSaveable { mutableStateOf(false) }
-    GroupHeading(stringResource(R.string.profile_rewrites))
+    GroupHeading(stringResource(R.string.profile_rewrites), icon = Icons.Outlined.AltRoute)
     Explanation(stringResource(if (rewrites.isEmpty()) R.string.settings_rewrites_none else R.string.profile_rewrites_help))
     if (rewrites.isNotEmpty()) ListGroup {
         rewrites.forEach { rewrite ->
@@ -465,6 +494,7 @@ private fun RewritesGroup(rewrites: List<Rewrite>, canEdit: Boolean, actions: Se
                 removeLabel = stringResource(R.string.settings_rewrite_remove, name),
                 // A row still waiting for its ID cannot be removed yet.
                 canEdit = canEdit && rewrite.id.isNotEmpty(),
+                icon = Icons.Outlined.AltRoute,
             ) { actions.removeRewrite(rewrite) }
         }
     }
@@ -503,12 +533,13 @@ private fun RewriteDialog(onAdd: (DomainName, RewriteAnswer) -> Unit, onDismiss:
 @Composable
 private fun MembersGroup(members: List<Member>, actions: SettingsActions) {
     var inviting by rememberSaveable { mutableStateOf(false) }
-    GroupHeading(stringResource(R.string.settings_sharing))
+    GroupHeading(stringResource(R.string.settings_sharing), icon = Icons.Outlined.Group)
     Explanation(stringResource(if (members.isEmpty()) R.string.settings_sharing_none else R.string.settings_sharing_body))
     if (members.isNotEmpty()) ListGroup {
         members.forEach { member ->
             val role = Role.fromWire(member.role)
             ListItem(
+                leadingContent = { Icon(Icons.Outlined.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 supportingContent = {
                     Text(
                         listOfNotNull(
@@ -596,9 +627,10 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
     var dialog by rememberSaveable { mutableStateOf<NameDialog?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val owner = profile.role == Role.Owner
-    GroupHeading(stringResource(R.string.settings_profile))
+    GroupHeading(stringResource(R.string.settings_profile), icon = Icons.Outlined.Badge)
     ListGroup {
         ListItem(
+            leadingContent = { Icon(Icons.Outlined.AccountCircle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             supportingContent = { Text(stringResource(profile.role.label)) },
             trailingContent = if (canEdit) {
                 {
@@ -751,10 +783,12 @@ private fun <T> ChoiceRow(
     canEdit: Boolean,
     onPick: (T) -> Unit,
     note: String? = null,
+    icon: ImageVector? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
         ListItem(
+            leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
             supportingContent = {
                 Column {
                     Text(value)
