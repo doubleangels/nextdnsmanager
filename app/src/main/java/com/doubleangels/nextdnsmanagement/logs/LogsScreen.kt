@@ -49,6 +49,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -94,6 +96,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.favicon.DomainIcon
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.AnalyticsRow
 import com.doubleangels.nextdnsmanagement.core.api.ListKind
@@ -572,7 +575,13 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
     val supporting = listOfNotNull(time, deviceLabel, entry.reasons.firstOrNull()?.name).joinToString(" · ")
     ListItem(
         leadingContent = {
-            Icon(look.icon, contentDescription = statusText, tint = role.color)
+            // The favicon, with the status as a badge so blocked rows still stand out (D7).
+            Box(Modifier.size(32.dp)) {
+                DomainIcon(entry.domain, Modifier.align(Alignment.TopStart), size = 26.dp)
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, modifier = Modifier.align(Alignment.BottomEnd)) {
+                    Icon(look.icon, contentDescription = statusText, tint = role.color, modifier = Modifier.padding(1.dp).size(14.dp))
+                }
+            }
         },
         supportingContent = { Text(supporting, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         colors = if (selected) {

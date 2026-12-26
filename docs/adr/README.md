@@ -11,7 +11,7 @@ Short records of decisions that shape the app, written so a contributor can tell
 | [0005](0005-no-certificate-pinning.md) | No certificate pinning | Accepted |
 | [0006](0006-one-build-firebase-removed-f-droid-ends.md) | One build, Firebase removed, F-Droid ends | Accepted |
 | [0007](0007-account-settings-on-the-website.md) | Account settings on the website | Accepted |
-| [0008](0008-service-favicons-from-nextdns.md) | Service favicons from NextDNS | Accepted, not implemented yet |
+| [0008](0008-service-favicons-from-nextdns.md) | Service favicons from NextDNS | Accepted |
 | [0009](0009-several-nextdns-accounts.md) | Several NextDNS accounts | Accepted |
 | [0010](0010-offline-state-and-stored-data.md) | Offline state and stored data | Accepted |
 | [0011](0011-share-target-and-profile-backup.md) | Share target and profile backup | Accepted |

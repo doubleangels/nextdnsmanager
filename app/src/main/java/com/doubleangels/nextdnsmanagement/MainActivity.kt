@@ -10,6 +10,8 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.doubleangels.nextdnsmanagement.design.favicon.LocalFavicons
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -169,27 +171,29 @@ class MainActivity : ComponentActivity(), ShellActions {
                 )
             }
             AppTheme {
-                AppRoot(
-                    state, online, settings, this,
-                    request = navRequest,
-                    onRequestHandled = { navRequest = null },
-                ) { screen, account, profile, modifier ->
-                    when (screen) {
-                        Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
-                        Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
-                        Screen.Top(TopLevel.Lists) -> ListsRoute(graph, account, profile, modifier)
-                        Screen.Section(ProfileSection.Setup) -> SetupRoute(graph, account, profile, modifier)
-                        Screen.Section(ProfileSection.Security) -> SecurityRoute(graph, account, profile, modifier)
-                        Screen.Section(ProfileSection.Privacy) -> PrivacyRoute(graph, account, profile, modifier)
-                        Screen.Section(ProfileSection.ParentalControl) -> ParentalRoute(graph, account, profile, modifier)
-                        Screen.Section(ProfileSection.Settings) -> SettingsRoute(graph, account, profile, ::reauthenticate, modifier)
-                        else -> PlaceholderDestination(screen, account, profile, modifier)
+                CompositionLocalProvider(LocalFavicons provides graph.favicons) {
+                    AppRoot(
+                        state, online, settings, this,
+                        request = navRequest,
+                        onRequestHandled = { navRequest = null },
+                    ) { screen, account, profile, modifier ->
+                        when (screen) {
+                            Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
+                            Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
+                            Screen.Top(TopLevel.Lists) -> ListsRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.Setup) -> SetupRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.Security) -> SecurityRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.Privacy) -> PrivacyRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.ParentalControl) -> ParentalRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.Settings) -> SettingsRoute(graph, account, profile, ::reauthenticate, modifier)
+                            else -> PlaceholderDestination(screen, account, profile, modifier)
+                        }
                     }
-                }
-                ShareHost(state)
-                // After unlock, and not on top of a share.
-                if (whatsNew && state is SessionState.Active && shared == null) {
-                    WhatsNewDialog { whatsNew = false }
+                    ShareHost(state)
+                    // After unlock, and not on top of a share.
+                    if (whatsNew && state is SessionState.Active && shared == null) {
+                        WhatsNewDialog { whatsNew = false }
+                    }
                 }
             }
         }

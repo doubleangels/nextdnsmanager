@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.favicon.DomainIcon
 import com.doubleangels.nextdnsmanagement.core.api.AnalyticsSeries
 import com.doubleangels.nextdnsmanagement.design.components.MonoText
 import java.time.Instant
@@ -160,6 +161,8 @@ data class BarItem(
     val label: String,
     val count: Long,
     val mono: Boolean = false,
+    /** Show the favicon of [key], which is a domain (D7). */
+    val favicon: Boolean = false,
     val detail: String? = null,
     val tags: List<String> = emptyList(),
 )
@@ -182,6 +185,7 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
                 .padding(vertical = 6.dp)
             Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (item.favicon) DomainIcon(item.key, size = 20.dp)
                     Box(Modifier.weight(1f)) {
                         if (item.mono) {
                             MonoText(item.label, selectable = false, maxLines = 1)

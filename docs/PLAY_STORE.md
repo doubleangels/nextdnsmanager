@@ -47,6 +47,7 @@ Notes on the calls behind these answers.
 
 - **The NextDNS API key** is a credential the user brings, stored only on the phone and sent only to NextDNS as the `X-Api-Key` header. It isn't one of Play's data types. If a reviewer asks, describe it as authentication for the user's own NextDNS account.
 - **User-generated content.** Play counts anything the app sends off the phone as collected, even when it goes to a service the user signed up for and never to the developer. The domains and settings the user edits go to NextDNS, so the strict answer is Yes. Answering No would understate what leaves the phone, and a mismatch with the app's behavior is a common rejection reason.
+- **Site icons** are fetched from `favicons.nextdns.io` by domain name. That host belongs to NextDNS, which already has those domains in the user's logs, and the request carries nothing else. It falls under the user-generated content row above.
 - **Query logs and analytics** are downloaded from NextDNS and shown. Nothing about them is sent anywhere, so they aren't collected. The CSV log download saves a file the user picks, on the phone.
 - **Share diagnostics** opens Android's share sheet with a text summary. The user chooses whether and where to send it. Play treats user-initiated sharing to an app of the user's choice as neither collection nor sharing by the developer.
 - **Sentry** is a service provider processing crash reports on the developer's behalf, which Play doesn't count as sharing.
@@ -58,7 +59,7 @@ The merged release manifest asks for these, and the app requests no runtime perm
 
 | Permission | Used for | Play declaration |
 | --- | --- | --- |
-| `INTERNET` | NextDNS API, link-IP URLs, Sentry | None |
+| `INTERNET` | NextDNS API, site icons, link-IP URLs, Sentry | None |
 | `ACCESS_NETWORK_STATE` | Offline banner, Private DNS status on Setup and in the widget | None |
 | `USE_BIOMETRIC` | Optional app lock | None |
 | `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX for its own receivers, signature level | None |

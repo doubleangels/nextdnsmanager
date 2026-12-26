@@ -23,6 +23,7 @@ import com.doubleangels.nextdnsmanagement.platform.net.PrivateDns
 import com.doubleangels.nextdnsmanagement.platform.prefs.AppPreferences
 import com.doubleangels.nextdnsmanagement.platform.vault.Vaults
 import com.doubleangels.nextdnsmanagement.diagnostics.Telemetry
+import com.doubleangels.nextdnsmanagement.design.favicon.Favicons
 import com.doubleangels.nextdnsmanagement.shortcuts.AppShortcuts
 import com.doubleangels.nextdnsmanagement.widget.ProfileWidget
 import kotlinx.coroutines.CoroutineScope
@@ -58,6 +59,9 @@ class AppGraph(
         baseUrl = "https://api.nextdns.io/".toHttpUrl(),
         userAgent = "NextDNSManager/${BuildConfig.VERSION_NAME}",
     )
+
+    /** Service icons from NextDNS's favicon service (D7), on a client without the API key. */
+    val favicons: Favicons = Favicons(context, "NextDNSManager/${BuildConfig.VERSION_NAME}")
 
     /** Public catalogs and tracker details, cached for the life of the process. */
     val catalogs: Catalogs = Catalogs(CatalogApi(this.api))

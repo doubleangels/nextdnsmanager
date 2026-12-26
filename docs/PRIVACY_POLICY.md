@@ -28,6 +28,10 @@ Your profiles, settings, statistics, query logs, lists and members come from Nex
 
 How NextDNS handles your data is covered by the [NextDNS privacy policy](https://nextdns.io/privacy).
 
+### Site icons
+
+Next to domains, the app shows the site's icon from NextDNS's own icon service (`favicons.nextdns.io`), the same one the NextDNS website uses. The request names only the domain. It carries no API key, account or profile, and it never goes to the site itself or to anyone else. Icons are cached on the phone for up to a week and deleted with the app's cache.
+
 ### Settings stored on your phone
 
 The app stores its own settings on your phone, such as which account and profile you last used, app lock options and whether crash reports are on. They never leave the phone. Android device backups are turned off for the app.
@@ -53,6 +57,7 @@ The app itself connects only to these hosts.
 | Host | When | What is sent |
 | --- | --- | --- |
 | `api.nextdns.io`, `ipv4.api.nextdns.io` | Whenever you use the app | Your API key and the requests for the screen you're on |
+| `favicons.nextdns.io` | When a screen lists domains (logs, lists, top domains) | The domain whose icon is shown, with no key or account details |
 | `link-ip.nextdns.io` | Only when you tap **Link this network's IP** | Your profile's linked IP token |
 | Sentry | Only after a crash, if crash reports are on | The report described above |
 

@@ -446,7 +446,7 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
             }
         }
     }) { rows ->
-        BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true) }, color, count)
+        BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, color, count)
     }
 }
 
@@ -521,7 +521,7 @@ private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count
                 is Section.Ready -> if (domains.value.isEmpty()) {
                     Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, mono = true) }, AppTheme.status.blocked.color, count)
+                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, AppTheme.status.blocked.color, count)
                 }
             }
         }

@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.design.favicon.DomainIcon
 import com.doubleangels.nextdnsmanagement.core.analytics.Section
 import com.doubleangels.nextdnsmanagement.core.api.ListEntry
 import com.doubleangels.nextdnsmanagement.core.api.ListKind
@@ -273,6 +274,7 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
     val shownDomain = displayDomain(entry.domain)
     val row = @Composable { modifier: Modifier ->
         ListItem(
+            leadingContent = { DomainIcon(entry.domain) },
             supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
             trailingContent = {
                 if (canEdit) {

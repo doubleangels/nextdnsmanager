@@ -19,6 +19,7 @@ Dependencies point one way. `:app` depends on `:platform` and `:core`, and `:pla
 
 | Package | What it holds |
 | --- | --- |
+| `favicon` | `FaviconUrl`, the URL format of NextDNS's icon service. |
 | `net` | `ApiClient` on OkHttp. No cache, no redirects, bounded response sizes, and an interceptor that adds `X-Api-Key` only for the NextDNS API hosts. |
 | `api` | DTOs and typed calls for every NextDNS endpoint the app uses, and the catalogs (blocklists, services, TLDs and so on). |
 | `error` | `AppError`, the sealed type every failure maps to, and `ApiResult`. |
@@ -40,7 +41,7 @@ Dependencies point one way. `:app` depends on `:platform` and `:core`, and `:pla
 
 ### `:app`
 
-One package per area: `overview`, `logs`, `lists`, `profile` (setup, security, privacy, parental control and settings), `accounts`, `onboarding`, `share`, `shell` (navigation, lock screen and App settings), `widget`, `shortcuts`, `diagnostics` and `design` (theme and shared components).
+One package per area: `overview`, `logs`, `lists`, `profile` (setup, security, privacy, parental control and settings), `accounts`, `onboarding`, `share`, `shell` (navigation, lock screen and App settings), `widget`, `shortcuts`, `diagnostics` and `design` (theme, shared components and the favicon loader, which has its own HTTP client without the API key).
 
 `AppGraph` is the hand-written dependency graph. It is created once in `NextDnsApplication` and passed to view models. There is no DI framework.
 
