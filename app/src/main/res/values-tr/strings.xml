@@ -503,6 +503,10 @@
     <string name="backup_not_backup">Bu dosya bu uygulamanın bir profil yedeği değil.</string>
     <string name="backup_newer">Bu yedek uygulamanın daha yeni bir sürümünden. Geri yüklemek için uygulamayı güncelleyin.</string>
     <string name="whats_new">Yenilikler</string>
+    <string name="about_source_code">Kaynak kodu</string>
+    <string name="about_report_issue">Sorun bildir</string>
+    <string name="about_report_translation">Hatalı çeviriyi bildir</string>
+    <string name="about_donate">Bağış yap</string>
     <string name="whats_new_title">%1$s sürümündeki yenilikler</string>
     <string-array name="whats_new_items">
         <item>Telefonlara, tabletlere ve katlanabilir cihazlara uyan bir düzenle baştan yapıldı.</item>

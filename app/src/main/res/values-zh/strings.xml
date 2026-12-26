@@ -500,6 +500,10 @@
     <string name="backup_not_backup">该文件不是此应用的配置备份。</string>
     <string name="backup_newer">该备份来自更新版本的应用。请更新应用后再恢复。</string>
     <string name="whats_new">新功能</string>
+    <string name="about_source_code">源代码</string>
+    <string name="about_report_issue">报告问题</string>
+    <string name="about_report_translation">报告翻译错误</string>
+    <string name="about_donate">捐赠</string>
     <string name="whats_new_title">%1$s 新功能</string>
     <string-array name="whats_new_items">
         <item>完全重建，布局适配手机、平板和折叠屏设备。</item>

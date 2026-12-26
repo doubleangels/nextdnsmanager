@@ -506,6 +506,10 @@
     <string name="backup_not_backup">Quel file non è un backup di profilo di questa app.</string>
     <string name="backup_newer">Quel backup proviene da una versione più recente dell\'app. Aggiorna l\'app per ripristinarlo.</string>
     <string name="whats_new">Novità</string>
+    <string name="about_source_code">Codice sorgente</string>
+    <string name="about_report_issue">Segnala un problema</string>
+    <string name="about_report_translation">Segnala una traduzione errata</string>
+    <string name="about_donate">Fai una donazione</string>
     <string name="whats_new_title">Novità della versione %1$s</string>
     <string-array name="whats_new_items">
         <item>Ricostruita da zero, con un layout adatto a telefoni, tablet e pieghevoli.</item>

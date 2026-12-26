@@ -555,6 +555,10 @@
     <string name="backup_not_backup">That file is not a profile backup from this app.</string>
     <string name="backup_newer">That backup comes from a newer version of the app. Update the app to restore it.</string>
     <string name="whats_new">What\'s new</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_report_issue">Report a problem</string>
+    <string name="about_report_translation">Report a wrong translation</string>
+    <string name="about_donate">Donate</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
     <string-array name="whats_new_items">
         <item>Rebuilt from scratch, with a layout that fits phones, tablets and foldables.</item>

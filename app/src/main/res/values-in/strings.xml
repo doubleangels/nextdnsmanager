@@ -500,6 +500,10 @@
     <string name="backup_not_backup">File itu bukan cadangan profil dari aplikasi ini.</string>
     <string name="backup_newer">Cadangan itu berasal dari versi aplikasi yang lebih baru. Perbarui aplikasi untuk memulihkannya.</string>
     <string name="whats_new">Yang baru</string>
+    <string name="about_source_code">Kode sumber</string>
+    <string name="about_report_issue">Laporkan masalah</string>
+    <string name="about_report_translation">Laporkan terjemahan yang salah</string>
+    <string name="about_donate">Donasi</string>
     <string name="whats_new_title">Yang baru di %1$s</string>
     <string-array name="whats_new_items">
         <item>Dibangun ulang dari awal, dengan tata letak yang pas untuk ponsel, tablet, dan perangkat lipat.</item>

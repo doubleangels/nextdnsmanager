@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -107,6 +109,17 @@ fun AppSettingsScreen(
         ListItem(
             modifier = Modifier.clickable { dialog = SettingsDialog.WhatsNew },
         ) { Text(stringResource(R.string.whats_new)) }
+        LinkRow(R.string.logs_privacy_policy, R.string.privacy_policy_url)
+        LinkRow(R.string.about_source_code, R.string.github_url)
+        LinkRow(R.string.about_report_issue, R.string.github_issues_url)
+        LinkRow(R.string.about_report_translation, R.string.tally_incorrect_translation_url)
+        LinkRow(R.string.about_donate, R.string.donation_url)
+        Text(
+            stringResource(R.string.disclaimer),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+        )
     }
 
     when (dialog) {
@@ -183,4 +196,14 @@ private fun <T> ChoiceDialog(
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Opens a fixed https link of the project in the browser. */
+@Composable
+private fun LinkRow(@StringRes label: Int, @StringRes url: Int) {
+    val uri = LocalUriHandler.current
+    val target = stringResource(url)
+    ListItem(
+        modifier = Modifier.clickable(role = Role.Button) { uri.openUri(target) },
+    ) { Text(stringResource(label)) }
 }

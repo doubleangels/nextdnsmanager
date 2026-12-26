@@ -433,7 +433,7 @@ The production app is the WebView version. Its users have never entered an API k
 
 - 14 locales and hundreds of new strings. The existing Tally "incorrect translation" form stays. Weblate (free hosting for libre projects) is recommended for the new string volume.
 - String freeze at the start of beta. Translators get four weeks before release.
-- `check-strings.py` runs in CI. `MissingTranslation` becomes an error for release builds, with English fallback allowed only for strings added after the freeze.
+- Lint fails every build on a missing translation (`MissingTranslation`), extra keys, mismatched placeholders and missing plurals. Strings added after the freeze need a translation round before release.
 
 ### 10.4 CI and automation
 
@@ -824,7 +824,7 @@ Notes from M23:
 - All 13 locales (de, es, fi, fr, in, it, ja, nl, pl, pt, sv, tr, zh) now translate every string, including all plural quantities each language needs. The 12 legacy human translations were kept as they were.
 - Style per locale: formal Sie (de), vous (fr), Anda (in) and polite forms (ja, tr), informal tú (es), tu (it), je (nl), du (sv) and the informal imperative (fi, pl). Portuguese is European. Chinese is Simplified. Cache Boost and CNAME Flattening stay in English, as on my.nextdns.io.
 - These translations are machine assisted. They were checked against a glossary, and lint validates placeholders and plurals, but a native speaker has not read them. Before release they go to Weblate or the Tally form for review, and anything a reviewer flags is fixed before M26.
-- `app/lint.xml` is gone, so `MissingTranslation` is an error in every build. A separate `check-strings.py` was not written because lint already fails on what it would check: `MissingTranslation`, `ExtraTranslation`, `StringFormatMatches`, `StringFormatCount`, `MissingQuantity` and `Typos`.
+- `app/lint.xml` is gone, so `MissingTranslation` is an error in every build. The old `check-strings.py` was deleted. CI never ran it, it counted untranslatable strings as missing, and lint already fails on what it checked: `MissingTranslation`, `ExtraTranslation`, `StringFormatMatches`, `StringFormatCount`, `MissingQuantity` and `Typos`.
 - Screenshot tests render Security and Settings in German and Setup in Finnish, the two locales with the longest words. Nothing clips.
 
 ### Stage 8. Launch and follow-up

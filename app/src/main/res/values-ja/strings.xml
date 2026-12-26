@@ -500,6 +500,10 @@
     <string name="backup_not_backup">このファイルは、このアプリのプロファイルのバックアップではありません。</string>
     <string name="backup_newer">このバックアップは新しいバージョンのアプリで作成されています。復元するにはアプリを更新してください。</string>
     <string name="whats_new">新機能</string>
+    <string name="about_source_code">ソースコード</string>
+    <string name="about_report_issue">問題を報告</string>
+    <string name="about_report_translation">翻訳の誤りを報告</string>
+    <string name="about_donate">寄付する</string>
     <string name="whats_new_title">%1$sの新機能</string>
     <string-array name="whats_new_items">
         <item>一から作り直し、スマートフォン、タブレット、折りたたみ端末に合うレイアウトになりました。</item>

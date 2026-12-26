@@ -506,6 +506,10 @@
     <string name="backup_not_backup">Esse ficheiro não é uma cópia de segurança de perfil desta aplicação.</string>
     <string name="backup_newer">Essa cópia de segurança vem de uma versão mais recente da aplicação. Atualize a aplicação para a restaurar.</string>
     <string name="whats_new">Novidades</string>
+    <string name="about_source_code">Código-fonte</string>
+    <string name="about_report_issue">Comunicar um problema</string>
+    <string name="about_report_translation">Comunicar uma tradução errada</string>
+    <string name="about_donate">Fazer um donativo</string>
     <string name="whats_new_title">Novidades da versão %1$s</string>
     <string-array name="whats_new_items">
         <item>Reconstruída de raiz, com um esquema que se adapta a telemóveis, tablets e dobráveis.</item>

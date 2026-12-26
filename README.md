@@ -1,275 +1,216 @@
 <p align="center">
   <img src="https://img.shields.io/github/release/doubleangels/NextDNSManager.svg?logo=github&label=GitHub%20Build&style=for-the-badge" alt="GitHub Build">
-  <img src="https://img.shields.io/f-droid/v/com.doubleangels.nextdnsmanagement.svg?logo=F-Droid&label=F-Droid%20Build&style=for-the-badge" alt="F-Droid Build">
-  <img src="https://img.shields.io/github/actions/workflow/status/doubleangels/nextdnsmanager/.github/workflows/deploy.yml?label=Deployment%20Pipeline&style=for-the-badge" alt="Main Deployment">
   <img src="https://img.shields.io/github/actions/workflow/status/doubleangels/nextdnsmanager/.github/workflows/ci.yml?label=CI&style=for-the-badge" alt="CI">
-  <img src="https://img.shields.io/librariesio/github/doubleangels/nextdnsmanager?label=Dependencies&style=for-the-badge" alt="Dependencies">
   <img src="https://img.shields.io/github/issues/doubleangels/nextdnsmanager?label=GitHub%20Issues&style=for-the-badge" alt="GitHub Issues">
-  <img src="https://img.shields.io/github/issues-pr/doubleangels/nextdnsmanager?label=GitHub%20Pull%20Requests&style=for-the-badge" alt="GitHub Pull Requests">
 </p>
 
 <p align="center">
-  <img src="icons/web/icon-192.png" alt="NextDNS Manager Icon" width="96">
+  <img src="icons/web/icon-192.png" alt="NextDNS Manager icon" width="96">
   <br>
   <a href="https://play.google.com/store/apps/details?id=com.doubleangels.nextdnsmanagement">
     <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="48">
   </a>
-  <a href="https://f-droid.org/en/packages/com.doubleangels.nextdnsmanagement">
-    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48">
-  </a>
 </p>
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Screenshot of NextDNS Manager" width="250">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Overview screen of NextDNS Manager" width="250">
 </p>
 
 # NextDNS Manager
 
-NextDNS Manager is an Android application that simplifies managing your [NextDNS](https://nextdns.io) configuration. NextDNS is a cloud-based DNS filter and firewall designed to protect your home, family, and online privacy. With NextDNS Manager, you can effortlessly control your NextDNS settings to ensure a safer and more secure digital experience.
+NextDNS Manager is an Android app for managing [NextDNS](https://nextdns.io), the cloud DNS filter and firewall. It is a native app built on the NextDNS API. You see your statistics and query logs and change your settings without opening the website.
 
-**Compatible with any Android device running Android 12L or later.**
+It runs on Android 13 or later.
 
-> **Note:** NextDNS Manager is a completely open-source project and is not officially affiliated with NextDNS.
+> NextDNS Manager is open source and is **not** affiliated with NextDNS.
 
----
-
-## Table of Contents
+## Contents
 
 - [Features](#features)
 - [Installation](#installation)
-
-  - [Which installation method should I use?](#which-installation-method-should-i-use)
-  - [Google Play Store](#google-play-store)
-  - [F-Droid Installation](#f-droid-installation)
-  - [Manual Installation](#manual-installation)
-
 - [FAQ](#faq)
-
-  - [Are you associated with NextDNS? Is this an official app?](#are-you-associated-with-nextdns-is-this-an-official-app)
-  - [What happened to the official NextDNS app?](#what-happened-to-the-official-nextdns-app)
-  - [What features won't be able to be added to this app since it's not official?](#what-features-wont-be-able-to-be-added-to-this-app-since-its-not-official)
-  - [Is this app secure? Can you access my account or view my DNS queries?](#is-this-app-secure-can-you-access-my-account-or-view-my-dns-queries)
-  - [What is Sentry, and is it tracking me?](#what-is-sentry-and-is-it-tracking-me)
-  - [I am new to using NextDNS and I don't understand how to use it, can you teach me?](#i-am-new-to-using-nextdns-and-i-dont-understand-how-to-use-it-can-you-teach-me)
-  - [Why does my update fail?](#update-failed)
-  - [I have multiple versions of NextDNS Manager on my phone after the 5.5.0 update!](#multiple-versions)
-  - [Why doesn't the app support Android versions before 12L?](#supported-android-versions)
-  - [Will you bring back support for older Android versions?](#add-supported-android-versions)
-  - [What is FCM, and why is it disabled in F-Droid builds?](#fcm)
-  - [I've read all of this and still have a question, what now?](#ive-read-all-of-this-and-still-have-a-question-what-now)
-
-- [Reporting Issues & Feedback](#reporting-issues--feedback)
+- [Reporting issues](#reporting-issues)
 - [Contributing](#contributing)
-- [Security Policy](#security-policy)
-- [Privacy & Terms](#privacy--terms)
+- [Security](#security)
+- [Privacy and terms](#privacy-and-terms)
 - [Donations](#donations)
 - [License](#license)
 
----
-
 ## Features
 
-- **Intuitive Interface:**  
-  Enjoy a user-friendly experience enhanced with dark mode, dynamic/themed icons, and support for 14 languages.
-
-- **Comprehensive Configuration Management:**  
-  Easily manage your NextDNS settings including filtering modes, blocklists, and whitelists.
-
-- **Real-Time Statistics:**  
-  Monitor DNS queries, blocked requests, and security events as they happen.
-
-- **Enhanced Security and Privacy:**  
-  Benefit from NextDNS' robust filtering capabilities to safeguard your online activities.
-
-- **Multiple Installation Options:**  
-  Download and install NextDNS Manager via the Google Play Store, F-Droid, or directly from GitHub.
-
----
+- **Overview.** Queries over time, top domains, block reasons, devices, protocols, query types, destination countries and Big Tech traffic, for any date range and device. Every chart can be read as a table.
+- **Logs.** Live or paged query logs with search, status filters, tracker details and CSV download. Block or allow a domain straight from a log entry.
+- **Lists.** Denylist and allowlist with search, undo and validation of every domain.
+- **Security, privacy and parental control.** Every NextDNS protection, blocklists, native tracking protection, blocked TLDs, apps, categories and recreation time.
+- **Setup.** Shows whether Private DNS on this phone uses your profile and works, with the hostname, endpoints, linked IP and DDNS.
+- **Settings.** Logs and retention, block page, performance, rewrites, sharing, and duplicating, creating, backing up, restoring and deleting profiles.
+- **Several accounts.** Add any number of NextDNS accounts, each with its own API key, and switch from the top bar.
+- **Home screen extras.** A profile widget, a Private DNS settings widget and shortcuts to any screen of any profile.
+- **Share to block.** Share a link from any app to block or allow its domain.
+- **Private by design.** API keys are encrypted with a hardware-backed key. App lock uses your fingerprint, face or screen lock. Crash reports are off by default.
+- Material You, dark theme, tablet and foldable layouts, TalkBack support, large fonts and 14 languages.
 
 ## Installation
 
-### Which installation method should I use?
+- **Google Play.** [Get it on Google Play](https://play.google.com/store/apps/details?id=com.doubleangels.nextdnsmanagement). Updates install automatically.
+- **GitHub.** Download `app-release.apk` from the [releases page](https://github.com/doubleangels/NextDNSManager/releases).
 
-Your choice depends on your privacy preferences and how frequently you want to receive updates:
+There is one build. It contains no Google services, so it also works on de-Googled phones.
 
-- **Google Play Store:** Best for users who prefer automatic updates and seamless access to new features.
-- **Manual APK Sideload:** Ideal for those who cannot use Google Play or prefer full control over updates.
-- **F-Droid:** Suitable for users who prioritize open-source purity, though updates may take longer to become available.
-
-> **Important Notes:**
->
-> - F-Droid builds **do not** support FCM (push notifications).
-> - FCM is enabled in Google Play builds for update and issue notifications.
-> - Versions **before 5.5.0** do not support push notifications.
-
-### Update Availability Comparison
-
-| Method             | Update Availability |
-| ------------------ | ------------------- |
-| **Google Play**    | Within minutes      |
-| **Sideloaded APK** | Within minutes      |
-| **F-Droid**        | Up to 14 days       |
-
-_F-Droid updates take longer because each release is manually signed in a secure, air-gapped environment._
-
-### Google Play Store
-
-Download NextDNS Manager from the [Google Play Store](https://play.google.com/store/apps/details?id=com.doubleangels.nextdnsmanagement).
-
-### F-Droid Installation
-
-Get NextDNS Manager on F-Droid from the [official page](https://f-droid.org/en/packages/com.doubleangels.nextdnsmanagement).
-
-### Manual Installation
-
-Download the latest APK directly from the [GitHub Releases page](https://github.com/doubleangels/NextDNSManager/releases).
-
-Each release includes two APK files:
-
-| GitHub APK | Use when |
-| ---------- | -------- |
-| `app-release.apk` | You want the GMS build (same as Google Play; includes FCM) |
-| `app-release-foss.apk` | You use a de-Googled device or prefer the F-Droid-style build (no FCM) |
-
----
+> **F-Droid users.** F-Droid stops at the last version of the old app. F-Droid signs apps with its own key, so Android won't update an F-Droid install from Play or GitHub. Uninstall the F-Droid version, then install from Play or GitHub. You only need your API key again. See [Moving from F-Droid](#move-from-fdroid).
 
 ## FAQ
 
-Please read this list completely **before** you open an issue or your issue may be closed.
+Please read this list **before** opening an issue.
+
+- [Are you associated with NextDNS? Is this an official app?](#are-you-associated-with-nextdns-is-this-an-official-app)
+- [Why does the app need an API key?](#api-key)
+- [Where do I find my API key?](#find-api-key)
+- [Is my API key safe? Can you see my account or my queries?](#is-this-app-secure-can-you-access-my-account-or-view-my-dns-queries)
+- [How do I set up NextDNS on this phone?](#private-dns-setup)
+- [Why can't the app turn NextDNS on or off?](#private-dns-switch)
+- [Can I manage several NextDNS accounts?](#multiple-accounts)
+- [Why do account and billing settings open the website?](#account-website)
+- [What can't the app do?](#what-features-wont-be-able-to-be-added-to-this-app-since-its-not-official)
+- [Why did F-Droid support end?](#fdroid)
+- [How do I move from F-Droid?](#move-from-fdroid)
+- [What is Sentry, and is it tracking me?](#what-is-sentry-and-is-it-tracking-me)
+- [Why does the widget show "Profile 1" instead of names?](#widget-names)
+- [Why does my update fail?](#update-failed)
+- [Why doesn't the app support Android 12L and older?](#supported-android-versions)
+- [I'm new to NextDNS. Can you help me?](#i-am-new-to-using-nextdns-and-i-dont-understand-how-to-use-it-can-you-teach-me)
+- [I still have a question.](#ive-read-all-of-this-and-still-have-a-question-what-now)
 
 ### <a id="are-you-associated-with-nextdns-is-this-an-official-app"></a>Are you associated with NextDNS? Is this an official app?
 
-No, this is **not** an official app and I have no ties at all to NextDNS. Unfortunately, this means that the addition of certain features won't be possible. Read more about this below.
+No. This is not an official app and I have no ties to NextDNS. The app uses the public NextDNS API, the same one the NextDNS dashboard uses.
 
-### <a id="what-happened-to-the-official-nextdns-app"></a>What happened to the official NextDNS app?
+### <a id="api-key"></a>Why does the app need an API key?
 
-The official app appears to have been taken down. On Google Play, there are a number of reasons why an app may be removed or "unlisted", including violation of Google Play policies, requests from the developers themselves, or other reasons. Since I'm not affiliated with the developers, I'm not sure why this has happened or if/when the official app will return.
+Older versions showed the NextDNS website inside the app, so you signed in with your password. The app now talks to the NextDNS API directly. That is faster, works like a real Android app and never sees your password. The API accepts an API key instead of a password, so the app asks for it once per account.
 
-### <a id="what-features-wont-be-able-to-be-added-to-this-app-since-its-not-official"></a>What features won't be able to be added to this app since it's not official?
+### <a id="find-api-key"></a>Where do I find my API key?
 
-Unless NextDNS/Android make major changes, there are a few features that won't be able to be added. These include:
+Sign in at [my.nextdns.io](https://my.nextdns.io), open **Account** and scroll to the **API** section at the bottom. Copy the key and paste it into the app.
 
-- Toggle on/off of NextDNS protection, through quick toggles and other means. This is a limitation of Android.
-- Connecting through a VPN to NextDNS as was available in the official app. Since I don't have access to official infastructure, there is no VPN server available to facilitate a connection to.
-- Changes (additions, removals, edits) to block lists or any of the parental control features.
-- Addition of [NXEnhanced](https://github.com/hjk789/NXEnhanced)-like features. The developer of NXEnhanced has ceased development of his project after attempting to work with NextDNS and recieving no response.
-- Changes (additions, removals, edits) of NextDNS payment methods.
-- Changing of core features or functionality of NextDNS.
+### <a id="is-this-app-secure-can-you-access-my-account-or-view-my-dns-queries"></a>Is my API key safe? Can you see my account or my queries?
 
-### <a id="is-this-app-secure-can-you-access-my-account-or-view-my-dns-queries"></a>Is this app secure? Can you access my account or view my DNS queries?
+The app has no server. Your API key and your data go only between your phone and NextDNS.
 
-This is one of the benefits of open source! Anyone can look at all the code and verify for themselves that nothing nafarious is occuring with your data. NextDNS Manager has no access to your account and simply is a way to access the official dashboard on the go. You can think of the app as a very simplified web browser within an app that will only display NextDNS related sites. No information about the app (or your account) leaves your device.
+- The key is encrypted with an AES-256 key held in your phone's secure hardware. It never leaves the phone except to `api.nextdns.io`, and the app attaches it to no other host.
+- Logs and statistics are held in memory and are never written to disk, except when you download logs to a file yourself.
+- With app lock on, the app asks for your fingerprint, face or screen lock when it opens and again before deleting a profile, clearing logs, changing the log location or signing out.
+- The code is open, so anyone can check this. [SECURITY.md](SECURITY.md) has the full model.
+
+An API key gives full control of your NextDNS account. If you think it leaked, create a new one on my.nextdns.io and replace it in **Manage accounts**.
+
+### <a id="private-dns-setup"></a>How do I set up NextDNS on this phone?
+
+Open **Profile**, then **Setup**. The top card says whether Private DNS on this phone uses the selected profile and works.
+
+1. Optionally type a device name, so the phone has its own name in your logs.
+2. Tap **Copy hostname**, then **Open settings**.
+3. In Android's settings, open **Network & internet**, then **Private DNS**, choose **Private DNS provider hostname** and paste.
+
+The menu names vary between phone makers. The profile widget does the same in one tap.
+
+### <a id="private-dns-switch"></a>Why can't the app turn NextDNS on or off?
+
+Android lets only system apps change Private DNS. Doing it anyway would need a permission granted over USB with a computer, which most people can't use and which would let the app change system settings it has no business touching. So the app reads the Private DNS status, copies the hostname for you and opens the right settings page. There is no quick settings tile for the same reason.
+
+### <a id="multiple-accounts"></a>Can I manage several NextDNS accounts?
+
+Yes. Open the account menu in the top bar and choose **Add account**, then paste that account's API key. Switch accounts from the same menu. Each account keeps its own key and its own profiles, and nothing is shared between them.
+
+NextDNS can still see that the same phone and IP address manage these accounts. The app doesn't try to hide that.
+
+### <a id="account-website"></a>Why do account and billing settings open the website?
+
+The NextDNS API doesn't cover the account itself. Email, password, two-factor authentication, billing and API keys can only be changed on [my.nextdns.io/account](https://my.nextdns.io/account), so the app opens that page in your browser.
+
+### <a id="what-features-wont-be-able-to-be-added-to-this-app-since-its-not-official"></a>What can't the app do?
+
+- Turn NextDNS on or off, from the app or a quick settings tile. Android allows this only for system apps. See [above](#private-dns-switch).
+- Connect through a NextDNS VPN like the old official app did. That needs NextDNS servers this app has no access to.
+- Change account, payment or API key settings. The API doesn't offer them.
+- Change how NextDNS itself works, or add features the API doesn't have.
+
+### <a id="fdroid"></a>Why did F-Droid support end?
+
+F-Droid builds lagged Play and GitHub by up to two weeks, because F-Droid builds and signs every release itself. The app now has a single build with no Google services, published on Play and GitHub. A third channel with its own signing key made updates fail for many people (see [Why does my update fail?](#update-failed)) and doubled the release work.
+
+### <a id="move-from-fdroid"></a>How do I move from F-Droid?
+
+1. Note which NextDNS accounts you use, and have their API keys ready.
+2. Uninstall NextDNS Manager.
+3. Install it from [Google Play](https://play.google.com/store/apps/details?id=com.doubleangels.nextdnsmanagement) or [GitHub](https://github.com/doubleangels/NextDNSManager/releases).
+4. Paste your API key.
+
+Your NextDNS settings live on NextDNS, so you lose nothing. Turn app lock on again in App settings if you used it.
 
 ### <a id="what-is-sentry-and-is-it-tracking-me"></a>What is Sentry, and is it tracking me?
 
-No. [Sentry](https://github.com/getsentry/sentry) is a service for developers that gathers information about app crashes, bugs, and other errors and provides them to the developer. This information may contain information about your device (phone type, Android version, etc), about the app (app version, where in the app bugs are occurring, etc), and about the bugs themselves (crash data, stack traces, exceptions, etc). No personal information is collected about you, and nobody other than the maintainer of this project has access to the Sentry error data collected. Furthermore, this is an entirely opt-in option. As of version 5.0.0, there is a toggle in the settings to enable/disable Sentry within your app, and domains to whitelist/blacklist Sentry in your NextDNS configuration are provided. If you choose to disable Sentry, it is not initialized at all. If you choose to enable Sentry, thank you! Your bug and error data helps me push out bug fixes and improvements faster and more reliably.
+No. [Sentry](https://sentry.io) receives crash reports, and only if you turn on **Send crash reports** in App settings. It is off by default.
 
-If you're wondering about Sentry, [check this](https://github.com/doubleangels/nextdnsmanager/issues/445). Sentry is completely opt-in (both via a manual toggle and DNS whitelisting) and only collects anonymized data to help diagnose issues. The information I receive includes:
+When the app crashes with reports on, it sends the type of error, its message and the stack trace, along with the app version. API keys, profile names, domains and IP addresses are removed from the message before it leaves the phone. Nothing about your device, your settings or what you were doing is sent. There is no analytics and no tracking.
 
-- **Device model and type**
-- **Operating system version**
-- **App version and build flavor**
-- **Battery life, memory usage, and storage status when an error occurs**
-- **Connection type (Wi-Fi/cellular) and VPN status at the time of an error** (No IP addresses are collected or logged)
-- **App settings you have enabled** (dark mode, app lock, etc.)
-- **Detailed crash reports and error logs**
-- **Performance metrics for specific code sections**
+For a bug report without Sentry, use **Share diagnostics** in App settings. It creates a text summary of the app, device and connection with no keys, names or domains, and you choose where to share it.
 
-This data is solely used to improve app stability by fixing bugs and errors. It remains anonymous, isn't shared with anyone else, and is not used for analytics.
+### <a id="widget-names"></a>Why does the widget show "Profile 1" instead of names?
 
-### <a id="i-am-new-to-using-nextdns-and-i-dont-understand-how-to-use-it-can-you-teach-me"></a>I am new to using NextDNS and I don't understand how to use it, can you teach me?
-
-Because NextDNS support and communication from the developers is lacking, I am happy to try and help any users that open an issue. For simple setup/configuration questions or specific questions about this app and its features, I will do whatever I can to help users get to a point where their configuration is working.
-
-I also recommend the r/nextdns community on Reddit, there are many knowledgeable people who can help as well.
+With app lock on, the widget hides profile names, because anyone can see your home screen. To show names anyway, turn on **Show profile names on the widget** in App settings.
 
 ### <a id="update-failed"></a>Why does my update fail?
 
-Android only allows in-place app updates when the new APK is signed with the **same certificate** as the version already installed. NextDNS Manager is distributed through several channels, and each channel uses a different signing key:
+Android only updates an app when the new version is signed with the same key as the installed one. Each source signs differently.
 
-| Install / update source | Signing key |
-| ----------------------- | ----------- |
-| [GitHub Releases](https://github.com/doubleangels/NextDNSManager/releases) (`app-release.apk`, `app-release-foss.apk`) | Maintainer upload key |
-| [F-Droid](https://f-droid.org/en/packages/com.doubleangels.nextdnsmanagement) | F-Droid project key |
+| Source | Signing key |
+| --- | --- |
 | [Google Play](https://play.google.com/store/apps/details?id=com.doubleangels.nextdnsmanagement) | Google Play App Signing key |
-| Third-party stores (e.g. APKPure) | Usually the Play-signed APK |
+| [GitHub Releases](https://github.com/doubleangels/NextDNSManager/releases) | Maintainer key |
+| F-Droid (ended) | F-Droid key |
+| Third-party stores such as APKPure | Usually the Play-signed APK |
 
-If you originally installed from **GitHub** or **F-Droid**, an update from **APKPure** or the **Play Store** will fail with "Update failed" or similar — this is expected Android behavior, not an app bug.
+Update from the source you installed from. If you're not sure, uninstall and install fresh from Play or GitHub, then paste your API key again.
 
-**How to fix it:**
+### <a id="supported-android-versions"></a>Why doesn't the app support Android 12L and older?
 
-1. **Update from the same source you installed from:**
-   - F-Droid install → update via F-Droid only
-   - GitHub install → download the matching APK from [GitHub Releases](https://github.com/doubleangels/NextDNSManager/releases) (`app-release.apk` for GMS, `app-release-foss.apk` for de-Googled/FOSS)
-   - Play Store install → update via Play Store (or a mirror that hosts the Play-signed build)
-2. **If you are unsure which source you used**, or you mixed sources over time: uninstall the app, then install fresh from your chosen channel. You may need to sign in to NextDNS again afterward.
-3. **If you see duplicate app icons**, you may have legacy package names from a brief 5.5.0 release window — see [this issue](https://github.com/doubleangels/nextdnsmanager/issues/430).
+The app relies on Android 13 for per-app language, hiding its content from the recent apps screen and the newer permission model. Phones on Android 12L and older keep the last version of the old app, which still works but gets no updates.
 
-### <a id="multiple-versions"></a>I have multiple versions of NextDNS Manager on my phone after the 5.5.0 update
+### <a id="i-am-new-to-using-nextdns-and-i-dont-understand-how-to-use-it-can-you-teach-me"></a>I'm new to NextDNS. Can you help me?
 
-If you see multiple versions of the app on your device after updating to 5.5.0 and have questions, [check this](https://github.com/doubleangels/nextdnsmanager/issues/430).
+Happily. Open an issue for setup or configuration questions and I'll help where I can. The r/nextdns community on Reddit is also very helpful.
 
-### <a id="supported-android-versions"></a>Why doesn't the app support Android versions before 12L?
+### <a id="ive-read-all-of-this-and-still-have-a-question-what-now"></a>I still have a question.
 
-Android apps rely on API calls to interact with the operating system. Each new Android release introduces additional capabilities, which the app takes advantage of to enhance functionality, privacy, and security. Older Android versions lack support for these improvements, making them incompatible with the app's implementation.
+Open an [issue](https://github.com/doubleangels/NextDNSManager/issues).
 
-### <a id="add-supported-android-versions"></a>Will you bring back support for older android versions?
+## Reporting issues
 
-No. The app is moving forward, not backward.
+1. Check the [FAQ](#faq).
+2. Open a [GitHub issue](https://github.com/doubleangels/NextDNSManager/issues/new/choose). **Share diagnostics** in App settings gives a summary you can paste.
 
-### <a id="fcm"></a>What is FCM, and why is it disabled in F-Droid builds?
+Wrong translations can be reported in the app under **App settings**.
 
-FCM (Firebase Cloud Messaging) is used for push notifications. Currently, it is only utilized to send updates, important information, and known error/fix notifications from me, though it may be expanded in the future.
-
-This feature is removed from F-Droid builds because it relies on Google's services, which are not permitted in F-Droid apps. **If you have de-Googled your device, the standard Google Play version may not function correctly. In that case, try using the `foss` build from the latest GitHub release or the F-Droid version.**
-
-### <a id="ive-read-all-of-this-and-still-have-a-question-what-now"></a>I've read all of this and still have a question, what now?
-
-Please open an [issue](https://github.com/doubleangels/NextDNSManager/issues).
-
----
-
-## Reporting Issues & Feedback
-
-If you encounter any issues or have suggestions to enhance NextDNS Manager, please take the following steps:
-
-1. Check the [FAQ](#faq) section above for common questions.
-2. Open a new [GitHub Issue](https://github.com/doubleangels/NextDNSManager/issues/new/choose) with a detailed description.
-
-_Please note that contributions and responses may take time as this project is maintained in my free time._
-
----
+This project is maintained in my free time, so replies may take a while.
 
 ## Contributing
 
-Interested in contributing? Please review the [Contributing Guidelines](CONTRIBUTING.md) to learn how you can help improve NextDNS Manager.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The [architecture overview](docs/ARCHITECTURE.md) and the [decision records](docs/adr/README.md) explain how the app is built and why.
 
----
+## Security
 
-## Security Policy
+See [SECURITY.md](SECURITY.md) for the security model and how to report a vulnerability privately.
 
-Learn about my [Security Policy](SECURITY.md) for reporting vulnerabilities and keeping your data safe.
+## Privacy and terms
 
----
-
-## Privacy & Terms
-
-- [Privacy Policy](https://doubleangels.github.io/privacypolicy/nextdns.html)
-- [Terms and Conditions](https://doubleangels.github.io/privacypolicy/nextdns_terms.html)
-
----
+- [Privacy policy](https://doubleangels.github.io/privacypolicy/nextdns.html)
+- [Terms and conditions](https://doubleangels.github.io/privacypolicy/nextdns_terms.html)
 
 ## Donations
 
-Donations are completely optional but always appreciated.  
-[Donate Here](https://donate.stripe.com/4gw8yhbvH0mg6SQ7ss)
-
----
+Donations are optional and always appreciated. [Donate here](https://donate.stripe.com/4gw8yhbvH0mg6SQ7ss).
 
 ## License
 
-NextDNS Manager is released under the [GPLv3 License](LICENSE).
-
----
-
-I hope you enjoy using NextDNS Manager. Happy managing!
+NextDNS Manager is released under the [GPLv3 license](LICENSE).

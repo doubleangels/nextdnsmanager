@@ -503,6 +503,10 @@
     <string name="backup_not_backup">Den filen är inte en profilsäkerhetskopia från den här appen.</string>
     <string name="backup_newer">Säkerhetskopian kommer från en nyare version av appen. Uppdatera appen för att återställa den.</string>
     <string name="whats_new">Nyheter</string>
+    <string name="about_source_code">Källkod</string>
+    <string name="about_report_issue">Rapportera ett problem</string>
+    <string name="about_report_translation">Rapportera en felaktig översättning</string>
+    <string name="about_donate">Donera</string>
     <string name="whats_new_title">Nyheter i %1$s</string>
     <string-array name="whats_new_items">
         <item>Helt ombyggd, med en layout som passar telefoner, surfplattor och vikbara enheter.</item>

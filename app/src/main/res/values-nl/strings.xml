@@ -503,6 +503,10 @@
     <string name="backup_not_backup">Dat bestand is geen profielback-up van deze app.</string>
     <string name="backup_newer">Die back-up komt van een nieuwere versie van de app. Werk de app bij om hem te herstellen.</string>
     <string name="whats_new">Wat is er nieuw</string>
+    <string name="about_source_code">Broncode</string>
+    <string name="about_report_issue">Probleem melden</string>
+    <string name="about_report_translation">Foute vertaling melden</string>
+    <string name="about_donate">Doneren</string>
     <string name="whats_new_title">Nieuw in %1$s</string>
     <string-array name="whats_new_items">
         <item>Helemaal opnieuw gebouwd, met een indeling voor telefoons, tablets en vouwbare apparaten.</item>

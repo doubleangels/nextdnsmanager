@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+<resources>
     <string name="donation_url">https://donate.stripe.com/4gw8yhbvH0mg6SQ7ss</string>
     <string name="github_issues_url">https://github.com/doubleangels/nextdnsmanager/issues</string>
     <string name="github_url">https://github.com/doubleangels/nextdnsmanager</string>
-    <string name="nextdns_privacy_policy_url">https://nextdns.io/privacy</string>
-    <string name="nextdns_user_agreement_url">https://help.nextdns.io/terms</string>
-    <string name="ping_url">https://ping.nextdns.io</string>
     <string name="privacy_policy_url">https://doubleangels.github.io/privacypolicy/nextdns.html</string>
-    <string name="tally_feedback_url">https://tally.so/r/3Nbp4b</string>
     <string name="tally_incorrect_translation_url">https://tally.so/r/3NRPvj</string>
-    <string name="versions_url">https://github.com/doubleangels/nextdnsmanager/releases</string>
 </resources>

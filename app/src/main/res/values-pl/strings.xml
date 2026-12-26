@@ -509,6 +509,10 @@
     <string name="backup_not_backup">Ten plik nie jest kopią zapasową profilu z tej aplikacji.</string>
     <string name="backup_newer">Ta kopia zapasowa pochodzi z nowszej wersji aplikacji. Zaktualizuj aplikację, aby ją przywrócić.</string>
     <string name="whats_new">Co nowego</string>
+    <string name="about_source_code">Kod źródłowy</string>
+    <string name="about_report_issue">Zgłoś problem</string>
+    <string name="about_report_translation">Zgłoś błędne tłumaczenie</string>
+    <string name="about_donate">Przekaż darowiznę</string>
     <string name="whats_new_title">Nowości w wersji %1$s</string>
     <string-array name="whats_new_items">
         <item>Zbudowana od nowa, z układem dopasowanym do telefonów, tabletów i składanych urządzeń.</item>

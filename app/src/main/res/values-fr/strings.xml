@@ -506,6 +506,10 @@
     <string name="backup_not_backup">Ce fichier n\'est pas une sauvegarde de profil de cette application.</string>
     <string name="backup_newer">Cette sauvegarde provient d\'une version plus récente de l\'application. Mettez l\'application à jour pour la restaurer.</string>
     <string name="whats_new">Nouveautés</string>
+    <string name="about_source_code">Code source</string>
+    <string name="about_report_issue">Signaler un problème</string>
+    <string name="about_report_translation">Signaler une erreur de traduction</string>
+    <string name="about_donate">Faire un don</string>
     <string name="whats_new_title">Nouveautés de la version %1$s</string>
     <string-array name="whats_new_items">
         <item>Entièrement reconstruite, avec une interface adaptée aux téléphones, tablettes et appareils pliables.</item>

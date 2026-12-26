@@ -506,6 +506,10 @@
     <string name="backup_not_backup">Ese archivo no es una copia de seguridad de perfil de esta app.</string>
     <string name="backup_newer">Esa copia de seguridad es de una versión más reciente de la app. Actualiza la app para restaurarla.</string>
     <string name="whats_new">Novedades</string>
+    <string name="about_source_code">Código fuente</string>
+    <string name="about_report_issue">Informar de un problema</string>
+    <string name="about_report_translation">Informar de una traducción incorrecta</string>
+    <string name="about_donate">Donar</string>
     <string name="whats_new_title">Novedades de %1$s</string>
     <string-array name="whats_new_items">
         <item>Rehecha desde cero, con un diseño que se adapta a teléfonos, tablets y plegables.</item>

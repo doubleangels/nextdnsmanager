@@ -503,6 +503,10 @@
     <string name="backup_not_backup">Tiedosto ei ole tämän sovelluksen profiilivarmuuskopio.</string>
     <string name="backup_newer">Varmuuskopio on sovelluksen uudemmasta versiosta. Päivitä sovellus palauttaaksesi sen.</string>
     <string name="whats_new">Uutta</string>
+    <string name="about_source_code">Lähdekoodi</string>
+    <string name="about_report_issue">Ilmoita ongelmasta</string>
+    <string name="about_report_translation">Ilmoita virheellisestä käännöksestä</string>
+    <string name="about_donate">Lahjoita</string>
     <string name="whats_new_title">Uutta versiossa %1$s</string>
     <string-array name="whats_new_items">
         <item>Rakennettu kokonaan uudelleen, ja asettelu sopii puhelimiin, tabletteihin ja taittuviin laitteisiin.</item>
