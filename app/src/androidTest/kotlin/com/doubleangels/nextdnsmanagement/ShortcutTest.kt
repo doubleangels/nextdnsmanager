@@ -132,7 +132,7 @@ class ShortcutTest {
         for (intent in tampered) {
             scenario?.close()
             scenario = ActivityScenario.launch(intent)
-            waitForText(str(R.string.overview_queries_over_time))
+            waitForText(str(R.string.overview_glance))
             Thread.sleep(300)
             val (account, profile) = selected()
             // A known account switches only with a known profile. Anything else leaves the second account open.
