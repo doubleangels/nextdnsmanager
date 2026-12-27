@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.hasScrollToKeyAction
@@ -184,7 +185,8 @@ class AppFlowTest {
         scrollOverviewTo("filters")
         rule.onNodeWithContentDescription(str(R.string.overview_filters)).performClick()
         click(str(R.string.overview_group_root))
-        rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsOn()
+        // The chip for the active filter shows too, so match the switch in the sheet.
+        rule.onNode(hasText(str(R.string.overview_group_root), substring = true) and isToggleable()).assertIsOn()
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
         // The grouping now shows as a chip that clears it.
