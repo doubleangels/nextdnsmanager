@@ -10,7 +10,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Authenticate to disable app lock.</string>
     <string name="disable_app_lock_title">Disable App Lock</string>
-    <string name="disclaimer">This app and its developer are NOT affiliated with NextDNS.</string>
+    <string name="disclaimer">An unofficial app, not made by or affiliated with NextDNS.</string>
     <string name="enable_app_lock_subtitle">Authenticate to enable app lock.</string>
     <string name="enable_app_lock_title">Enable App Lock</string>
     <string name="unlock_description">Authenticate to access and change your settings.</string>
@@ -78,7 +78,7 @@
     <string name="logs_clear_search">Clear Search</string>
     <string name="logs_filter_all">All</string>
     <string name="logs_live">Live</string>
-    <string name="logs_empty">No queries found.</string>
+    <string name="logs_empty">No Queries Yet</string>
     <string name="logs_clear">Clear Logs</string>
     <string name="logs_clear_confirm">Delete all query logs of this profile? This cannot be undone.</string>
     <string name="logs_detail_time">Time</string>
@@ -96,7 +96,6 @@
     <string name="lists_allowlist">Allowlist</string>
     <string name="lists_denylist_help">Domains here are always blocked, including their subdomains.</string>
     <string name="lists_allowlist_help">Domains here are never blocked, including their subdomains.</string>
-    <string name="lists_empty">Nothing here yet.</string>
     <string name="lists_tab_count" translatable="false">%1$s (%2$d)</string>
     <string name="lists_add_or_search">Add or search a domain</string>
     <string name="lists_search">Search domains</string>
@@ -756,4 +755,14 @@
         <item quantity="one">Filters, %1$d in use</item>
         <item quantity="other">Filters, %1$d in use</item>
     </plurals>
+    <string name="logs_no_match">No Matching Queries</string>
+    <string name="logs_clear_filters">Clear Filters</string>
+    <string name="logs_raw_off">Stop showing raw queries</string>
+    <string name="logs_saved_applied">Saved filter %1$s applied</string>
+    <string name="lists_empty_denylist">Your Denylist Is Empty</string>
+    <string name="lists_empty_denylist_body">Add a domain above to always block it, including its subdomains.</string>
+    <string name="lists_empty_allowlist">Your Allowlist Is Empty</string>
+    <string name="lists_empty_allowlist_body">Add a domain above to always allow it, even when a blocklist has it.</string>
+    <string name="lists_show_named">Show: %1$s</string>
+    <string name="removed_item">Removed %1$s</string>
 </resources>

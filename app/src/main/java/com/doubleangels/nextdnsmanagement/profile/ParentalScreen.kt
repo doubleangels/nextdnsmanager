@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.VpnKeyOff
@@ -223,6 +226,9 @@ fun ParentalScreen(
 @Composable
 private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, actions: ParentalActions) {
     val name = itemName(kind, item.id)
+    val undo = LocalUndo.current
+    val removed = stringResource(R.string.removed_item, name)
+    val recreationLabel = stringResource(R.string.parental_recreation_flag)
     ListItem(
         leadingContent = { Icon(if (kind == ParentalKind.Services) Icons.Outlined.Apps else Icons.Outlined.Category, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         supportingContent = {
@@ -230,7 +236,10 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
                 selected = item.recreation,
                 onClick = { actions.updateItem(kind, item.id, recreation = !item.recreation) },
                 enabled = canEdit,
-                label = { Text(stringResource(R.string.parental_recreation_flag)) },
+                // The short label fits beside the switch; TalkBack hears the full one.
+                label = { Text(stringResource(R.string.parental_recreation), maxLines = 1) },
+                leadingIcon = { Icon(if (item.recreation) Icons.Filled.Check else Icons.Outlined.Schedule, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+                modifier = Modifier.semantics { contentDescription = recreationLabel },
             )
         },
         trailingContent = {
@@ -244,7 +253,14 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
                         onCheckedChange = { actions.updateItem(kind, item.id, active = it) },
                         modifier = Modifier.semantics { contentDescription = blocked },
                     )
-                    IconButton(onClick = { actions.setItem(kind, item.id, added = false) }) {
+                    IconButton(onClick = {
+                        actions.setItem(kind, item.id, added = false)
+                        undo(removed) {
+                            // Adding back starts blocked and outside recreation time, so restore both.
+                            actions.setItem(kind, item.id, added = true)
+                            if (!item.active || item.recreation) actions.updateItem(kind, item.id, active = item.active, recreation = item.recreation)
+                        }
+                    }) {
                         Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.privacy_remove, name))
                     }
                 }

@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">请进行身份验证以禁用应用锁。</string>
     <string name="disable_app_lock_title">禁用应用锁</string>
-    <string name="disclaimer">这个应用及其开发者不附属于NextDNS。</string>
+    <string name="disclaimer">这是非官方应用，并非由 NextDNS 制作，也与其无关联。</string>
     <string name="enable_app_lock_subtitle">请进行身份验证以启用应用锁。</string>
     <string name="enable_app_lock_title">启用应用锁</string>
     <string name="unlock_description">请验证身份以访问并更改您的设置。</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">清除搜索</string>
     <string name="logs_filter_all">全部</string>
     <string name="logs_live">实时</string>
-    <string name="logs_empty">未找到查询。</string>
+    <string name="logs_empty">暂无查询</string>
     <string name="logs_clear">清除日志</string>
     <string name="logs_clear_confirm">要删除此配置的所有查询日志吗？此操作无法撤消。</string>
     <string name="logs_detail_time">时间</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">允许列表</string>
     <string name="lists_denylist_help">这里的域名及其子域名总是会被拦截。</string>
     <string name="lists_allowlist_help">这里的域名及其子域名永远不会被拦截。</string>
-    <string name="lists_empty">这里还没有内容。</string>
     <string name="lists_add_or_search">添加或搜索域名</string>
     <string name="lists_search">搜索域名</string>
     <string name="lists_add">添加</string>
@@ -683,4 +682,14 @@
     <plurals name="overview_filters_active">
         <item quantity="other">筛选，已启用 %1$d 项</item>
     </plurals>
+    <string name="logs_no_match">没有匹配的查询</string>
+    <string name="logs_clear_filters">清除筛选</string>
+    <string name="logs_raw_off">不再显示原始查询</string>
+    <string name="logs_saved_applied">已应用保存的筛选条件 %1$s</string>
+    <string name="lists_empty_denylist">你的拒绝列表为空</string>
+    <string name="lists_empty_denylist_body">在上方添加域名，即可始终拦截它及其子域名。</string>
+    <string name="lists_empty_allowlist">你的允许列表为空</string>
+    <string name="lists_empty_allowlist_body">在上方添加域名，即可始终允许它，即使它在拦截列表中。</string>
+    <string name="lists_show_named">显示：%1$s</string>
+    <string name="removed_item">已移除 %1$s</string>
 </resources>

@@ -439,7 +439,12 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                 is Section.Ready -> if (shown.isEmpty()) {
                     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         if (entries.isEmpty()) {
-                            MessageState(icon = Icons.Outlined.Inbox, title = stringResource(R.string.lists_empty), body = "")
+                            // Says which list is empty and what adding to it does.
+                            MessageState(
+                                icon = Icons.Outlined.Inbox,
+                                title = stringResource(if (kind == ListKind.Denylist) R.string.lists_empty_denylist else R.string.lists_empty_allowlist),
+                                body = if (canEdit) stringResource(if (kind == ListKind.Denylist) R.string.lists_empty_denylist_body else R.string.lists_empty_allowlist_body) else "",
+                            )
                         } else {
                             MessageState(icon = Icons.Outlined.SearchOff, title = stringResource(R.string.lists_no_match), body = "")
                         }
@@ -606,7 +611,7 @@ private fun ListTools(
             FilterChip(
                 selected = show != ListShow.All,
                 onClick = { showOpen = true },
-                label = { Text(stringResource(show.label())) },
+                label = { Text(stringResource(R.string.lists_show_named, stringResource(show.label()))) },
                 leadingIcon = { Icon(Icons.Outlined.FilterList, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
             )
             DropdownMenu(expanded = showOpen, onDismissRequest = { showOpen = false }) {

@@ -111,7 +111,7 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
         if (privacy.natives.isNotEmpty()) ListGroup {
             privacy.natives.forEach { id ->
                 val name = CatalogNames.native(id)
-                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone) { actions.setNative(id, false) }
+                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone, onRestore = { actions.setNative(id, true) }) { actions.setNative(id, false) }
             }
         }
         AddButton(stringResource(R.string.privacy_natives_add), canEdit) {
@@ -159,12 +159,28 @@ internal fun Explanation(text: String) {
 }
 
 @Composable
-internal fun RemovableRow(title: String, supporting: String?, removeLabel: String, canEdit: Boolean, icon: ImageVector? = null, onRemove: () -> Unit) {
+internal fun RemovableRow(
+    title: String,
+    supporting: String?,
+    removeLabel: String,
+    canEdit: Boolean,
+    icon: ImageVector? = null,
+    /** Puts the row back. When given, removing shows Undo. */
+    onRestore: (() -> Unit)? = null,
+    onRemove: () -> Unit,
+) {
+    val undo = LocalUndo.current
+    val removed = stringResource(R.string.removed_item, title)
     ListItem(
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supportingContent = supporting?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         trailingContent = if (canEdit) {
-            { IconButton(onClick = onRemove) { Icon(Icons.Outlined.Delete, contentDescription = removeLabel) } }
+            {
+                IconButton(onClick = {
+                    onRemove()
+                    if (onRestore != null) undo(removed, onRestore)
+                }) { Icon(Icons.Outlined.Delete, contentDescription = removeLabel) }
+            }
         } else {
             null
         },

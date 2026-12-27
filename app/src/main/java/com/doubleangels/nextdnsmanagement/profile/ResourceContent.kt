@@ -1,5 +1,11 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import kotlinx.coroutines.launch
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideInVertically
@@ -58,6 +64,19 @@ fun <T> ResourceContent(
     content: @Composable (T) -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val undoLabel = stringResource(R.string.undo)
+    // One-tap removals offer Undo here instead of asking first.
+    val undo = remember(snackbar, scope, undoLabel) {
+        { message: String, restore: () -> Unit ->
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(message, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed) restore()
+            }
+            Unit
+        }
+    }
     val failure = state.failure
     val text = failure?.let { errorMessage(it.error) }
     LaunchedEffect(failure?.id) {
@@ -67,6 +86,7 @@ fun <T> ResourceContent(
         }
     }
     Box(modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalUndo provides undo) {
         AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
                 // The settings rise slightly into place as they replace the skeleton.
@@ -93,9 +113,13 @@ fun <T> ResourceContent(
                 }
             }
         }
+        }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
+
+/** Shows "message" with Undo, and runs the restore if Undo is tapped. Provided by [ResourceContent]. */
+val LocalUndo = staticCompositionLocalOf<(String, () -> Unit) -> Unit> { { _, _ -> } }
 
 @Composable
 fun GroupHeading(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {

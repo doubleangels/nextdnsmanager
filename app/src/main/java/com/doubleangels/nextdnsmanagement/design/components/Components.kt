@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
@@ -150,9 +151,9 @@ fun MessageState(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth().padding(24.dp),
     ) {
-        ShapedIcon(icon, MaterialShapes.Cookie9Sided, size = 96.dp, modifier = Modifier.padding(bottom = 8.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-        if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        ShapedIcon(icon, MaterialShapes.Cookie9Sided, size = 72.dp, modifier = Modifier.padding(bottom = 8.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp).semantics { heading() })
+        if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
         if (actionLabel != null) {
             Spacer(Modifier.height(4.dp))
             FilledTonalButton(onClick = onAction, modifier = Modifier.sizeIn(minHeight = 48.dp)) { Text(actionLabel) }

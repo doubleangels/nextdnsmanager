@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Autentícate para desactivar el bloqueo de la aplicación.</string>
     <string name="disable_app_lock_title">Desactivar bloqueo de la aplicación</string>
-    <string name="disclaimer">Esta aplicación y su desarrollador NO están afiliados a NextDNS.</string>
+    <string name="disclaimer">Una app no oficial, no creada por NextDNS ni afiliada a ella.</string>
     <string name="enable_app_lock_subtitle">Autentícate para activar el bloqueo de la aplicación.</string>
     <string name="enable_app_lock_title">Activar bloqueo de la aplicación</string>
     <string name="unlock_description">Autentícate para acceder y cambiar tus configuraciones.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Borrar búsqueda</string>
     <string name="logs_filter_all">Todas</string>
     <string name="logs_live">En directo</string>
-    <string name="logs_empty">No se han encontrado consultas.</string>
+    <string name="logs_empty">Aún no hay consultas</string>
     <string name="logs_clear">Borrar registros</string>
     <string name="logs_clear_confirm">¿Eliminar todos los registros de consultas de este perfil? No se puede deshacer.</string>
     <string name="logs_detail_time">Hora</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Lista de permitidos</string>
     <string name="lists_denylist_help">Estos dominios se bloquean siempre, incluidos sus subdominios.</string>
     <string name="lists_allowlist_help">Estos dominios nunca se bloquean, incluidos sus subdominios.</string>
-    <string name="lists_empty">Aún no hay nada.</string>
     <string name="lists_add_or_search">Añade o busca un dominio</string>
     <string name="lists_search">Buscar dominios</string>
     <string name="lists_add">Añadir</string>
@@ -707,4 +706,14 @@
         <item quantity="many">Filtros, %1$d activos</item>
         <item quantity="other">Filtros, %1$d activos</item>
     </plurals>
+    <string name="logs_no_match">No hay consultas que coincidan</string>
+    <string name="logs_clear_filters">Borrar filtros</string>
+    <string name="logs_raw_off">Dejar de mostrar consultas sin procesar</string>
+    <string name="logs_saved_applied">Filtro guardado %1$s aplicado</string>
+    <string name="lists_empty_denylist">Tu lista de bloqueo está vacía</string>
+    <string name="lists_empty_denylist_body">Añade un dominio arriba para bloquearlo siempre, incluidos sus subdominios.</string>
+    <string name="lists_empty_allowlist">Tu lista de permitidos está vacía</string>
+    <string name="lists_empty_allowlist_body">Añade un dominio arriba para permitirlo siempre, aunque esté en una lista de bloqueo.</string>
+    <string name="lists_show_named">Mostrar: %1$s</string>
+    <string name="removed_item">Se quitó %1$s</string>
 </resources>

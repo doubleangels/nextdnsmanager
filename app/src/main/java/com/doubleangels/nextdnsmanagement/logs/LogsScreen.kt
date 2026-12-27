@@ -2,6 +2,14 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.InputChip
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.BookmarkAdd
@@ -312,7 +320,8 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
     }
     Column(Modifier.fillMaxSize()) {
         Filters(state, actions)
-        LiveBanner(feed.live)
+        // With nothing to show, the full-screen error already says what failed.
+        if (!(feed.items.isEmpty() && feed.error != null)) LiveBanner(feed.live)
         AppPullToRefresh(isRefreshing = feed.refreshing, onRefresh = actions::refresh, modifier = Modifier.weight(1f)) {
             when {
                 feed.loading -> Skeleton(Modifier.fillMaxWidth(), lines = 8)
@@ -326,11 +335,19 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
                     )
                 }
                 feed.items.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    MessageState(
-                        icon = Icons.Outlined.Inbox,
-                        title = stringResource(R.string.logs_empty),
-                        body = if (feed.filter.isDefault) stringResource(R.string.logs_empty_body) else "",
-                    )
+                    // A filter or search that matches nothing offers a way back, so it isn't mistaken for empty logs.
+                    val filtered = !feed.filter.isDefault || state.search.isNotEmpty()
+                    if (filtered) {
+                        MessageState(
+                            icon = Icons.Outlined.SearchOff,
+                            title = stringResource(R.string.logs_no_match),
+                            body = "",
+                            actionLabel = stringResource(R.string.logs_clear_filters),
+                            onAction = { actions.setSearch(""); actions.setFilter { LogFilter() } },
+                        )
+                    } else {
+                        MessageState(icon = Icons.Outlined.Inbox, title = stringResource(R.string.logs_empty), body = stringResource(R.string.logs_empty_body))
+                    }
                 }
                 else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(feed.items, key = { it.key }) { item ->
@@ -384,14 +401,11 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
                 shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.weight(1f),
             )
+            SavedFiltersButton(state, actions)
             Overflow(state, actions)
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        ) {
-            SavedFiltersChip(state, actions)
+        // Three chips that fit a phone. Saved filters sit by the search, raw queries in the menu.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val live = state.feed.live
             val liveOn = live != LiveState.Off && live !is LiveState.Stopped
             FilterChip(
@@ -409,32 +423,33 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
             )
             StatusFilterChip(filter.status) { status -> actions.setFilter { it.copy(status = status) } }
             DeviceFilterChip(filter.device, state.devices) { device -> actions.setFilter { it.copy(device = device) } }
-            FilterChip(
-                selected = filter.raw,
-                onClick = { actions.setFilter { it.copy(raw = !it.raw) } },
-                label = { Text(stringResource(R.string.logs_raw)) },
-                leadingIcon = if (filter.raw) { { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(18.dp)) } } else null,
-            )
+            if (filter.raw) {
+                InputChip(
+                    selected = true,
+                    onClick = { actions.setFilter { it.copy(raw = false) } },
+                    label = { Text(stringResource(R.string.logs_raw)) },
+                    trailingIcon = { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.logs_raw_off), Modifier.size(18.dp)) },
+                )
+            }
         }
     }
 }
 
 /** Named filters: apply one, save the one on screen, or delete one. */
 @Composable
-private fun SavedFiltersChip(state: LogsUiState, actions: LogsActions) {
+private fun SavedFiltersButton(state: LogsUiState, actions: LogsActions) {
     var open by remember { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
     val current = state.feed.filter.copy(search = state.search)
     val applied = state.savedFilters.firstOrNull { it.filter == current && current != LogFilter() }
     Box {
-        FilterChip(
-            selected = applied != null,
-            onClick = { open = true },
-            label = { Text(applied?.name ?: stringResource(R.string.logs_saved_filters)) },
-            leadingIcon = {
-                Icon(if (applied != null) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = null, Modifier.size(18.dp))
-            },
-        )
+        IconButton(onClick = { open = true }) {
+            Icon(
+                if (applied != null) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                contentDescription = applied?.let { stringResource(R.string.logs_saved_applied, it.name) } ?: stringResource(R.string.logs_saved_filters),
+                tint = if (applied != null) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            )
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.savedFilters.forEach { saved ->
                 DropdownMenuItem(
@@ -565,6 +580,12 @@ private fun Overflow(state: LogsUiState, actions: LogsActions) {
                 onClick = { open = false; actions.setAbsoluteTime(!state.absoluteTime) },
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.logs_raw)) },
+                leadingIcon = { Icon(Icons.Outlined.Code, contentDescription = null) },
+                trailingIcon = { if (state.feed.filter.raw) Icon(Icons.Filled.Check, contentDescription = null) },
+                onClick = { open = false; actions.setFilter { it.copy(raw = !it.raw) } },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(if (state.downloading) R.string.logs_downloading else R.string.logs_download)) },
                 leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
                 enabled = !state.downloading,
@@ -652,7 +673,17 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
     val statusText = stringResource(look.label)
     val deviceLabel = entry.device?.let { d -> d.name ?: devices.firstOrNull { it.key == d.id }?.label ?: d.id }
     val time = formatTime(entry.timestamp, absolute, now)
-    val supporting = listOfNotNull(time, deviceLabel, entry.reasons.firstOrNull()?.name).joinToString(" · ")
+    // The reason takes the status colour, so why a query was blocked or allowed reads at a glance.
+    val reason = entry.reasons.firstOrNull()?.name
+    val meta = listOfNotNull(time, deviceLabel).joinToString(" · ")
+    val reasonColor = if (look.status == QueryStatus.Default) MaterialTheme.colorScheme.onSurfaceVariant else role.color
+    val supporting = buildAnnotatedString {
+        append(meta)
+        if (reason != null) {
+            if (meta.isNotEmpty()) append(" · ")
+            withStyle(SpanStyle(color = reasonColor)) { append(reason) }
+        }
+    }
     ListItem(
         leadingContent = {
             // The favicon, with the status as a badge so blocked rows still stand out (D7).

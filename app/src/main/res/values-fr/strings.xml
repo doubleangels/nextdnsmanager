@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Authentifiez-vous pour désactiver le verrouillage de l\'application.</string>
     <string name="disable_app_lock_title">Désactiver le verrouillage de l\'application</string>
-    <string name="disclaimer">Cette application et son développeur ne sont PAS affiliés à NextDNS.</string>
+    <string name="disclaimer">Une app non officielle, ni créée par NextDNS ni affiliée à NextDNS.</string>
     <string name="enable_app_lock_subtitle">Authentifiez-vous pour activer le verrouillage de l\'application.</string>
     <string name="enable_app_lock_title">Activer le verrouillage de l\'application</string>
     <string name="unlock_description">Authentifiez-vous pour accéder à vos paramètres et les modifier.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Effacer la recherche</string>
     <string name="logs_filter_all">Toutes</string>
     <string name="logs_live">En direct</string>
-    <string name="logs_empty">Aucune requête trouvée.</string>
+    <string name="logs_empty">Aucune requête pour l\'instant</string>
     <string name="logs_clear">Effacer les journaux</string>
     <string name="logs_clear_confirm">Supprimer tous les journaux de requêtes de ce profil ? Cette action est irréversible.</string>
     <string name="logs_detail_time">Heure</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Liste d\'autorisation</string>
     <string name="lists_denylist_help">Ces domaines sont toujours bloqués, ainsi que leurs sous-domaines.</string>
     <string name="lists_allowlist_help">Ces domaines ne sont jamais bloqués, ainsi que leurs sous-domaines.</string>
-    <string name="lists_empty">Rien pour l\'instant.</string>
     <string name="lists_add_or_search">Ajouter ou rechercher un domaine</string>
     <string name="lists_search">Rechercher des domaines</string>
     <string name="lists_add">Ajouter</string>
@@ -707,4 +706,14 @@
         <item quantity="many">Filtres, %1$d actifs</item>
         <item quantity="other">Filtres, %1$d actifs</item>
     </plurals>
+    <string name="logs_no_match">Aucune requête correspondante</string>
+    <string name="logs_clear_filters">Effacer les filtres</string>
+    <string name="logs_raw_off">Ne plus afficher les requêtes brutes</string>
+    <string name="logs_saved_applied">Filtre enregistré %1$s appliqué</string>
+    <string name="lists_empty_denylist">Votre liste de blocage est vide</string>
+    <string name="lists_empty_denylist_body">Ajoutez un domaine ci-dessus pour toujours le bloquer, sous-domaines compris.</string>
+    <string name="lists_empty_allowlist">Votre liste d\'autorisation est vide</string>
+    <string name="lists_empty_allowlist_body">Ajoutez un domaine ci-dessus pour toujours l\'autoriser, même s\'il figure dans une liste de blocage.</string>
+    <string name="lists_show_named">Afficher : %1$s</string>
+    <string name="removed_item">%1$s supprimé</string>
 </resources>

@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Authenticeer om app-vergrendeling uit te schakelen.</string>
     <string name="disable_app_lock_title">App-vergrendeling uitschakelen</string>
-    <string name="disclaimer">Deze app en zijn ontwikkelaar zijn NIET verbonden met NextDNS.</string>
+    <string name="disclaimer">Een onofficiële app, niet gemaakt door of verbonden met NextDNS.</string>
     <string name="enable_app_lock_subtitle">Authenticeer om app-vergrendeling in te schakelen.</string>
     <string name="enable_app_lock_title">App-vergrendeling inschakelen</string>
     <string name="unlock_description">Verifieer je identiteit om toegang te krijgen tot en wijzigingen aan te brengen in je instellingen.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Zoekopdracht wissen</string>
     <string name="logs_filter_all">Alle</string>
     <string name="logs_live">Live</string>
-    <string name="logs_empty">Geen queries gevonden.</string>
+    <string name="logs_empty">Nog geen verzoeken</string>
     <string name="logs_clear">Logboeken wissen</string>
     <string name="logs_clear_confirm">Alle querylogboeken van dit profiel verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="logs_detail_time">Tijd</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Toestaanlijst</string>
     <string name="lists_denylist_help">Deze domeinen worden altijd geblokkeerd, inclusief hun subdomeinen.</string>
     <string name="lists_allowlist_help">Deze domeinen worden nooit geblokkeerd, inclusief hun subdomeinen.</string>
-    <string name="lists_empty">Hier staat nog niets.</string>
     <string name="lists_add_or_search">Domein toevoegen of zoeken</string>
     <string name="lists_search">Domeinen zoeken</string>
     <string name="lists_add">Toevoegen</string>
@@ -695,4 +694,14 @@
         <item quantity="one">Filters, %1$d actief</item>
         <item quantity="other">Filters, %1$d actief</item>
     </plurals>
+    <string name="logs_no_match">Geen overeenkomende verzoeken</string>
+    <string name="logs_clear_filters">Filters wissen</string>
+    <string name="logs_raw_off">Ruwe verzoeken niet meer tonen</string>
+    <string name="logs_saved_applied">Opgeslagen filter %1$s toegepast</string>
+    <string name="lists_empty_denylist">Je blokkeerlijst is leeg</string>
+    <string name="lists_empty_denylist_body">Voeg hierboven een domein toe om het altijd te blokkeren, inclusief subdomeinen.</string>
+    <string name="lists_empty_allowlist">Je toestaanlijst is leeg</string>
+    <string name="lists_empty_allowlist_body">Voeg hierboven een domein toe om het altijd toe te staan, ook als een blokkeerlijst het bevat.</string>
+    <string name="lists_show_named">Tonen: %1$s</string>
+    <string name="removed_item">%1$s verwijderd</string>
 </resources>

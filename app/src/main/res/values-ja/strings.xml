@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">アプリロックを無効にするには認証してください。</string>
     <string name="disable_app_lock_title">アプリロックを無効にする</string>
-    <string name="disclaimer">このアプリとその開発者はNextDNSとは提携していません。</string>
+    <string name="disclaimer">非公式アプリです。NextDNS が作成したものではなく、提携もしていません。</string>
     <string name="enable_app_lock_subtitle">アプリロックを有効にするには認証してください。</string>
     <string name="enable_app_lock_title">アプリロックを有効にする</string>
     <string name="unlock_description">設定にアクセスし、変更するには認証してください。</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">検索をクリア</string>
     <string name="logs_filter_all">すべて</string>
     <string name="logs_live">ライブ</string>
-    <string name="logs_empty">クエリが見つかりません。</string>
+    <string name="logs_empty">まだクエリはありません</string>
     <string name="logs_clear">ログを消去</string>
     <string name="logs_clear_confirm">このプロファイルのクエリログをすべて削除しますか？この操作は元に戻せません。</string>
     <string name="logs_detail_time">時刻</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">許可リスト</string>
     <string name="lists_denylist_help">ここにあるドメインは、サブドメインも含めて常にブロックされます。</string>
     <string name="lists_allowlist_help">ここにあるドメインは、サブドメインも含めてブロックされることはありません。</string>
-    <string name="lists_empty">まだ何もありません。</string>
     <string name="lists_add_or_search">ドメインを追加または検索</string>
     <string name="lists_search">ドメインを検索</string>
     <string name="lists_add">追加</string>
@@ -683,4 +682,14 @@
     <plurals name="overview_filters_active">
         <item quantity="other">フィルタ、%1$d 件使用中</item>
     </plurals>
+    <string name="logs_no_match">一致するクエリはありません</string>
+    <string name="logs_clear_filters">フィルタをクリア</string>
+    <string name="logs_raw_off">生のクエリを表示しない</string>
+    <string name="logs_saved_applied">保存したフィルタ「%1$s」を適用中</string>
+    <string name="lists_empty_denylist">拒否リストは空です</string>
+    <string name="lists_empty_denylist_body">上でドメインを追加すると、サブドメインも含めて常にブロックされます。</string>
+    <string name="lists_empty_allowlist">許可リストは空です</string>
+    <string name="lists_empty_allowlist_body">上でドメインを追加すると、ブロックリストにあっても常に許可されます。</string>
+    <string name="lists_show_named">表示: %1$s</string>
+    <string name="removed_item">%1$s を削除しました</string>
 </resources>

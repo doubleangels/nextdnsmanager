@@ -110,6 +110,7 @@ internal fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pic
                     removeLabel = stringResource(R.string.privacy_remove, name),
                     icon = Icons.AutoMirrored.Outlined.List,
                     canEdit = canEdit,
+                    onRestore = { actions.setBlocklist(list, true) },
                 ) { actions.setBlocklist(list, false) }
             }
         }

@@ -174,11 +174,12 @@ class AppFlowTest {
     fun overviewSectionsFailOnTheirOwnAndOfferARetry() {
         launch()
         signIn()
-        // The test API is unreachable, so every section fails as offline, each with its own retry.
-        // The queries chart in the headline is the first section that loads on its own.
+        // The test API is unreachable, so every section fails as offline. One banner above the
+        // headline then holds the error and a single Retry All, and the sections stay quiet.
         scrollOverviewTo("headline")
         waitForText(str(R.string.error_offline))
-        assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText(str(R.string.retry_all)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isEmpty())
         // Filters stay usable while sections fail.
         scrollOverviewTo("filters")
         rule.onNodeWithContentDescription(str(R.string.overview_filters)).performClick()

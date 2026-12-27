@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Autentisera för att inaktivera app-lås.</string>
     <string name="disable_app_lock_title">Inaktivera app-lås</string>
-    <string name="disclaimer">Denna app och dess utvecklare är INTE anslutna till NextDNS.</string>
+    <string name="disclaimer">En inofficiell app, inte gjord av eller ansluten till NextDNS.</string>
     <string name="enable_app_lock_subtitle">Autentisera för att aktivera app-lås.</string>
     <string name="enable_app_lock_title">Aktivera app-lås</string>
     <string name="unlock_description">Autentisera dig för att komma åt och ändra dina inställningar.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Rensa sökning</string>
     <string name="logs_filter_all">Alla</string>
     <string name="logs_live">Live</string>
-    <string name="logs_empty">Inga frågor hittades.</string>
+    <string name="logs_empty">Inga förfrågningar än</string>
     <string name="logs_clear">Rensa loggar</string>
     <string name="logs_clear_confirm">Radera alla frågeloggar för den här profilen? Det går inte att ångra.</string>
     <string name="logs_detail_time">Tid</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Tillåtelselista</string>
     <string name="lists_denylist_help">Domänerna här blockeras alltid, inklusive underdomäner.</string>
     <string name="lists_allowlist_help">Domänerna här blockeras aldrig, inklusive underdomäner.</string>
-    <string name="lists_empty">Inget här än.</string>
     <string name="lists_add_or_search">Lägg till eller sök efter en domän</string>
     <string name="lists_search">Sök domäner</string>
     <string name="lists_add">Lägg till</string>
@@ -695,4 +694,14 @@
         <item quantity="one">Filter, %1$d aktivt</item>
         <item quantity="other">Filter, %1$d aktiva</item>
     </plurals>
+    <string name="logs_no_match">Inga matchande förfrågningar</string>
+    <string name="logs_clear_filters">Rensa filter</string>
+    <string name="logs_raw_off">Sluta visa råa förfrågningar</string>
+    <string name="logs_saved_applied">Sparat filter %1$s används</string>
+    <string name="lists_empty_denylist">Din blockeringslista är tom</string>
+    <string name="lists_empty_denylist_body">Lägg till en domän ovan för att alltid blockera den, inklusive underdomäner.</string>
+    <string name="lists_empty_allowlist">Din tillåtelselista är tom</string>
+    <string name="lists_empty_allowlist_body">Lägg till en domän ovan för att alltid tillåta den, även om en blockeringslista har den.</string>
+    <string name="lists_show_named">Visa: %1$s</string>
+    <string name="removed_item">%1$s togs bort</string>
 </resources>

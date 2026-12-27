@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Autentikasi untuk menonaktifkan kunci aplikasi.</string>
     <string name="disable_app_lock_title">Nonaktifkan kunci aplikasi</string>
-    <string name="disclaimer">Aplikasi ini dan pengembangnya TIDAK berafiliasi dengan NextDNS.</string>
+    <string name="disclaimer">Aplikasi tidak resmi, tidak dibuat oleh atau berafiliasi dengan NextDNS.</string>
     <string name="enable_app_lock_subtitle">Autentikasi untuk mengaktifkan kunci aplikasi.</string>
     <string name="enable_app_lock_title">Aktifkan kunci aplikasi</string>
     <string name="unlock_description">Otentikasi untuk mengakses dan mengubah pengaturan Anda.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Hapus pencarian</string>
     <string name="logs_filter_all">Semua</string>
     <string name="logs_live">Langsung</string>
-    <string name="logs_empty">Tidak ada kueri yang ditemukan.</string>
+    <string name="logs_empty">Belum Ada Kueri</string>
     <string name="logs_clear">Hapus log</string>
     <string name="logs_clear_confirm">Hapus semua log kueri untuk profil ini? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="logs_detail_time">Waktu</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Daftar izin</string>
     <string name="lists_denylist_help">Domain di sini selalu diblokir, termasuk subdomainnya.</string>
     <string name="lists_allowlist_help">Domain di sini tidak pernah diblokir, termasuk subdomainnya.</string>
-    <string name="lists_empty">Belum ada apa pun di sini.</string>
     <string name="lists_add_or_search">Tambah atau cari domain</string>
     <string name="lists_search">Cari domain</string>
     <string name="lists_add">Tambah</string>
@@ -683,4 +682,14 @@
     <plurals name="overview_filters_active">
         <item quantity="other">Filter, %1$d aktif</item>
     </plurals>
+    <string name="logs_no_match">Tidak Ada Kueri yang Cocok</string>
+    <string name="logs_clear_filters">Hapus Filter</string>
+    <string name="logs_raw_off">Berhenti menampilkan kueri mentah</string>
+    <string name="logs_saved_applied">Filter tersimpan %1$s diterapkan</string>
+    <string name="lists_empty_denylist">Daftar Blokir Anda Kosong</string>
+    <string name="lists_empty_denylist_body">Tambahkan domain di atas untuk selalu memblokirnya, termasuk subdomainnya.</string>
+    <string name="lists_empty_allowlist">Daftar Izin Anda Kosong</string>
+    <string name="lists_empty_allowlist_body">Tambahkan domain di atas untuk selalu mengizinkannya, meskipun ada di daftar blokir.</string>
+    <string name="lists_show_named">Tampilkan: %1$s</string>
+    <string name="removed_item">%1$s dihapus</string>
 </resources>

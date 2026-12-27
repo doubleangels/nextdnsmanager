@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Uygulama kilidini devre dışı bırakmak için kimlik doğrulayın.</string>
     <string name="disable_app_lock_title">Uygulama kilidini devre dışı bırak</string>
-    <string name="disclaimer">Bu uygulama ve geliştiricisi NextDNS ile BAĞLANTISI YOKTUR.</string>
+    <string name="disclaimer">Resmi olmayan bir uygulama, NextDNS tarafından yapılmadı ve NextDNS ile bağlantılı değil.</string>
     <string name="enable_app_lock_subtitle">Uygulama kilidini etkinleştirmek için kimlik doğrulayın.</string>
     <string name="enable_app_lock_title">Uygulama kilidini etkinleştir</string>
     <string name="unlock_description">Ayarlarınıza erişmek ve değiştirmek için kimlik doğrulaması yapın.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Aramayı temizle</string>
     <string name="logs_filter_all">Tümü</string>
     <string name="logs_live">Canlı</string>
-    <string name="logs_empty">Sorgu bulunamadı.</string>
+    <string name="logs_empty">Henüz Sorgu Yok</string>
     <string name="logs_clear">Günlükleri temizle</string>
     <string name="logs_clear_confirm">Bu profilin tüm sorgu günlükleri silinsin mi? Bu işlem geri alınamaz.</string>
     <string name="logs_detail_time">Zaman</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">İzin listesi</string>
     <string name="lists_denylist_help">Buradaki alan adları, alt alan adlarıyla birlikte her zaman engellenir.</string>
     <string name="lists_allowlist_help">Buradaki alan adları, alt alan adlarıyla birlikte hiçbir zaman engellenmez.</string>
-    <string name="lists_empty">Burada henüz bir şey yok.</string>
     <string name="lists_add_or_search">Alan adı ekleyin veya arayın</string>
     <string name="lists_search">Alan adı ara</string>
     <string name="lists_add">Ekle</string>
@@ -695,4 +694,14 @@
         <item quantity="one">Filtreler, %1$d etkin</item>
         <item quantity="other">Filtreler, %1$d etkin</item>
     </plurals>
+    <string name="logs_no_match">Eşleşen Sorgu Yok</string>
+    <string name="logs_clear_filters">Filtreleri Temizle</string>
+    <string name="logs_raw_off">Ham sorguları göstermeyi durdur</string>
+    <string name="logs_saved_applied">Kayıtlı filtre %1$s uygulandı</string>
+    <string name="lists_empty_denylist">Engelleme Listeniz Boş</string>
+    <string name="lists_empty_denylist_body">Bir alan adını alt alan adlarıyla birlikte her zaman engellemek için yukarıdan ekleyin.</string>
+    <string name="lists_empty_allowlist">İzin Listeniz Boş</string>
+    <string name="lists_empty_allowlist_body">Bir alan adına engelleme listesinde olsa bile her zaman izin vermek için yukarıdan ekleyin.</string>
+    <string name="lists_show_named">Göster: %1$s</string>
+    <string name="removed_item">%1$s kaldırıldı</string>
 </resources>

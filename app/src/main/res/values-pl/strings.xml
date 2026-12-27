@@ -6,7 +6,7 @@
     <string name="app_name">NextDNS Manager</string>
     <string name="disable_app_lock_subtitle">Uwierzytelnij się, aby wyłączyć blokadę aplikacji.</string>
     <string name="disable_app_lock_title">Wyłącz blokadę aplikacji</string>
-    <string name="disclaimer">Ta aplikacja i jej programista NIE są powiązane z NextDNS.</string>
+    <string name="disclaimer">Nieoficjalna aplikacja, niestworzona przez NextDNS ani z nim niepowiązana.</string>
     <string name="enable_app_lock_subtitle">Uwierzytelnij się, aby włączyć blokadę aplikacji.</string>
     <string name="enable_app_lock_title">Włącz blokadę aplikacji</string>
     <string name="unlock_description">Uwierzytelnij się, aby uzyskać dostęp do ustawień i je zmienić.</string>
@@ -59,7 +59,7 @@
     <string name="logs_clear_search">Wyczyść wyszukiwanie</string>
     <string name="logs_filter_all">Wszystkie</string>
     <string name="logs_live">Na żywo</string>
-    <string name="logs_empty">Nie znaleziono zapytań.</string>
+    <string name="logs_empty">Brak zapytań</string>
     <string name="logs_clear">Wyczyść dzienniki</string>
     <string name="logs_clear_confirm">Usunąć wszystkie dzienniki zapytań tego profilu? Tej operacji nie można cofnąć.</string>
     <string name="logs_detail_time">Czas</string>
@@ -75,7 +75,6 @@
     <string name="lists_allowlist">Lista dozwolonych</string>
     <string name="lists_denylist_help">Te domeny są zawsze blokowane, razem z ich subdomenami.</string>
     <string name="lists_allowlist_help">Te domeny nigdy nie są blokowane, razem z ich subdomenami.</string>
-    <string name="lists_empty">Nic tu jeszcze nie ma.</string>
     <string name="lists_add_or_search">Dodaj lub wyszukaj domenę</string>
     <string name="lists_search">Szukaj domen</string>
     <string name="lists_add">Dodaj</string>
@@ -719,4 +718,14 @@
         <item quantity="many">Filtry, %1$d aktywnych</item>
         <item quantity="other">Filtry, %1$d aktywnego</item>
     </plurals>
+    <string name="logs_no_match">Brak pasujących zapytań</string>
+    <string name="logs_clear_filters">Wyczyść filtry</string>
+    <string name="logs_raw_off">Przestań pokazywać surowe zapytania</string>
+    <string name="logs_saved_applied">Zastosowano zapisany filtr %1$s</string>
+    <string name="lists_empty_denylist">Twoja lista blokowanych jest pusta</string>
+    <string name="lists_empty_denylist_body">Dodaj domenę powyżej, aby zawsze ją blokować, łącznie z subdomenami.</string>
+    <string name="lists_empty_allowlist">Twoja lista dozwolonych jest pusta</string>
+    <string name="lists_empty_allowlist_body">Dodaj domenę powyżej, aby zawsze na nią zezwalać, nawet jeśli jest na liście blokowania.</string>
+    <string name="lists_show_named">Pokaż: %1$s</string>
+    <string name="removed_item">Usunięto %1$s</string>
 </resources>
