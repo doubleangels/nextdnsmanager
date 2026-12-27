@@ -69,6 +69,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         set(value) = prefs.edit().putBoolean(NOTIFICATIONS_ASKED, value).apply()
 
     /** Summary notification: Off, Daily or Weekly (`SummaryFrequency` names). */
+    /** Whether the Overview's Top Domains card last showed blocked domains, so it reopens there. */
+    public var overviewTopBlocked: Boolean
+        get() = prefs.getBoolean(OVERVIEW_TOP_BLOCKED, false)
+        set(value) = prefs.edit().putBoolean(OVERVIEW_TOP_BLOCKED, value).apply()
+
     public var summaryFrequency: String?
         get() = prefs.getString(SUMMARY_FREQUENCY, null)
         set(value) = prefs.edit().putString(SUMMARY_FREQUENCY, value).apply()
@@ -154,6 +159,7 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val WIDGET_NAMES = "widgetShowsNames"
         private const val CRASH_REPORTS = "crashReports"
         private const val NOTIFICATIONS_ASKED = "notificationsAsked"
+        private const val OVERVIEW_TOP_BLOCKED = "overviewTopBlocked"
         private const val SUMMARY_FREQUENCY = "summaryFrequency"
         private const val LAST_SUMMARY_AT = "lastSummaryAt"
         private const val WATCHED_DOMAINS = "watchedDomains"

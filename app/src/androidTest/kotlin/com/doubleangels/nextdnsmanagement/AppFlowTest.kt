@@ -103,7 +103,7 @@ class AppFlowTest {
     private fun signIn(key: String = FakeDirectory.OWNER) {
         waitForText(str(R.string.onboarding_title))
         enterKey(key, str(R.string.onboarding_continue))
-        waitForText(str(R.string.overview_glance))
+        waitForText(str(R.string.overview_queries_over_time))
     }
 
     private fun openManageAccounts() {
@@ -151,7 +151,7 @@ class AppFlowTest {
         enterKey(FakeDirectory.REJECTED, str(R.string.onboarding_continue))
         waitForText(str(R.string.onboarding_invalid_key))
         enterKey(FakeDirectory.OWNER, str(R.string.onboarding_continue))
-        waitForText(str(R.string.overview_glance))
+        waitForText(str(R.string.overview_queries_over_time))
         waitForText("Home")
     }
 
@@ -285,7 +285,7 @@ class AppFlowTest {
         app.graph.session.onForeground()
         waitForText(str(R.string.key_rejected, "Home"))
         enterKey(FakeDirectory.OWNER_ROTATED, str(R.string.accounts_replace_key))
-        waitForText(str(R.string.overview_glance))
+        waitForText(str(R.string.overview_queries_over_time))
         waitForNoText(str(R.string.key_rejected, "Home"))
     }
 

@@ -548,7 +548,6 @@
     <string name="notifications_off">オフ。タップしてこのアプリのお知らせを許可します。</string>
     <string name="notification_channel">お知らせ</string>
     <string name="notification_channel_description">NextDNS Manager からのお知らせ。このデバイスにのみ表示されます。</string>
-    <string name="overview_glance">概要</string>
     <string name="overview_per_day">1 日の平均</string>
     <string name="overview_per_hour">1 時間の平均</string>
     <string name="overview_peak">ピーク時間</string>
@@ -656,4 +655,8 @@
     <string name="report_range_quarter">過去90日間</string>
     <string name="lists_entry_options">オプション</string>
     <string name="overview_see_all">すべて表示（%1$d）</string>
+    <string name="overview_protection_on">このスマートフォンは %1$s を使用中</string>
+    <string name="overview_protection_failing">プライベート DNS は設定されていますが機能していません</string>
+    <string name="overview_protection_other">このスマートフォンは別の NextDNS プロファイルを使用中</string>
+    <string name="overview_protection_off">このスマートフォンは NextDNS を使用していません</string>
 </resources>

@@ -2,6 +2,13 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.GppMaybe
+import androidx.compose.material.icons.outlined.Info
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenSection
+import com.doubleangels.nextdnsmanagement.core.setup.HostnameMatch
+import com.doubleangels.nextdnsmanagement.core.setup.PrivateDnsStatus
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -178,6 +185,9 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
         model.show(profile.id)
         onStopOrDispose {}
     }
+    val reading by graph.privateDns.readings.collectAsStateWithLifecycle(null)
+    val protection = reading?.let { Protection(PrivateDnsStatus.classify(it.connected, it.serverName, it.active, it.validated, profile.id), profile.name) }
+    var topBlocked by remember { mutableStateOf(graph.preferences.overviewTopBlocked) }
     val context = LocalContext.current
     val actions = remember(model, context) {
         object : OverviewActions {
@@ -199,11 +209,28 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
             override fun isWatched(domain: String) = model.isWatched(domain)
         }
     }
-    OverviewScreen(state, actions, modifier)
+    OverviewScreen(
+        state,
+        actions,
+        modifier,
+        protection = protection,
+        topBlocked = topBlocked,
+        onTopBlocked = { topBlocked = it; graph.preferences.overviewTopBlocked = it },
+    )
 }
 
+/** Whether this phone's Private DNS uses the selected profile, for the line at the top of the Overview. */
+data class Protection(val status: PrivateDnsStatus, val profileName: String)
+
 @Composable
-fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: Modifier = Modifier) {
+fun OverviewScreen(
+    state: OverviewUiState,
+    actions: OverviewActions,
+    modifier: Modifier = Modifier,
+    protection: Protection? = null,
+    topBlocked: Boolean = false,
+    onTopBlocked: (Boolean) -> Unit = {},
+) {
     val overview = state.overview
     val format = remember { NumberFormat.getIntegerInstance() }
     val count: (Long) -> String = { format.format(it) }
@@ -229,9 +256,9 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             state.cachedAt?.let { at ->
                 item(key = "cached", span = StaggeredGridItemSpan.FullLine) { CachedNote(at) }
             }
-            item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Hero(overview, state.filter.range, actions) }
+            item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Hero(overview, state.filter.range, actions, protection) }
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
-            item(key = "domains") { DomainsCard(overview, actions, count) { domain = it } }
+            item(key = "domains") { DomainsCard(overview, actions, count, topBlocked, onTopBlocked) { domain = it } }
             item(key = "reasons") {
                 RankedCard(
                     stringResource(R.string.overview_block_reasons),
@@ -648,7 +675,7 @@ private fun formatRange(range: CustomRange): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions) {
+private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions, protection: Protection?) {
     val totals = overview.totals
     val format = remember { NumberFormat.getIntegerInstance() }
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
@@ -666,6 +693,8 @@ private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions)
     fun share(value: Long?) = if (value != null && total != null && total > 0) percent.format(value.toDouble() / total) else "–"
     val previous = overview.previousTotals
     Panel {
+        Column {
+        protection?.let { ProtectionRow(it) }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -716,6 +745,54 @@ private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions)
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * The first thing the Overview says: whether this phone is protected by the
+ * selected profile. Red only when Private DNS is set but failing, which is an
+ * error; the other states are facts, since the profile may protect other
+ * devices. Hidden with no network, where the offline banner already speaks.
+ * A tap opens Setup, which explains each state and how to fix it.
+ */
+@Composable
+private fun ProtectionRow(protection: Protection) {
+    val status = protection.status
+    if (status is PrivateDnsStatus.NoNetwork) return
+    val open = LocalOpenSection.current
+    val scheme = MaterialTheme.colorScheme
+    val (icon, tint, text) = when {
+        status is PrivateDnsStatus.Hostname && !status.working ->
+            Triple(Icons.Outlined.ErrorOutline, scheme.error, stringResource(R.string.overview_protection_failing))
+        status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile ->
+            Triple(Icons.Outlined.VerifiedUser, AppTheme.status.allowed.color, stringResource(R.string.overview_protection_on, protection.profileName))
+        status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.OtherProfile ->
+            Triple(Icons.Outlined.Info, scheme.onSurfaceVariant, stringResource(R.string.overview_protection_other))
+        else -> Triple(Icons.Outlined.GppMaybe, scheme.onSurfaceVariant, stringResource(R.string.overview_protection_off))
+    }
+    val failing = tint == scheme.error
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .background(if (failing) scheme.errorContainer.copy(alpha = 0.5f) else Color.Transparent)
+                .clickable(onClickLabel = stringResource(R.string.section_setup)) { open(ProfileSection.Setup) }
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = if (failing) scheme.error else scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        }
+        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
     }
 }
 
@@ -789,12 +866,7 @@ private fun Glance(overview: Overview) {
     )
     val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     Panel {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            Text(
-                stringResource(R.string.overview_glance),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp).semantics { heading() },
-            )
+        Column(Modifier.padding(vertical = 4.dp)) {
             BoxWithConstraints {
                 val perRow = if (maxWidth >= 600.dp) 3 else 2
                 Column {
@@ -886,8 +958,14 @@ private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
 }
 
 @Composable
-private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Long) -> String, onDomain: (String) -> Unit) {
-    var blockedOnly by rememberSaveable { mutableStateOf(false) }
+private fun DomainsCard(
+    overview: Overview,
+    actions: OverviewActions,
+    count: (Long) -> String,
+    blockedOnly: Boolean,
+    onBlockedOnly: (Boolean) -> Unit,
+    onDomain: (String) -> Unit,
+) {
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
     RankedCard(
@@ -898,10 +976,10 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
         color = color,
         trailing = {
             SingleChoiceSegmentedButtonRow {
-                SegmentedButton(selected = !blockedOnly, onClick = { blockedOnly = false }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
+                SegmentedButton(selected = !blockedOnly, onClick = { onBlockedOnly(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
                     Text(stringResource(R.string.overview_all_queries), maxLines = 1)
                 }
-                SegmentedButton(selected = blockedOnly, onClick = { blockedOnly = true }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) {
+                SegmentedButton(selected = blockedOnly, onClick = { onBlockedOnly(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) {
                     Text(stringResource(R.string.status_blocked), maxLines = 1)
                 }
             }

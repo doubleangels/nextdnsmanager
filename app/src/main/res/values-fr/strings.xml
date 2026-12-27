@@ -554,7 +554,6 @@
     <string name="notifications_off">Désactivées. Touchez pour autoriser les alertes de l\'app.</string>
     <string name="notification_channel">Alertes</string>
     <string name="notification_channel_description">Alertes de NextDNS Manager, affichées sur cet appareil uniquement.</string>
-    <string name="overview_glance">En un coup d\'œil</string>
     <string name="overview_per_day">Moyenne par jour</string>
     <string name="overview_per_hour">Moyenne par heure</string>
     <string name="overview_peak">Pic d\'activité</string>
@@ -676,4 +675,8 @@
     <string name="report_range_quarter">90 derniers jours</string>
     <string name="lists_entry_options">Options</string>
     <string name="overview_see_all">Tout afficher (%1$d)</string>
+    <string name="overview_protection_on">Ce téléphone utilise %1$s</string>
+    <string name="overview_protection_failing">Le DNS privé est configuré mais ne fonctionne pas</string>
+    <string name="overview_protection_other">Ce téléphone utilise un autre profil NextDNS</string>
+    <string name="overview_protection_off">Ce téléphone n\'utilise pas NextDNS</string>
 </resources>

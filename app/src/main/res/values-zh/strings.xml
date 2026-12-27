@@ -548,7 +548,6 @@
     <string name="notifications_off">已关闭。点按以允许此应用的提醒。</string>
     <string name="notification_channel">提醒</string>
     <string name="notification_channel_description">来自 NextDNS Manager 的提醒，仅在此设备上显示。</string>
-    <string name="overview_glance">概览</string>
     <string name="overview_per_day">每日平均</string>
     <string name="overview_per_hour">每小时平均</string>
     <string name="overview_peak">高峰时间</string>
@@ -656,4 +655,8 @@
     <string name="report_range_quarter">过去 90 天</string>
     <string name="lists_entry_options">选项</string>
     <string name="overview_see_all">查看全部（%1$d）</string>
+    <string name="overview_protection_on">此手机正在使用 %1$s</string>
+    <string name="overview_protection_failing">已设置私人 DNS，但无法正常工作</string>
+    <string name="overview_protection_other">此手机正在使用其他 NextDNS 配置文件</string>
+    <string name="overview_protection_off">此手机未使用 NextDNS</string>
 </resources>

@@ -548,7 +548,6 @@
     <string name="notifications_off">Nonaktif. Ketuk untuk mengizinkan peringatan dari aplikasi ini.</string>
     <string name="notification_channel">Peringatan</string>
     <string name="notification_channel_description">Peringatan dari NextDNS Manager, hanya di perangkat ini.</string>
-    <string name="overview_glance">Sekilas</string>
     <string name="overview_per_day">Rata-rata harian</string>
     <string name="overview_per_hour">Rata-rata per jam</string>
     <string name="overview_peak">Waktu tersibuk</string>
@@ -656,4 +655,8 @@
     <string name="report_range_quarter">90 hari terakhir</string>
     <string name="lists_entry_options">Opsi</string>
     <string name="overview_see_all">Lihat Semua (%1$d)</string>
+    <string name="overview_protection_on">Ponsel ini menggunakan %1$s</string>
+    <string name="overview_protection_failing">DNS Pribadi diatur tetapi tidak berfungsi</string>
+    <string name="overview_protection_other">Ponsel ini menggunakan profil NextDNS lain</string>
+    <string name="overview_protection_off">Ponsel ini tidak menggunakan NextDNS</string>
 </resources>

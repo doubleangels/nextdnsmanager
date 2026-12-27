@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.core.setup.HostnameMatch
+import com.doubleangels.nextdnsmanagement.core.setup.PrivateDnsStatus
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -91,7 +93,7 @@ private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=4600dp")
 @Composable
-fun OverviewPhone() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
+fun OverviewPhone() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions, protection = protected) }
 
 /** Wide windows lay the sections out in columns, with filters for a device and a custom range. */
 @PreviewTest
@@ -103,7 +105,7 @@ fun OverviewTabletFilteredDark() = Themed(dark = true) {
         device = "8F2C1",
         root = true,
     )
-    OverviewScreen(OverviewUiState(filter = filter, overview = loaded), NoActions)
+    OverviewScreen(OverviewUiState(filter = filter, overview = loaded), NoActions, protection = failing, topBlocked = true)
 }
 
 /** Sections load and fail on their own. */
@@ -126,14 +128,18 @@ fun OverviewLoadingAndFailed() = Themed {
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=3600dp", fontScale = 2f)
 @Composable
-fun OverviewPhoneLargeFont() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
+fun OverviewPhoneLargeFont() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions, protection = unprotected) }
 
 /** Right to left (M21). */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=2400dp", locale = "ar")
 @Composable
-fun OverviewPhoneRtl() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions) }
+fun OverviewPhoneRtl() = Themed { OverviewScreen(OverviewUiState(overview = loaded), NoActions, protection = protected) }
 
 /** The Overview with sample data, for the store screenshots in the shell (M24). */
 @Composable
-internal fun StoreOverview(modifier: Modifier) = OverviewScreen(OverviewUiState(overview = loaded), NoActions, modifier)
+internal fun StoreOverview(modifier: Modifier) = OverviewScreen(OverviewUiState(overview = loaded), NoActions, modifier, protection = protected)
+
+private val protected = Protection(PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = true, match = HostnameMatch.ThisProfile), "Family")
+private val failing = Protection(PrivateDnsStatus.Hostname("abc123.dns.nextdns.io", working = false, match = HostnameMatch.ThisProfile), "Family")
+private val unprotected = Protection(PrivateDnsStatus.Off, "Family")

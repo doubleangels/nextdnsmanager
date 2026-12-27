@@ -551,7 +551,6 @@
     <string name="notifications_off">Pois. Napauta salliaksesi sovelluksen ilmoitukset.</string>
     <string name="notification_channel">Hälytykset</string>
     <string name="notification_channel_description">NextDNS Managerin hälytykset, vain tällä laitteella.</string>
-    <string name="overview_glance">Yhdellä silmäyksellä</string>
     <string name="overview_per_day">Päivän keskiarvo</string>
     <string name="overview_per_hour">Tunnin keskiarvo</string>
     <string name="overview_peak">Vilkkain aika</string>
@@ -666,4 +665,8 @@
     <string name="report_range_quarter">Viimeiset 90 päivää</string>
     <string name="lists_entry_options">Valinnat</string>
     <string name="overview_see_all">Näytä kaikki (%1$d)</string>
+    <string name="overview_protection_on">Tämä puhelin käyttää profiilia %1$s</string>
+    <string name="overview_protection_failing">Yksityinen DNS on asetettu, mutta se ei toimi</string>
+    <string name="overview_protection_other">Tämä puhelin käyttää toista NextDNS-profiilia</string>
+    <string name="overview_protection_off">Tämä puhelin ei käytä NextDNS:ää</string>
 </resources>

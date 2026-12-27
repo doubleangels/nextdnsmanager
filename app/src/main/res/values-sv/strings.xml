@@ -551,7 +551,6 @@
     <string name="notifications_off">Av. Tryck för att tillåta aviseringar från appen.</string>
     <string name="notification_channel">Varningar</string>
     <string name="notification_channel_description">Varningar från NextDNS Manager, bara på den här enheten.</string>
-    <string name="overview_glance">I korthet</string>
     <string name="overview_per_day">Dagligt snitt</string>
     <string name="overview_per_hour">Snitt per timme</string>
     <string name="overview_peak">Mest trafik</string>
@@ -666,4 +665,8 @@
     <string name="report_range_quarter">Senaste 90 dagarna</string>
     <string name="lists_entry_options">Alternativ</string>
     <string name="overview_see_all">Visa alla (%1$d)</string>
+    <string name="overview_protection_on">Den här telefonen använder %1$s</string>
+    <string name="overview_protection_failing">Privat DNS är inställd men fungerar inte</string>
+    <string name="overview_protection_other">Den här telefonen använder en annan NextDNS-profil</string>
+    <string name="overview_protection_off">Den här telefonen använder inte NextDNS</string>
 </resources>

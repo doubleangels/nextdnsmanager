@@ -551,7 +551,6 @@
     <string name="notifications_off">Uit. Tik om meldingen van deze app toe te staan.</string>
     <string name="notification_channel">Waarschuwingen</string>
     <string name="notification_channel_description">Waarschuwingen van NextDNS Manager, alleen op dit apparaat.</string>
-    <string name="overview_glance">In één oogopslag</string>
     <string name="overview_per_day">Daggemiddelde</string>
     <string name="overview_per_hour">Uurgemiddelde</string>
     <string name="overview_peak">Drukste moment</string>
@@ -666,4 +665,8 @@
     <string name="report_range_quarter">Laatste 90 dagen</string>
     <string name="lists_entry_options">Opties</string>
     <string name="overview_see_all">Alles tonen (%1$d)</string>
+    <string name="overview_protection_on">Deze telefoon gebruikt %1$s</string>
+    <string name="overview_protection_failing">Privé-DNS is ingesteld maar werkt niet</string>
+    <string name="overview_protection_other">Deze telefoon gebruikt een ander NextDNS-profiel</string>
+    <string name="overview_protection_off">Deze telefoon gebruikt NextDNS niet</string>
 </resources>

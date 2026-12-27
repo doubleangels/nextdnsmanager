@@ -87,7 +87,7 @@ class AccessibilityTest {
         }
         rule.enableAccessibilityChecks()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        waitForText(str(R.string.overview_glance))
+        waitForText(str(R.string.overview_queries_over_time))
         check()
         open(R.string.tab_logs, str(R.string.tab_logs))
         open(R.string.tab_filtering, str(R.string.lists_denylist))

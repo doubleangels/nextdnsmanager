@@ -612,7 +612,6 @@
     <string name="notifications_off">Off. Tap to allow alerts from this app.</string>
     <string name="notification_channel">Alerts</string>
     <string name="notification_channel_description">Alerts from NextDNS Manager, shown on this device only.</string>
-    <string name="overview_glance">At a Glance</string>
     <string name="overview_per_day">Daily Average</string>
     <string name="overview_per_hour">Hourly Average</string>
     <string name="overview_peak">Busiest Time</string>
@@ -727,4 +726,8 @@
     <string name="report_range_quarter">Last 90 days</string>
     <string name="lists_entry_options">Options</string>
     <string name="overview_see_all">See All (%1$d)</string>
+    <string name="overview_protection_on">This phone uses %1$s</string>
+    <string name="overview_protection_failing">Private DNS is set but not working</string>
+    <string name="overview_protection_other">This phone uses another NextDNS profile</string>
+    <string name="overview_protection_off">This phone isn\'t using NextDNS</string>
 </resources>
