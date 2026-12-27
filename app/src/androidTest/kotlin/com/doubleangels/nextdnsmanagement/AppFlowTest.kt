@@ -187,9 +187,7 @@ class AppFlowTest {
         click(str(R.string.overview_group_root))
         // The chip for the active filter shows too, so match the switch in the sheet.
         rule.onNode(hasText(str(R.string.overview_group_root), substring = true) and isToggleable()).assertIsOn()
-        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        rule.waitForIdle()
-        // The grouping now shows as a chip that clears it.
+        // The grouping also shows as a chip under the range buttons, with a cross that clears it.
         rule.onNodeWithContentDescription(str(R.string.overview_group_off)).assertExists()
         click(str(R.string.range_day))
         rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
