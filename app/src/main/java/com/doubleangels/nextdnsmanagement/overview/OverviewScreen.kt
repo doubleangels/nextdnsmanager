@@ -2,6 +2,34 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.style.TextAlign
+import com.doubleangels.nextdnsmanagement.domains.DomainOutcome
+import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatterBuilder
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Switch
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.material3.RichTooltip
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipBox
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.outlined.Info
@@ -173,6 +201,8 @@ interface OverviewActions : DomainActions {
     fun setRoot(root: Boolean) {}
     fun openReason(id: String, name: String) {}
     fun closeReason() {}
+    /** Takes back a Block or Allow from the snackbar. */
+    fun undo(outcome: DomainOutcome.Added) {}
 }
 
 /** The Overview of [profile], backed by the activity's [OverviewViewModel]. */
@@ -198,6 +228,7 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
             override fun setRoot(root: Boolean) = model.setRoot(root)
             override fun openReason(id: String, name: String) = model.openReason(id, name)
             override fun closeReason() = model.closeReason()
+            override fun undo(outcome: DomainOutcome.Added) = model.undo(outcome)
             override fun messageShown(id: Long) = model.messageShown(id)
             override fun shareReport(rangeLabel: String, colors: ReportColors) {
                 val overview = model.state.value.overview
@@ -219,6 +250,22 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
     )
 }
 
+/** True when every section failed, so each shows a quiet note and [FailedBanner] holds the one Retry. */
+private val LocalQuietFailures = staticCompositionLocalOf { false }
+
+/** One error and one Retry for the whole Overview, in place of a Retry per section. */
+@Composable
+private fun FailedBanner(series: Section<*>, actions: OverviewActions) {
+    val error = (series as? Section.Failed)?.error ?: return
+    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            Text(errorMessage(error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.weight(1f))
+            TextButton(onClick = actions::retry, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text(stringResource(R.string.retry_all), fontWeight = FontWeight.SemiBold) }
+        }
+    }
+}
+
 /** Whether this phone's Private DNS uses the selected profile, for the line at the top of the Overview. */
 data class Protection(val status: PrivateDnsStatus, val profileName: String)
 
@@ -238,12 +285,26 @@ fun OverviewScreen(
     var country by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val messageText = state.message?.let { domainOutcomeText(it.outcome) }
+    val undoLabel = stringResource(R.string.undo)
     LaunchedEffect(state.message?.id) {
         val message = state.message ?: return@LaunchedEffect
-        if (messageText != null) snackbar.showSnackbar(messageText)
+        val outcome = message.outcome
+        if (messageText != null) {
+            // A Block or Allow can be taken back. The other outcomes have nothing to undo.
+            val added = outcome as? DomainOutcome.Added
+            val result = snackbar.showSnackbar(
+                messageText,
+                actionLabel = added?.let { undoLabel },
+                duration = if (added != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+            if (added != null && result == SnackbarResult.ActionPerformed) actions.undo(added)
+        }
         actions.messageShown(message.id)
     }
+    // When every section failed, one banner offers one Retry, and the sections stay quiet.
+    val allFailed = overview.series is Section.Failed && Breakdown.entries.all { overview[it] is Section.Failed }
     Box(modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalQuietFailures provides allFailed) {
     AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(minSize = 360.dp),
@@ -256,7 +317,12 @@ fun OverviewScreen(
             state.cachedAt?.let { at ->
                 item(key = "cached", span = StaggeredGridItemSpan.FullLine) { CachedNote(at) }
             }
-            item(key = "headline", span = StaggeredGridItemSpan.FullLine) { Hero(overview, state.filter.range, actions, protection) }
+            item(key = "headline", span = StaggeredGridItemSpan.FullLine) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (allFailed) FailedBanner(overview.series, actions)
+                    Hero(overview, state.filter.range, actions, protection)
+                }
+            }
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "domains") { DomainsCard(overview, actions, count, topBlocked, onTopBlocked) { domain = it } }
             item(key = "reasons") {
@@ -304,6 +370,7 @@ fun OverviewScreen(
                 ) { country = it.key }
             }
         }
+    }
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
@@ -384,6 +451,7 @@ private fun BreakdownGrid(overview: Overview, actions: OverviewActions) {
                 actions,
                 cell,
                 othersKey = "others",
+                namedTotal = stringResource(R.string.overview_in_total),
             ) { if (it.key == "others") others else it.key.replaceFirstChar(Char::titlecase) }
         }
     }
@@ -396,6 +464,8 @@ private fun MiniBreakdown(
     actions: OverviewActions,
     modifier: Modifier = Modifier,
     othersKey: String? = null,
+    /** Shows the share of every named part in the centre, captioned with this, in place of the largest part. */
+    namedTotal: String? = null,
     label: (AnalyticsRow) -> String,
 ) {
     val format = remember { NumberFormat.getIntegerInstance() }
@@ -407,7 +477,9 @@ private fun MiniBreakdown(
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             when (section) {
                 Section.Loading -> Skeleton(lines = 3)
-                is Section.Failed -> {
+                is Section.Failed -> if (LocalQuietFailures.current) {
+                    Text(stringResource(R.string.overview_not_loaded), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
                     Text(errorMessage(section.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = actions::retry, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.retry)) }
                 }
@@ -423,8 +495,18 @@ private fun MiniBreakdown(
                         if (rest > 0) top + Slice(othersLabel, rest, palette.last()) else top
                     }
                     val total = slices.sumOf { it.value }.coerceAtLeast(1L)
-                    Donut(slices, Modifier.size(84.dp).align(Alignment.CenterHorizontally), thickness = 12.dp) {
-                        Text(percent.format(slices.first().value.toDouble() / total), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    // The centre always says what its figure is: the largest part, or the named parts together.
+                    val named = rows.filter { it.key != othersKey }.sumOf { it.queries }
+                    val (centre, caption) = if (namedTotal != null) {
+                        named.toDouble() / rows.sumOf { it.queries }.coerceAtLeast(1L) to namedTotal
+                    } else {
+                        slices.first().value.toDouble() / total to shortProtocol(slices.first().label)
+                    }
+                    Donut(slices, Modifier.size(92.dp).align(Alignment.CenterHorizontally), thickness = 10.dp) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 66.dp)) {
+                            Text(percent.format(centre), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+                            Text(caption, style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         slices.forEach { slice ->
@@ -508,24 +590,32 @@ private const val UNIDENTIFIED = "__UNIDENTIFIED__"
 private fun Filters(state: OverviewUiState, actions: OverviewActions) {
     val filter = state.filter
     var picking by rememberSaveable { mutableStateOf(false) }
+    var sheet by rememberSaveable { mutableStateOf(false) }
+    val range = filter.range
+    // Range presets stay one tap away. Dates, device and grouping live in one sheet,
+    // and only the ones in use show as chips, so the first number is close to the top.
+    val active = listOf(range is CustomRange, filter.device != null, filter.root).count { it }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val presets = PresetRange.entries
             val labels = listOf(R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter)
             SingleChoiceSegmentedButtonRow(Modifier.weight(1f, fill = false).widthIn(max = 480.dp)) {
                 presets.forEachIndexed { index, preset ->
                     SegmentedButton(
-                        selected = filter.range == preset,
+                        selected = range == preset,
                         onClick = { actions.setRange(preset) },
                         shape = SegmentedButtonDefaults.itemShape(index, presets.size),
                         icon = {},
                     ) { Text(stringResource(labels[index]), maxLines = 1) }
                 }
             }
-            IconButton(onClick = { picking = true }) {
-                Icon(Icons.Outlined.DateRange, contentDescription = stringResource(R.string.overview_range_custom))
+            val filtersLabel = if (active > 0) pluralStringResource(R.plurals.overview_filters_active, active, active) else stringResource(R.string.overview_filters)
+            IconButton(onClick = { sheet = true }, modifier = Modifier.semantics { contentDescription = filtersLabel }) {
+                BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
+                    Icon(Icons.Outlined.Tune, contentDescription = null)
+                }
             }
-            val rangeLabel = rangeLabel(filter.range)
+            val rangeLabel = rangeLabel(range)
             val scheme = MaterialTheme.colorScheme
             val colors = ReportColors(
                 background = scheme.surfaceContainerLow.toArgb(),
@@ -539,70 +629,100 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                 Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.report_share))
             }
         }
-        // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val range = filter.range
-            if (range is CustomRange) {
-                InputChip(
-                    selected = true,
-                    onClick = { picking = true },
-                    label = { Text(formatRange(range)) },
-                    trailingIcon = {
-                        IconButton(onClick = { actions.setRange(PresetRange.Week) }, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.overview_range_clear), modifier = Modifier.size(18.dp))
-                        }
-                    },
-                )
+        if (active > 0) {
+            // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (range is CustomRange) {
+                    ActiveFilter(formatRange(range), stringResource(R.string.overview_range_clear), onOpen = { picking = true }) { actions.setRange(PresetRange.Week) }
+                }
+                filter.device?.let { id ->
+                    val unidentified = stringResource(R.string.overview_unidentified_device)
+                    val name = state.overview[Breakdown.Devices].valueOrNull?.firstOrNull { it.key == id }?.let { deviceName(it, unidentified) } ?: id
+                    ActiveFilter(stringResource(R.string.overview_device_named, name), stringResource(R.string.overview_all_devices), onOpen = { sheet = true }) { actions.setDevice(null) }
+                }
+                if (filter.root) {
+                    ActiveFilter(stringResource(R.string.overview_group_root), stringResource(R.string.overview_group_off), onOpen = { sheet = true }) { actions.setRoot(false) }
+                }
             }
-            DeviceFilter(state, actions)
-            FilterChip(
-                selected = filter.root,
-                onClick = { actions.setRoot(!filter.root) },
-                label = { Text(stringResource(R.string.overview_group_root)) },
-                leadingIcon = if (filter.root) { { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(18.dp)) } } else null,
-            )
         }
     }
+    if (sheet) FilterSheet(state, actions, onPickDates = { sheet = false; picking = true }) { sheet = false }
     if (picking) RangePicker(onDismiss = { picking = false }) { picked -> picking = false; actions.setRange(picked) }
 }
 
+/** A filter in use: tap to change it, or the cross to clear it. */
 @Composable
-private fun DeviceFilter(state: OverviewUiState, actions: OverviewActions) {
+private fun ActiveFilter(label: String, clearLabel: String, onOpen: () -> Unit, onClear: () -> Unit) {
+    InputChip(
+        selected = true,
+        onClick = onOpen,
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) },
+        trailingIcon = {
+            IconButton(onClick = onClear, modifier = Modifier.size(24.dp)) {
+                Icon(Icons.Filled.Close, contentDescription = clearLabel, modifier = Modifier.size(18.dp))
+            }
+        },
+    )
+}
+
+/** Dates, device and grouping, with Clear All when any is in use. Changes apply at once. */
+@Composable
+private fun FilterSheet(state: OverviewUiState, actions: OverviewActions, onPickDates: () -> Unit, onDismiss: () -> Unit) {
+    val filter = state.filter
     val unidentified = stringResource(R.string.overview_unidentified_device)
     val devices = state.overview[Breakdown.Devices].valueOrNull.orEmpty()
-    val selected = state.filter.device
-    var open by remember { mutableStateOf(false) }
-    val selectedName = selected?.let { id -> devices.firstOrNull { it.key == id }?.let { deviceName(it, unidentified) } ?: id }
-    Column {
-        FilterChip(
-            selected = selected != null,
-            onClick = { open = true },
-            label = {
-                Text(
-                    selectedName?.let { stringResource(R.string.overview_device_named, it) } ?: stringResource(R.string.overview_all_devices),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 200.dp),
-                )
-            },
-            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, Modifier.size(18.dp)) },
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.overview_all_devices)) },
-                onClick = { open = false; actions.setDevice(null) },
-                trailingIcon = { if (selected == null) Icon(Icons.Filled.Check, contentDescription = null) },
-            )
-            devices.forEach { device ->
-                DropdownMenuItem(
-                    text = { Text(deviceName(device, unidentified)) },
-                    onClick = { open = false; actions.setDevice(device.key) },
-                    trailingIcon = { if (selected == device.key) Icon(Icons.Filled.Check, contentDescription = null) },
-                )
+    val range = filter.range
+    val any = range is CustomRange || filter.device != null || filter.root
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.overview_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+                if (any) {
+                    TextButton(onClick = {
+                        if (range is CustomRange) actions.setRange(PresetRange.Week)
+                        actions.setDevice(null)
+                        actions.setRoot(false)
+                    }) { Text(stringResource(R.string.overview_clear_all)) }
+                }
             }
+            SheetHeader(stringResource(R.string.overview_filter_dates))
+            ListItem(
+                headlineContent = { Text(if (range is CustomRange) formatRange(range) else stringResource(R.string.overview_range_custom)) },
+                leadingContent = { Icon(Icons.Outlined.DateRange, contentDescription = null) },
+                modifier = Modifier.clickable(onClick = onPickDates),
+            )
+            SheetHeader(stringResource(R.string.overview_filter_device))
+            val options = listOf<Pair<String?, String>>(null to stringResource(R.string.overview_all_devices)) + devices.map { it.key to deviceName(it, unidentified) }
+            Column(Modifier.selectableGroup()) {
+                options.forEach { (id, name) ->
+                    ListItem(
+                        headlineContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingContent = { RadioButton(selected = filter.device == id, onClick = null) },
+                        modifier = Modifier.selectable(selected = filter.device == id, role = Role.RadioButton) { actions.setDevice(id) },
+                    )
+                }
+            }
+            SheetHeader(stringResource(R.string.overview_filter_domains))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.overview_group_root)) },
+                supportingContent = { Text(stringResource(R.string.overview_group_root_body)) },
+                trailingContent = { Switch(checked = filter.root, onCheckedChange = null) },
+                modifier = Modifier.toggleable(value = filter.root, role = Role.Switch) { actions.setRoot(it) },
+            )
         }
     }
 }
+
+@Composable
+private fun SheetHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp).semantics { heading() },
+    )
+}
+
 
 /** NextDNS keeps logs for up to two years, so older dates cannot have data. */
 private const val MAX_DAYS_BACK = 730L
@@ -706,16 +826,15 @@ private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions,
                         autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize),
                     )
                     if (previous != null && total != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()))
-                            Text(stringResource(R.string.report_vs_previous), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-                        }
+                        ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()), R.string.overview_more_queries, R.string.overview_fewer_queries)
+                        // One caption under the pills says what both compare against.
+                        Text(stringResource(R.string.report_vs_previous), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.semantics(mergeDescendants = true) {}) {
                     Overline(stringResource(R.string.status_blocked))
                     Text(share(blocked), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold), color = status.blocked.color, maxLines = 1)
-                    if (previous != null && total != null) ChangePill(stringResource(R.string.overview_change_blocked), Change(blocked ?: 0L, previous["blocked"] ?: 0L))
+                    if (previous != null && total != null) ChangePill(stringResource(R.string.overview_change_blocked), Change(blocked ?: 0L, previous["blocked"] ?: 0L), R.string.overview_more_blocked, R.string.overview_fewer_blocked)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -821,7 +940,7 @@ private fun Overline(text: String) {
 
 /** "↑ 12%" in a small pill, read as "Queries up 12% from the previous period". Nothing when there is no earlier figure. */
 @Composable
-private fun ChangePill(label: String, change: Change) {
+private fun ChangePill(label: String, change: Change, @StringRes more: Int, @StringRes fewer: Int) {
     val ratio = change.ratio ?: return
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 0 } }
     val up = ratio >= 0
@@ -834,7 +953,7 @@ private fun ChangePill(label: String, change: Change) {
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(if (up) Icons.Outlined.ArrowUpward else Icons.Outlined.ArrowDownward, contentDescription = null, modifier = Modifier.size(with(LocalDensity.current) { 13.sp.toDp() }))
-            Text(amount, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(if (up) more else fewer, amount), style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }
@@ -849,7 +968,12 @@ private fun Glance(overview: Overview) {
     val format = remember { NumberFormat.getIntegerInstance() }
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
     val series = overview.series.valueOrNull
-    val timeFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
+    // Hourly buckets name the hour, daily ones the day: a midnight time on a daily bucket would mislead.
+    val daily = (series?.intervalSeconds ?: 0L) >= 86_400
+    val timeFormatter = remember(daily) {
+        val skeleton = if (daily) "EEEMMMd" else "EEEjmm"
+        DateTimeFormatterBuilder().appendPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), skeleton)).toFormatter().withZone(ZoneId.systemDefault())
+    }
     val average = remember(series) { series?.let { averageRate(it) } }
     val peak = remember(series) { series?.peak() }
     val devices = overview[Breakdown.Devices].valueOrNull?.size
@@ -857,11 +981,16 @@ private fun Glance(overview: Overview) {
     val dnssec = overview[Breakdown.Dnssec].valueOrNull?.let { share(it, "true") }
     val ipv6 = overview[Breakdown.IpVersions].valueOrNull?.let { share(it, "6") }
     val metrics = listOf(
-        Metric(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format)),
-        Metric(stringResource(R.string.overview_dnssec), dnssec?.let(percent::format)),
-        Metric(stringResource(R.string.overview_ipv6), ipv6?.let(percent::format)),
+        Metric(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), help = stringResource(R.string.overview_encrypted_help)),
+        Metric(stringResource(R.string.overview_dnssec), dnssec?.let(percent::format), help = stringResource(R.string.overview_dnssec_help)),
+        Metric(stringResource(R.string.overview_ipv6), ipv6?.let(percent::format), help = stringResource(R.string.overview_ipv6_help)),
         Metric(stringResource(if (average?.perHour == true) R.string.overview_per_hour else R.string.overview_per_day), average?.let { format.format(it.value) }),
-        Metric(stringResource(R.string.overview_peak), peak?.let { format.format(it.second) }, peak?.let { timeFormatter.format(it.first) }),
+        // The label promises a time, so the time is the value and the count is the detail.
+        Metric(
+            stringResource(R.string.overview_peak),
+            peak?.let { timeFormatter.format(it.first) },
+            peak?.let { pluralStringResource(R.plurals.overview_peak_queries, it.second.toInt().coerceAtLeast(0), format.format(it.second)) },
+        ),
         Metric(stringResource(R.string.overview_devices), devices?.let(format::format)),
     )
     val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
@@ -885,21 +1014,46 @@ private fun Glance(overview: Overview) {
     }
 }
 
-private data class Metric(val label: String, val value: String?, val detail: String? = null)
+private data class Metric(val label: String, val value: String?, val detail: String? = null, val help: String? = null)
 
 @Composable
 private fun MetricCell(metric: Metric, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxHeight().semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    // A metric with a plain-language explanation shows it in a tooltip on tap, marked by an info icon.
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    val cell: @Composable (Modifier) -> Unit = { m ->
+        Column(
+            m.fillMaxHeight().semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(metric.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (metric.help != null) {
+                    Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                }
+            }
+            AnimatedContent(targetState = metric.value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "metric") {
+                Text(it, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize))
+            }
+            if (metric.detail != null) {
+                Text(metric.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+    if (metric.help == null) {
+        cell(modifier)
+        return
+    }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { RichTooltip(title = { Text(metric.label) }) { Text(metric.help) } },
+        state = tooltip,
+        modifier = modifier,
     ) {
-        Text(metric.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        AnimatedContent(targetState = metric.value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "metric") {
-            Text(it, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-        }
-        if (metric.detail != null) {
-            Text(metric.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        cell(
+            Modifier.clickable(onClickLabel = stringResource(R.string.overview_explain)) { scope.launch { tooltip.show() } }
+                .semantics { stateDescription = metric.help },
+        )
     }
 }
 
@@ -1065,6 +1219,10 @@ private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count
 /** A failed section: the reason and a retry, small enough that a screen of failures stays readable. */
 @Composable
 private fun InlineError(message: String, onRetry: () -> Unit) {
+    if (LocalQuietFailures.current) {
+        Text(stringResource(R.string.overview_not_loaded), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -1076,4 +1234,12 @@ private inline fun <T, R> Section<T>.map(transform: (T) -> R): Section<R> = when
     is Section.Ready -> Section.Ready(transform(value))
     is Section.Failed -> this
     Section.Loading -> Section.Loading
+}
+
+/** The usual short names for encrypted DNS, so a ring centre fits "DoH" where "DNS-over-HTTPS" would break. */
+private fun shortProtocol(label: String): String = when (label.lowercase()) {
+    "dns-over-https" -> "DoH"
+    "dns-over-tls" -> "DoT"
+    "dns-over-quic" -> "DoQ"
+    else -> label
 }

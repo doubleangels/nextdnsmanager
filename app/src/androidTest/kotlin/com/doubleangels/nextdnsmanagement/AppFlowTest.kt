@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.hasScrollToKeyAction
 import android.content.Intent
@@ -180,8 +181,13 @@ class AppFlowTest {
         assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
         // Filters stay usable while sections fail.
         scrollOverviewTo("filters")
+        rule.onNodeWithContentDescription(str(R.string.overview_filters)).performClick()
         click(str(R.string.overview_group_root))
-        rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsSelected()
+        rule.onNode(hasText(str(R.string.overview_group_root)) and hasClickAction()).assertIsOn()
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        // The grouping now shows as a chip that clears it.
+        rule.onNodeWithContentDescription(str(R.string.overview_group_off)).assertExists()
         click(str(R.string.range_day))
         rule.onNode(hasText(str(R.string.range_day)) and hasClickAction()).assertIsSelected()
         scrollOverviewTo("headline")

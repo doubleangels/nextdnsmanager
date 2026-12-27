@@ -730,4 +730,30 @@
     <string name="overview_protection_failing">Private DNS is set but not working</string>
     <string name="overview_protection_other">This phone uses another NextDNS profile</string>
     <string name="overview_protection_off">This phone isn\'t using NextDNS</string>
+    <string name="retry_all">Retry All</string>
+    <string name="overview_not_loaded">Not loaded</string>
+    <string name="overview_more_queries">%1$s more queries</string>
+    <string name="overview_fewer_queries">%1$s fewer queries</string>
+    <string name="overview_more_blocked">%1$s more blocked</string>
+    <string name="overview_fewer_blocked">%1$s fewer blocked</string>
+    <string name="overview_in_total">in total</string>
+    <string name="overview_encrypted_help">Queries sent over DNS-over-HTTPS or DNS-over-TLS, so the network can\'t read or change them.</string>
+    <string name="overview_dnssec_help">Answers checked against the domain\'s signature, which proves they weren\'t tampered with. Many domains aren\'t signed, so a low share is normal.</string>
+    <string name="overview_ipv6_help">Queries for IPv6 addresses, the newer internet addressing. The share depends on your network and apps, not on your settings.</string>
+    <string name="overview_explain">Explain</string>
+    <string name="overview_filters">Filters</string>
+    <string name="overview_group_off">Stop grouping by root domain</string>
+    <string name="overview_clear_all">Clear All</string>
+    <string name="overview_filter_dates">Dates</string>
+    <string name="overview_filter_device">Device</string>
+    <string name="overview_filter_domains">Domains</string>
+    <string name="overview_group_root_body">Count subdomains under their main domain, like mail.google.com under google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s query</item>
+        <item quantity="other">%1$s queries</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filters, %1$d in use</item>
+        <item quantity="other">Filters, %1$d in use</item>
+    </plurals>
 </resources>

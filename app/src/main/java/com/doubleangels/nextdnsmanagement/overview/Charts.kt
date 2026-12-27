@@ -1,5 +1,12 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -100,7 +107,7 @@ fun LineChart(
 ) {
     var table by rememberSaveable { mutableStateOf(false) }
     Column(modifier) {
-        ChartDrawing(lines, startLabel, endLabel, maxLabel, summary)
+        ChartDrawing(lines, startLabel, endLabel, maxLabel, summary, rowLabels, format)
         TextButton(onClick = { table = !table }, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(if (table) R.string.chart_hide_table else R.string.chart_show_table))
         }
@@ -134,8 +141,23 @@ private fun ChartTable(lines: List<ChartLine>, rowLabels: List<String>, format: 
 }
 
 @Composable
-private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: String, maxLabel: String, summary: String) {
+private fun ChartDrawing(
+    lines: List<ChartLine>,
+    startLabel: String,
+    endLabel: String,
+    maxLabel: String,
+    summary: String,
+    rowLabels: List<String>,
+    format: (Long) -> String,
+) {
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val marker = MaterialTheme.colorScheme.onSurfaceVariant
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
+    // Touch and drag across the chart to read one interval. The table stays the accessible way in.
+    var scrub by remember(lines) { mutableStateOf<Int?>(null) }
+    val count = lines.maxOfOrNull { it.values.size } ?: 0
+    fun indexAt(x: Float, width: Int): Int? =
+        if (count == 0 || width <= 0) null else ((x / width) * (count - 1)).roundToInt().coerceIn(0, count - 1)
     // The lines draw in from the start each time the data changes.
     // Previews and screenshots show the finished chart.
     val still = LocalInspectionMode.current
@@ -147,10 +169,38 @@ private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: S
         reveal.animateTo(1f, motion)
     }
     Column(Modifier.clearAndSetSemantics { contentDescription = summary }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val picked = scrub
+        if (picked == null) {
+            Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(rowLabels.getOrElse(picked) { "" }, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
+                lines.forEach { line ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(line.color))
+                        Text(format(line.values.getOrElse(picked) { 0L }), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
         // Paths are built once per size and data. The reveal animation only redraws them.
         Spacer(
-            Modifier.fillMaxWidth().height(180.dp).drawWithCache {
+            Modifier.fillMaxWidth().height(180.dp)
+                .pointerInput(count) {
+                    detectTapGestures(onPress = { offset ->
+                        scrub = indexAt(offset.x, size.width)
+                        tryAwaitRelease()
+                        scrub = null
+                    })
+                }
+                .pointerInput(count) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { scrub = indexAt(it.x, size.width) },
+                        onDragEnd = { scrub = null },
+                        onDragCancel = { scrub = null },
+                    ) { change, _ -> scrub = indexAt(change.position.x, size.width) }
+                }
+                .drawWithCache {
                 val max = lines.maxOf { line -> line.values.maxOrNull() ?: 0L }.coerceAtLeast(1L).toFloat() * 1.08f
                 val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
                 val stroke = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -185,6 +235,17 @@ private fun ChartDrawing(lines: List<ChartLine>, startLabel: String, endLabel: S
                         shapes.forEach { (curve, area, color) ->
                             drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0f))))
                             drawPath(curve, color, style = stroke)
+                        }
+                    }
+                    val at = scrub
+                    if (at != null && count > 0) {
+                        val x = if (count > 1) at * size.width / (count - 1) else size.width / 2
+                        drawLine(marker, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                        lines.forEach { line ->
+                            val v = line.values.getOrNull(at) ?: return@forEach
+                            val y = size.height - v / max * size.height
+                            drawCircle(surface, radius = 5.dp.toPx(), center = Offset(x, y))
+                            drawCircle(line.color, radius = 3.5.dp.toPx(), center = Offset(x, y))
                         }
                     }
                 }
@@ -277,7 +338,7 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
             val shape = RoundedCornerShape(10.dp)
             val rowModifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = 48.dp)
                 .clip(shape)
                 .let { m -> if (onClick != null) m.clickable { onClick(item) } else m }
                 .semantics(mergeDescendants = true) { contentDescription = description }
@@ -302,6 +363,10 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
                             }
                         }
                         Text(format(item.count), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+                        // Only rows that open something carry a chevron, so static rows don't look tappable.
+                        if (onClick != null) {
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp).padding(start = 0.dp))
+                        }
                     }
                     if (item.detail != null) {
                         Text(item.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

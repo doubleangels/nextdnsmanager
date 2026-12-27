@@ -669,4 +669,30 @@
     <string name="overview_protection_failing">Privates DNS ist eingerichtet, funktioniert aber nicht</string>
     <string name="overview_protection_other">Dieses Telefon nutzt ein anderes NextDNS-Profil</string>
     <string name="overview_protection_off">Dieses Telefon nutzt NextDNS nicht</string>
+    <string name="retry_all">Alle erneut versuchen</string>
+    <string name="overview_not_loaded">Nicht geladen</string>
+    <string name="overview_more_queries">%1$s mehr Anfragen</string>
+    <string name="overview_fewer_queries">%1$s weniger Anfragen</string>
+    <string name="overview_more_blocked">%1$s mehr blockiert</string>
+    <string name="overview_fewer_blocked">%1$s weniger blockiert</string>
+    <string name="overview_in_total">insgesamt</string>
+    <string name="overview_encrypted_help">Anfragen über DNS-over-HTTPS oder DNS-over-TLS, die das Netzwerk weder lesen noch verändern kann.</string>
+    <string name="overview_dnssec_help">Antworten, die anhand der Signatur der Domain geprüft wurden und damit nachweislich unverändert sind. Viele Domains sind nicht signiert, ein geringer Anteil ist also normal.</string>
+    <string name="overview_ipv6_help">Anfragen nach IPv6-Adressen, der neueren Internet-Adressierung. Der Anteil hängt von Netzwerk und Apps ab, nicht von deinen Einstellungen.</string>
+    <string name="overview_explain">Erklären</string>
+    <string name="overview_filters">Filter</string>
+    <string name="overview_group_off">Nicht mehr nach Stammdomain gruppieren</string>
+    <string name="overview_clear_all">Alle löschen</string>
+    <string name="overview_filter_dates">Zeitraum</string>
+    <string name="overview_filter_device">Gerät</string>
+    <string name="overview_filter_domains">Domains</string>
+    <string name="overview_group_root_body">Subdomains unter ihrer Hauptdomain zählen, etwa mail.google.com unter google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s Anfrage</item>
+        <item quantity="other">%1$s Anfragen</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filter, %1$d aktiv</item>
+        <item quantity="other">Filter, %1$d aktiv</item>
+    </plurals>
 </resources>

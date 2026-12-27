@@ -669,4 +669,30 @@
     <string name="overview_protection_failing">Privé-DNS is ingesteld maar werkt niet</string>
     <string name="overview_protection_other">Deze telefoon gebruikt een ander NextDNS-profiel</string>
     <string name="overview_protection_off">Deze telefoon gebruikt NextDNS niet</string>
+    <string name="retry_all">Alles opnieuw proberen</string>
+    <string name="overview_not_loaded">Niet geladen</string>
+    <string name="overview_more_queries">%1$s meer verzoeken</string>
+    <string name="overview_fewer_queries">%1$s minder verzoeken</string>
+    <string name="overview_more_blocked">%1$s meer geblokkeerd</string>
+    <string name="overview_fewer_blocked">%1$s minder geblokkeerd</string>
+    <string name="overview_in_total">in totaal</string>
+    <string name="overview_encrypted_help">Verzoeken via DNS-over-HTTPS of DNS-over-TLS, die het netwerk niet kan lezen of wijzigen.</string>
+    <string name="overview_dnssec_help">Antwoorden die zijn gecontroleerd met de handtekening van het domein, wat bewijst dat er niet mee is geknoeid. Veel domeinen zijn niet ondertekend, dus een laag aandeel is normaal.</string>
+    <string name="overview_ipv6_help">Verzoeken voor IPv6-adressen, de nieuwere internetadressering. Het aandeel hangt af van je netwerk en apps, niet van je instellingen.</string>
+    <string name="overview_explain">Uitleggen</string>
+    <string name="overview_filters">Filters</string>
+    <string name="overview_group_off">Niet meer groeperen op hoofddomein</string>
+    <string name="overview_clear_all">Alles wissen</string>
+    <string name="overview_filter_dates">Datums</string>
+    <string name="overview_filter_device">Apparaat</string>
+    <string name="overview_filter_domains">Domeinen</string>
+    <string name="overview_group_root_body">Subdomeinen tellen onder hun hoofddomein, zoals mail.google.com onder google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s verzoek</item>
+        <item quantity="other">%1$s verzoeken</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filters, %1$d actief</item>
+        <item quantity="other">Filters, %1$d actief</item>
+    </plurals>
 </resources>

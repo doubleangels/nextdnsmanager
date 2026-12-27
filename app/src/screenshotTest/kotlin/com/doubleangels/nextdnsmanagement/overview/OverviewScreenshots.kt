@@ -124,6 +124,18 @@ fun OverviewLoadingAndFailed() = Themed {
     OverviewScreen(OverviewUiState(overview = partial), NoActions)
 }
 
+/** Everything failed: one banner with one Retry, and quiet sections. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=1400dp")
+@Composable
+fun OverviewAllFailed() = Themed(dark = true) {
+    val failed = Overview(
+        breakdowns = Breakdown.entries.associateWith { Section.Failed(AppError.Offline) },
+        series = Section.Failed(AppError.Offline),
+    )
+    OverviewScreen(OverviewUiState(overview = failed), NoActions, protection = protected)
+}
+
 /** 200% font (M21): nothing clips or overlaps. */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=3600dp", fontScale = 2f)

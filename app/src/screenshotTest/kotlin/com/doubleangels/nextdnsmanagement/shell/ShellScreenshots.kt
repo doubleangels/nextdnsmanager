@@ -85,32 +85,32 @@ private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun PhoneOverview() = Themed { MainShell(active, online = true, settings = settings, actions = NoActions) }
+fun PhoneOverview() = Themed { MainShell(active, online = true, settings = settings, actions = NoActions, destination = storeDestination) }
 
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun PhoneOffline() = Themed(dark = true) { MainShell(active, online = false, settings = settings, actions = NoActions) }
+fun PhoneOffline() = Themed(dark = true) { MainShell(active, online = false, settings = settings, actions = NoActions, destination = storeDestination) }
 
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=1500dp")
 @Composable
 fun PhoneAppSettings() = Themed {
-    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings)))
+    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings)), destination = storeDestination)
 }
 
 /** Expanded width: a navigation rail. */
 @PreviewTest
 @Preview(device = Devices.PIXEL_TABLET)
 @Composable
-fun TabletOverview() = Themed { MainShell(active, online = true, settings = settings, actions = NoActions) }
+fun TabletOverview() = Themed { MainShell(active, online = true, settings = settings, actions = NoActions, destination = storeDestination) }
 
 /** A foldable, unfolded. Folding it changes the window size without recreating the activity. */
 @PreviewTest
 @Preview(device = Devices.PIXEL_FOLD)
 @Composable
 fun FoldableUnfolded() = Themed(dark = true) {
-    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.Logs)))
+    MainShell(active, online = true, settings = settings, actions = NoActions, initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.Logs)), destination = storeDestination)
 }
 
 @PreviewTest
@@ -144,6 +144,7 @@ fun ViewerWithTwoAccounts() = Themed {
         online = true,
         settings = settings,
         actions = NoActions,
+        destination = storeDestination,
     )
 }
 

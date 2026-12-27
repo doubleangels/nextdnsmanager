@@ -659,4 +659,28 @@
     <string name="overview_protection_failing">プライベート DNS は設定されていますが機能していません</string>
     <string name="overview_protection_other">このスマートフォンは別の NextDNS プロファイルを使用中</string>
     <string name="overview_protection_off">このスマートフォンは NextDNS を使用していません</string>
+    <string name="retry_all">すべて再試行</string>
+    <string name="overview_not_loaded">読み込まれていません</string>
+    <string name="overview_more_queries">クエリ %1$s 増</string>
+    <string name="overview_fewer_queries">クエリ %1$s 減</string>
+    <string name="overview_more_blocked">ブロック %1$s 増</string>
+    <string name="overview_fewer_blocked">ブロック %1$s 減</string>
+    <string name="overview_in_total">合計</string>
+    <string name="overview_encrypted_help">DNS over HTTPS または DNS over TLS で送信されたクエリ。ネットワークは内容を読み取ったり変更したりできません。</string>
+    <string name="overview_dnssec_help">ドメインの署名で検証された応答で、改ざんされていないことが確認できます。署名されていないドメインも多いため、割合が低くても正常です。</string>
+    <string name="overview_ipv6_help">IPv6 アドレスのクエリ。新しいインターネットのアドレス方式です。割合は設定ではなく、ネットワークとアプリによって決まります。</string>
+    <string name="overview_explain">説明</string>
+    <string name="overview_filters">フィルタ</string>
+    <string name="overview_group_off">ルートドメインでのグループ化を解除</string>
+    <string name="overview_clear_all">すべてクリア</string>
+    <string name="overview_filter_dates">期間</string>
+    <string name="overview_filter_device">デバイス</string>
+    <string name="overview_filter_domains">ドメイン</string>
+    <string name="overview_group_root_body">サブドメインをメインドメインにまとめて集計します（例: mail.google.com を google.com に）。</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="other">%1$s 件のクエリ</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="other">フィルタ、%1$d 件使用中</item>
+    </plurals>
 </resources>

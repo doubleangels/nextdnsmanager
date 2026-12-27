@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.core.net.ApiResult
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import com.doubleangels.nextdnsmanagement.core.api.ListKind
@@ -159,6 +160,16 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
     fun addTo(kind: ListKind, domain: String) = domainAction { api, profile -> graph.domainOps.add(api, profile, kind, domain) }
 
     fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
+
+    /** Takes an entry this screen just added off its list again. Only a failure is reported. */
+    fun undo(added: DomainOutcome.Added) {
+        val profile = key?.profile ?: return
+        val api = api ?: return
+        graph.session.current?.scope?.launch {
+            val result = api.removeEntry(profile, added.kind, added.domain)
+            if (result is ApiResult.Failure) post(DomainOutcome.Failed(result.error))
+        }
+    }
 
     fun toggleWatch(domain: String) = post(graph.domainOps.toggleWatch(domain))
 

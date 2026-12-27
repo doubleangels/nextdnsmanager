@@ -679,4 +679,32 @@
     <string name="overview_protection_failing">Le DNS privé est configuré mais ne fonctionne pas</string>
     <string name="overview_protection_other">Ce téléphone utilise un autre profil NextDNS</string>
     <string name="overview_protection_off">Ce téléphone n\'utilise pas NextDNS</string>
+    <string name="retry_all">Tout réessayer</string>
+    <string name="overview_not_loaded">Non chargé</string>
+    <string name="overview_more_queries">%1$s de requêtes en plus</string>
+    <string name="overview_fewer_queries">%1$s de requêtes en moins</string>
+    <string name="overview_more_blocked">%1$s de blocages en plus</string>
+    <string name="overview_fewer_blocked">%1$s de blocages en moins</string>
+    <string name="overview_in_total">au total</string>
+    <string name="overview_encrypted_help">Requêtes envoyées en DNS sur HTTPS ou DNS sur TLS, que le réseau ne peut ni lire ni modifier.</string>
+    <string name="overview_dnssec_help">Réponses vérifiées avec la signature du domaine, ce qui prouve qu\'elles n\'ont pas été modifiées. Beaucoup de domaines ne sont pas signés, une part faible est donc normale.</string>
+    <string name="overview_ipv6_help">Requêtes d\'adresses IPv6, l\'adressage Internet le plus récent. La part dépend de votre réseau et de vos apps, pas de vos réglages.</string>
+    <string name="overview_explain">Expliquer</string>
+    <string name="overview_filters">Filtres</string>
+    <string name="overview_group_off">Ne plus regrouper par domaine racine</string>
+    <string name="overview_clear_all">Tout effacer</string>
+    <string name="overview_filter_dates">Dates</string>
+    <string name="overview_filter_device">Appareil</string>
+    <string name="overview_filter_domains">Domaines</string>
+    <string name="overview_group_root_body">Compter les sous-domaines sous leur domaine principal, comme mail.google.com sous google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s requête</item>
+        <item quantity="many">%1$s requêtes</item>
+        <item quantity="other">%1$s requêtes</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filtres, %1$d actif</item>
+        <item quantity="many">Filtres, %1$d actifs</item>
+        <item quantity="other">Filtres, %1$d actifs</item>
+    </plurals>
 </resources>

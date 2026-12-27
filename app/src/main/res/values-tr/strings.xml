@@ -669,4 +669,30 @@
     <string name="overview_protection_failing">Özel DNS ayarlı ama çalışmıyor</string>
     <string name="overview_protection_other">Bu telefon başka bir NextDNS profili kullanıyor</string>
     <string name="overview_protection_off">Bu telefon NextDNS kullanmıyor</string>
+    <string name="retry_all">Tümünü Yeniden Dene</string>
+    <string name="overview_not_loaded">Yüklenmedi</string>
+    <string name="overview_more_queries">%1$s daha fazla sorgu</string>
+    <string name="overview_fewer_queries">%1$s daha az sorgu</string>
+    <string name="overview_more_blocked">%1$s daha fazla engellenen</string>
+    <string name="overview_fewer_blocked">%1$s daha az engellenen</string>
+    <string name="overview_in_total">toplam</string>
+    <string name="overview_encrypted_help">DNS-over-HTTPS veya DNS-over-TLS ile gönderilen sorgular. Ağ bunları okuyamaz veya değiştiremez.</string>
+    <string name="overview_dnssec_help">Alan adının imzasıyla doğrulanan yanıtlar, değiştirilmediklerini kanıtlar. Birçok alan adı imzalı değildir, bu yüzden düşük bir oran normaldir.</string>
+    <string name="overview_ipv6_help">IPv6 adresleri için sorgular, internetin daha yeni adresleme sistemi. Oran ayarlarınıza değil, ağınıza ve uygulamalarınıza bağlıdır.</string>
+    <string name="overview_explain">Açıkla</string>
+    <string name="overview_filters">Filtreler</string>
+    <string name="overview_group_off">Kök alan adına göre gruplamayı durdur</string>
+    <string name="overview_clear_all">Tümünü Temizle</string>
+    <string name="overview_filter_dates">Tarihler</string>
+    <string name="overview_filter_device">Cihaz</string>
+    <string name="overview_filter_domains">Alan Adları</string>
+    <string name="overview_group_root_body">Alt alan adlarını ana alan adlarının altında sayar, örneğin mail.google.com\'u google.com altında.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s sorgu</item>
+        <item quantity="other">%1$s sorgu</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filtreler, %1$d etkin</item>
+        <item quantity="other">Filtreler, %1$d etkin</item>
+    </plurals>
 </resources>

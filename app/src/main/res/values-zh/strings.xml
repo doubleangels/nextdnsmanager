@@ -659,4 +659,28 @@
     <string name="overview_protection_failing">已设置私人 DNS，但无法正常工作</string>
     <string name="overview_protection_other">此手机正在使用其他 NextDNS 配置文件</string>
     <string name="overview_protection_off">此手机未使用 NextDNS</string>
+    <string name="retry_all">全部重试</string>
+    <string name="overview_not_loaded">未加载</string>
+    <string name="overview_more_queries">查询增加 %1$s</string>
+    <string name="overview_fewer_queries">查询减少 %1$s</string>
+    <string name="overview_more_blocked">拦截增加 %1$s</string>
+    <string name="overview_fewer_blocked">拦截减少 %1$s</string>
+    <string name="overview_in_total">合计</string>
+    <string name="overview_encrypted_help">通过 DNS-over-HTTPS 或 DNS-over-TLS 发送的查询，网络无法读取或篡改。</string>
+    <string name="overview_dnssec_help">已用域名签名验证的应答，可证明未被篡改。许多域名没有签名，所以比例较低是正常的。</string>
+    <string name="overview_ipv6_help">IPv6 地址查询，这是较新的互联网地址方式。比例取决于你的网络和应用，而不是你的设置。</string>
+    <string name="overview_explain">说明</string>
+    <string name="overview_filters">筛选</string>
+    <string name="overview_group_off">停止按根域名分组</string>
+    <string name="overview_clear_all">全部清除</string>
+    <string name="overview_filter_dates">日期</string>
+    <string name="overview_filter_device">设备</string>
+    <string name="overview_filter_domains">域名</string>
+    <string name="overview_group_root_body">将子域名计入其主域名，例如将 mail.google.com 计入 google.com。</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="other">%1$s 次查询</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="other">筛选，已启用 %1$d 项</item>
+    </plurals>
 </resources>

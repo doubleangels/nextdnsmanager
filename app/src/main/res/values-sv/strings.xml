@@ -669,4 +669,30 @@
     <string name="overview_protection_failing">Privat DNS är inställd men fungerar inte</string>
     <string name="overview_protection_other">Den här telefonen använder en annan NextDNS-profil</string>
     <string name="overview_protection_off">Den här telefonen använder inte NextDNS</string>
+    <string name="retry_all">Försök igen med alla</string>
+    <string name="overview_not_loaded">Inte inläst</string>
+    <string name="overview_more_queries">%1$s fler förfrågningar</string>
+    <string name="overview_fewer_queries">%1$s färre förfrågningar</string>
+    <string name="overview_more_blocked">%1$s fler blockerade</string>
+    <string name="overview_fewer_blocked">%1$s färre blockerade</string>
+    <string name="overview_in_total">totalt</string>
+    <string name="overview_encrypted_help">Förfrågningar som skickas via DNS-over-HTTPS eller DNS-over-TLS, så att nätverket inte kan läsa eller ändra dem.</string>
+    <string name="overview_dnssec_help">Svar som kontrollerats mot domänens signatur, vilket visar att de inte manipulerats. Många domäner är inte signerade, så en låg andel är normal.</string>
+    <string name="overview_ipv6_help">Förfrågningar efter IPv6-adresser, den nyare adresseringen på internet. Andelen beror på nätverket och apparna, inte på dina inställningar.</string>
+    <string name="overview_explain">Förklara</string>
+    <string name="overview_filters">Filter</string>
+    <string name="overview_group_off">Sluta gruppera efter rotdomän</string>
+    <string name="overview_clear_all">Rensa alla</string>
+    <string name="overview_filter_dates">Datum</string>
+    <string name="overview_filter_device">Enhet</string>
+    <string name="overview_filter_domains">Domäner</string>
+    <string name="overview_group_root_body">Räkna underdomäner under sin huvuddomän, som mail.google.com under google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s förfrågan</item>
+        <item quantity="other">%1$s förfrågningar</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filter, %1$d aktivt</item>
+        <item quantity="other">Filter, %1$d aktiva</item>
+    </plurals>
 </resources>

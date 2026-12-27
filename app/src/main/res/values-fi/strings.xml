@@ -669,4 +669,30 @@
     <string name="overview_protection_failing">Yksityinen DNS on asetettu, mutta se ei toimi</string>
     <string name="overview_protection_other">Tämä puhelin käyttää toista NextDNS-profiilia</string>
     <string name="overview_protection_off">Tämä puhelin ei käytä NextDNS:ää</string>
+    <string name="retry_all">Yritä kaikkia uudelleen</string>
+    <string name="overview_not_loaded">Ei ladattu</string>
+    <string name="overview_more_queries">%1$s enemmän kyselyjä</string>
+    <string name="overview_fewer_queries">%1$s vähemmän kyselyjä</string>
+    <string name="overview_more_blocked">%1$s enemmän estettyjä</string>
+    <string name="overview_fewer_blocked">%1$s vähemmän estettyjä</string>
+    <string name="overview_in_total">yhteensä</string>
+    <string name="overview_encrypted_help">DNS-over-HTTPS- tai DNS-over-TLS-yhteydellä lähetetyt kyselyt, joita verkko ei voi lukea eikä muuttaa.</string>
+    <string name="overview_dnssec_help">Vastaukset, jotka on tarkistettu verkkotunnuksen allekirjoitusta vasten, joten niitä ei ole muutettu. Monia verkkotunnuksia ei ole allekirjoitettu, joten pieni osuus on normaali.</string>
+    <string name="overview_ipv6_help">IPv6-osoitteiden kyselyt eli uudempi internetin osoitejärjestelmä. Osuus riippuu verkosta ja sovelluksista, ei asetuksistasi.</string>
+    <string name="overview_explain">Selitä</string>
+    <string name="overview_filters">Suodattimet</string>
+    <string name="overview_group_off">Lopeta ryhmittely juuriverkkotunnuksen mukaan</string>
+    <string name="overview_clear_all">Tyhjennä kaikki</string>
+    <string name="overview_filter_dates">Ajanjakso</string>
+    <string name="overview_filter_device">Laite</string>
+    <string name="overview_filter_domains">Verkkotunnukset</string>
+    <string name="overview_group_root_body">Laske aliverkkotunnukset päätunnuksensa alle, kuten mail.google.com tunnuksen google.com alle.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s kysely</item>
+        <item quantity="other">%1$s kyselyä</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Suodattimet, %1$d käytössä</item>
+        <item quantity="other">Suodattimet, %1$d käytössä</item>
+    </plurals>
 </resources>

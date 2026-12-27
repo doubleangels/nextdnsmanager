@@ -679,4 +679,32 @@
     <string name="overview_protection_failing">El DNS privado está configurado pero no funciona</string>
     <string name="overview_protection_other">Este teléfono usa otro perfil de NextDNS</string>
     <string name="overview_protection_off">Este teléfono no usa NextDNS</string>
+    <string name="retry_all">Reintentar todo</string>
+    <string name="overview_not_loaded">No cargado</string>
+    <string name="overview_more_queries">%1$s más consultas</string>
+    <string name="overview_fewer_queries">%1$s menos consultas</string>
+    <string name="overview_more_blocked">%1$s más bloqueadas</string>
+    <string name="overview_fewer_blocked">%1$s menos bloqueadas</string>
+    <string name="overview_in_total">en total</string>
+    <string name="overview_encrypted_help">Consultas enviadas por DNS sobre HTTPS o DNS sobre TLS, que la red no puede leer ni modificar.</string>
+    <string name="overview_dnssec_help">Respuestas comprobadas con la firma del dominio, lo que demuestra que no se alteraron. Muchos dominios no están firmados, así que un porcentaje bajo es normal.</string>
+    <string name="overview_ipv6_help">Consultas de direcciones IPv6, el sistema de direcciones más reciente de internet. El porcentaje depende de tu red y tus apps, no de tu configuración.</string>
+    <string name="overview_explain">Explicar</string>
+    <string name="overview_filters">Filtros</string>
+    <string name="overview_group_off">Dejar de agrupar por dominio raíz</string>
+    <string name="overview_clear_all">Borrar todo</string>
+    <string name="overview_filter_dates">Fechas</string>
+    <string name="overview_filter_device">Dispositivo</string>
+    <string name="overview_filter_domains">Dominios</string>
+    <string name="overview_group_root_body">Cuenta los subdominios dentro de su dominio principal, como mail.google.com dentro de google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s consulta</item>
+        <item quantity="many">%1$s consultas</item>
+        <item quantity="other">%1$s consultas</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filtros, %1$d activo</item>
+        <item quantity="many">Filtros, %1$d activos</item>
+        <item quantity="other">Filtros, %1$d activos</item>
+    </plurals>
 </resources>

@@ -659,4 +659,28 @@
     <string name="overview_protection_failing">DNS Pribadi diatur tetapi tidak berfungsi</string>
     <string name="overview_protection_other">Ponsel ini menggunakan profil NextDNS lain</string>
     <string name="overview_protection_off">Ponsel ini tidak menggunakan NextDNS</string>
+    <string name="retry_all">Coba Lagi Semua</string>
+    <string name="overview_not_loaded">Tidak dimuat</string>
+    <string name="overview_more_queries">%1$s lebih banyak kueri</string>
+    <string name="overview_fewer_queries">%1$s lebih sedikit kueri</string>
+    <string name="overview_more_blocked">%1$s lebih banyak diblokir</string>
+    <string name="overview_fewer_blocked">%1$s lebih sedikit diblokir</string>
+    <string name="overview_in_total">total</string>
+    <string name="overview_encrypted_help">Kueri yang dikirim melalui DNS-over-HTTPS atau DNS-over-TLS, sehingga jaringan tidak bisa membaca atau mengubahnya.</string>
+    <string name="overview_dnssec_help">Jawaban yang diperiksa dengan tanda tangan domain, yang membuktikan jawaban tidak diubah. Banyak domain tidak ditandatangani, jadi persentase rendah itu wajar.</string>
+    <string name="overview_ipv6_help">Kueri untuk alamat IPv6, sistem alamat internet yang lebih baru. Persentasenya bergantung pada jaringan dan aplikasi, bukan setelan Anda.</string>
+    <string name="overview_explain">Jelaskan</string>
+    <string name="overview_filters">Filter</string>
+    <string name="overview_group_off">Berhenti mengelompokkan menurut domain utama</string>
+    <string name="overview_clear_all">Hapus Semua</string>
+    <string name="overview_filter_dates">Tanggal</string>
+    <string name="overview_filter_device">Perangkat</string>
+    <string name="overview_filter_domains">Domain</string>
+    <string name="overview_group_root_body">Hitung subdomain di bawah domain utamanya, seperti mail.google.com di bawah google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="other">%1$s kueri</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="other">Filter, %1$d aktif</item>
+    </plurals>
 </resources>

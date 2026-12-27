@@ -679,4 +679,32 @@
     <string name="overview_protection_failing">Il DNS privato è impostato ma non funziona</string>
     <string name="overview_protection_other">Questo telefono usa un altro profilo NextDNS</string>
     <string name="overview_protection_off">Questo telefono non usa NextDNS</string>
+    <string name="retry_all">Riprova tutto</string>
+    <string name="overview_not_loaded">Non caricato</string>
+    <string name="overview_more_queries">%1$s di query in più</string>
+    <string name="overview_fewer_queries">%1$s di query in meno</string>
+    <string name="overview_more_blocked">%1$s di blocchi in più</string>
+    <string name="overview_fewer_blocked">%1$s di blocchi in meno</string>
+    <string name="overview_in_total">in totale</string>
+    <string name="overview_encrypted_help">Query inviate tramite DNS su HTTPS o DNS su TLS, che la rete non può leggere né modificare.</string>
+    <string name="overview_dnssec_help">Risposte verificate con la firma del dominio, che dimostra che non sono state alterate. Molti domini non sono firmati, quindi una quota bassa è normale.</string>
+    <string name="overview_ipv6_help">Query per indirizzi IPv6, il sistema di indirizzi Internet più recente. La quota dipende dalla rete e dalle app, non dalle tue impostazioni.</string>
+    <string name="overview_explain">Spiega</string>
+    <string name="overview_filters">Filtri</string>
+    <string name="overview_group_off">Non raggruppare più per dominio principale</string>
+    <string name="overview_clear_all">Cancella tutto</string>
+    <string name="overview_filter_dates">Date</string>
+    <string name="overview_filter_device">Dispositivo</string>
+    <string name="overview_filter_domains">Domini</string>
+    <string name="overview_group_root_body">Conta i sottodomini sotto il dominio principale, come mail.google.com sotto google.com.</string>
+    <plurals name="overview_peak_queries">
+        <item quantity="one">%1$s query</item>
+        <item quantity="many">%1$s query</item>
+        <item quantity="other">%1$s query</item>
+    </plurals>
+    <plurals name="overview_filters_active">
+        <item quantity="one">Filtri, %1$d attivo</item>
+        <item quantity="many">Filtri, %1$d attivi</item>
+        <item quantity="other">Filtri, %1$d attivi</item>
+    </plurals>
 </resources>
