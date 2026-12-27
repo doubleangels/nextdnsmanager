@@ -665,5 +665,5 @@
     <string name="report_range_month">Son 30 gün</string>
     <string name="report_range_quarter">Son 90 gün</string>
     <string name="lists_entry_options">Seçenekler</string>
-    <string name="overview_traffic">Trafik</string>
+    <string name="overview_see_all">Tümünü Gör (%1$d)</string>
 </resources>

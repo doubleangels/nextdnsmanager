@@ -2,6 +2,7 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.horizontalScroll
@@ -232,58 +233,48 @@ fun OverviewScreen(state: OverviewUiState, actions: OverviewActions, modifier: M
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "domains") { DomainsCard(overview, actions, count) { domain = it } }
             item(key = "reasons") {
-                SectionCard(stringResource(R.string.overview_block_reasons), overview[Breakdown.Reasons], actions, stringResource(R.string.overview_tap_reason)) { rows ->
-                    BarList(rows.map { BarItem(it.key, it.label ?: it.key, it.queries) }, AppTheme.status.blocked.color, count) {
-                        actions.openReason(it.key, it.label)
-                    }
-                }
+                RankedCard(
+                    stringResource(R.string.overview_block_reasons),
+                    overview[Breakdown.Reasons],
+                    actions,
+                    count,
+                    color = AppTheme.status.blocked.color,
+                    subtitle = stringResource(R.string.overview_tap_reason),
+                    toItem = { BarItem(it.key, it.label ?: it.key, it.queries) },
+                ) { actions.openReason(it.key, it.label) }
             }
+            item(key = "breakdowns", span = StaggeredGridItemSpan.FullLine) { BreakdownGrid(overview, actions) }
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
-                SectionCard(stringResource(R.string.overview_devices), overview[Breakdown.Devices], actions) { rows ->
-                    // A tap shows that device alone, as the device filter would.
-                    BarList(rows.map { BarItem(it.key, deviceName(it, unidentified), it.queries) }, MaterialTheme.colorScheme.primary, count) {
-                        actions.setDevice(it.key)
-                    }
-                }
+                // A tap shows that device alone, as the device filter would.
+                RankedCard(
+                    stringResource(R.string.overview_devices),
+                    overview[Breakdown.Devices],
+                    actions,
+                    count,
+                    limit = 4,
+                    toItem = { BarItem(it.key, deviceName(it, unidentified), it.queries) },
+                ) { actions.setDevice(it.key) }
             }
             item(key = "ips") {
                 val vpn = stringResource(R.string.overview_vpn)
                 val cellular = stringResource(R.string.overview_cellular)
-                SectionCard(stringResource(R.string.overview_client_ips), overview[Breakdown.ClientIps], actions) { rows ->
-                    BarList(rows.map { it.toIpItem(vpn, cellular) }, MaterialTheme.colorScheme.primary, count)
-                }
+                RankedCard(stringResource(R.string.overview_client_ips), overview[Breakdown.ClientIps], actions, count, limit = 3, toItem = { it.toIpItem(vpn, cellular) })
             }
-            item(key = "traffic") { TrafficCard(overview, actions, count) }
             item(key = "countries") {
-                SectionCard(stringResource(R.string.overview_countries), overview[Breakdown.Countries], actions) { rows ->
-                    val byCountry = remember(rows) { rows.associate { it.key.uppercase() to it.queries } }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CountryHeatMap(byCountry, Modifier.padding(vertical = 4.dp))
-                        BarList(
-                            rows.sortedByDescending { it.queries }.take(6).map { row -> BarItem(row.key, listOfNotNull(flagOf(row.key), row.label ?: row.key).joinToString(" "), row.queries) },
-                            MaterialTheme.colorScheme.primary,
-                            count,
-                        ) { country = it.key }
-                    }
-                }
-            }
-            item(key = "companies") {
-                val others = stringResource(R.string.overview_others)
-                SectionCard(
-                    stringResource(R.string.overview_companies),
-                    overview[Breakdown.Companies],
+                RankedCard(
+                    stringResource(R.string.overview_countries),
+                    overview[Breakdown.Countries],
                     actions,
-                    stringResource(R.string.overview_companies_subtitle),
-                ) { rows ->
-                    val palette = chartPalette()
-                    // Named companies by size, with everything else last.
-                    val slices = rows.sortedWith(compareBy<AnalyticsRow> { it.key == "others" }.thenByDescending { it.queries }).mapIndexed { i, row ->
-                        val other = row.key == "others"
-                        Slice(if (other) others else row.key.replaceFirstChar(Char::titlecase), row.queries, if (other) palette.last() else palette[i % (palette.size - 1)])
-                    }
-                    Distribution(slices, count)
-                }
+                    count,
+                    limit = 3,
+                    sort = true,
+                    toItem = { row -> BarItem(row.key, listOfNotNull(flagOf(row.key), row.label ?: row.key).joinToString(" "), row.queries) },
+                    above = { rows ->
+                        val byCountry = remember(rows) { rows.associate { it.key.uppercase() to it.queries } }
+                        CountryHeatMap(byCountry, Modifier.padding(vertical = 4.dp))
+                    },
+                ) { country = it.key }
             }
         }
     }
@@ -337,30 +328,138 @@ private fun CountrySheet(row: AnalyticsRow, onDismiss: () -> Unit, onDomain: (St
     }
 }
 
-/** Protocols, query types and IP versions share one card, one at a time. */
+/**
+ * The breakdowns with only a few parts, as small cards side by side: two to a row
+ * on phones, four on wider windows. Each shows a ring and its largest parts.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrafficCard(overview: Overview, actions: OverviewActions, count: (Long) -> String) {
-    val tabs = listOf(
-        Breakdown.Protocols to R.string.overview_protocols,
-        Breakdown.QueryTypes to R.string.overview_query_types,
-        Breakdown.IpVersions to R.string.overview_ip_versions,
-    )
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val breakdown = tabs[selected].first
-    SectionCard(stringResource(R.string.overview_traffic), overview[breakdown], actions, header = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            tabs.forEachIndexed { i, (_, label) ->
-                FilterChip(selected = selected == i, onClick = { selected = i }, label = { Text(stringResource(label), maxLines = 1) })
+private fun BreakdownGrid(overview: Overview, actions: OverviewActions) {
+    val others = stringResource(R.string.overview_others)
+    BoxWithConstraints {
+        val perRow = if (maxWidth >= 600.dp) 4 else 2
+        FlowRow(
+            maxItemsInEachRow = perRow,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            val cell = Modifier.weight(1f).fillMaxRowHeight()
+            MiniBreakdown(stringResource(R.string.overview_protocols), overview[Breakdown.Protocols], actions, cell) { it.label ?: it.key }
+            MiniBreakdown(stringResource(R.string.overview_query_types), overview[Breakdown.QueryTypes], actions, cell) { it.label ?: it.key }
+            MiniBreakdown(stringResource(R.string.overview_ip_versions), overview[Breakdown.IpVersions], actions, cell) { "IPv" + it.key }
+            MiniBreakdown(
+                stringResource(R.string.overview_companies),
+                overview[Breakdown.Companies].map { rows ->
+                    // Named companies by size, with everything else last.
+                    rows.sortedWith(compareBy<AnalyticsRow> { it.key == "others" }.thenByDescending { it.queries })
+                },
+                actions,
+                cell,
+                othersKey = "others",
+            ) { if (it.key == "others") others else it.key.replaceFirstChar(Char::titlecase) }
+        }
+    }
+}
+
+@Composable
+private fun MiniBreakdown(
+    title: String,
+    section: Section<List<AnalyticsRow>>,
+    actions: OverviewActions,
+    modifier: Modifier = Modifier,
+    othersKey: String? = null,
+    label: (AnalyticsRow) -> String,
+) {
+    val format = remember { NumberFormat.getIntegerInstance() }
+    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 0 } }
+    val palette = chartPalette()
+    val othersLabel = stringResource(R.string.overview_others)
+    Panel(modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            when (section) {
+                Section.Loading -> Skeleton(lines = 3)
+                is Section.Failed -> {
+                    Text(errorMessage(section.error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = actions::retry, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.retry)) }
+                }
+                is Section.Ready -> if (section.value.isEmpty()) {
+                    Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    val rows = section.value
+                    // The three largest parts by name, the rest together.
+                    val slices = remember(rows, palette) {
+                        val named = rows.filter { it.key != othersKey }
+                        val top = named.take(3).mapIndexed { i, row -> Slice(label(row), row.queries, palette[i % (palette.size - 1)]) }
+                        val rest = rows.sumOf { it.queries } - top.sumOf { it.value }
+                        if (rest > 0) top + Slice(othersLabel, rest, palette.last()) else top
+                    }
+                    val total = slices.sumOf { it.value }.coerceAtLeast(1L)
+                    Donut(slices, Modifier.size(84.dp).align(Alignment.CenterHorizontally), thickness = 12.dp) {
+                        Text(percent.format(slices.first().value.toDouble() / total), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        slices.forEach { slice ->
+                            val share = percent.format(slice.value.toDouble() / total)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${slice.label}, $share, ${format.format(slice.value)}" },
+                            ) {
+                                Box(Modifier.size(8.dp).clip(CircleShape).background(slice.color))
+                                Text(slice.label, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text(share, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+                            }
+                        }
+                    }
+                }
             }
         }
-    }) { rows ->
-        val palette = chartPalette()
-        val others = stringResource(R.string.overview_others)
-        val name: (AnalyticsRow) -> String = { if (breakdown == Breakdown.IpVersions) "IPv" + it.key else it.label ?: it.key }
-        val slices = rows.mapIndexed { i, row -> Slice(name(row), row.queries, palette[i % (palette.size - 1)]) }
-            .top(6, others, palette.last())
-            .mapIndexed { i, slice -> if (slice.label == others) slice else slice.copy(color = palette[i % (palette.size - 1)]) }
-        Distribution(slices, count)
+    }
+}
+
+/**
+ * A ranked list that shows its first [limit] rows. "See All" opens every row in a
+ * sheet, so the dashboard stays short. [above] draws above the rows, such as a map.
+ */
+@Composable
+private fun RankedCard(
+    title: String,
+    section: Section<List<AnalyticsRow>>,
+    actions: OverviewActions,
+    count: (Long) -> String,
+    color: Color = MaterialTheme.colorScheme.primary,
+    subtitle: String? = null,
+    limit: Int = 5,
+    sort: Boolean = false,
+    header: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    above: (@Composable (List<AnalyticsRow>) -> Unit)? = null,
+    toItem: @Composable (AnalyticsRow) -> BarItem,
+    onClick: ((BarItem) -> Unit)? = null,
+) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    SectionCard(title, section, actions, subtitle, header = header, trailing = trailing) { rows ->
+        val ordered = if (sort) rows.sortedByDescending { it.queries } else rows
+        val items = ordered.map { toItem(it) }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            above?.invoke(rows)
+            BarList(items.take(limit), color, count, onClick)
+            if (items.size > limit) {
+                TextButton(onClick = { all = true }, modifier = Modifier.align(Alignment.End)) {
+                    Text(stringResource(R.string.overview_see_all, items.size))
+                }
+            }
+        }
+        if (all) {
+            ModalBottomSheet(onDismissRequest = { all = false }) {
+                Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    BarList(items, color, count, onClick?.let { click -> { item: BarItem -> all = false; click(item) } })
+                }
+            }
+        }
     }
 }
 
@@ -791,18 +890,24 @@ private fun DomainsCard(overview: Overview, actions: OverviewActions, count: (Lo
     var blockedOnly by rememberSaveable { mutableStateOf(false) }
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
-    SectionCard(stringResource(R.string.overview_top_domains), overview[breakdown], actions, trailing = {
-        SingleChoiceSegmentedButtonRow {
-            SegmentedButton(selected = !blockedOnly, onClick = { blockedOnly = false }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
-                Text(stringResource(R.string.overview_all_queries), maxLines = 1)
+    RankedCard(
+        stringResource(R.string.overview_top_domains),
+        overview[breakdown],
+        actions,
+        count,
+        color = color,
+        trailing = {
+            SingleChoiceSegmentedButtonRow {
+                SegmentedButton(selected = !blockedOnly, onClick = { blockedOnly = false }, shape = SegmentedButtonDefaults.itemShape(0, 2), icon = {}) {
+                    Text(stringResource(R.string.overview_all_queries), maxLines = 1)
+                }
+                SegmentedButton(selected = blockedOnly, onClick = { blockedOnly = true }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) {
+                    Text(stringResource(R.string.status_blocked), maxLines = 1)
+                }
             }
-            SegmentedButton(selected = blockedOnly, onClick = { blockedOnly = true }, shape = SegmentedButtonDefaults.itemShape(1, 2), icon = {}) {
-                Text(stringResource(R.string.status_blocked), maxLines = 1)
-            }
-        }
-    }) { rows ->
-        BarList(rows.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, color, count) { onDomain(it.key) }
-    }
+        },
+        toItem = { BarItem(it.key, it.key, it.queries, favicon = true) },
+    ) { onDomain(it.key) }
 }
 
 /**
@@ -850,12 +955,12 @@ private fun <T> SectionCard(
 
 /** The container every dashboard section sits in: a quiet surface with a hairline edge. */
 @Composable
-private fun Panel(content: @Composable () -> Unit) {
+private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(20.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         content = content,
     )
 }
@@ -872,7 +977,7 @@ private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count
                 is Section.Ready -> if (domains.value.isEmpty()) {
                     Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, mono = true, favicon = true) }, AppTheme.status.blocked.color, count) { onDomain(it.key) }
+                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, favicon = true) }, AppTheme.status.blocked.color, count) { onDomain(it.key) }
                 }
             }
         }
@@ -887,4 +992,10 @@ private fun InlineError(message: String, onRetry: () -> Unit) {
         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
     }
+}
+
+private inline fun <T, R> Section<T>.map(transform: (T) -> R): Section<R> = when (this) {
+    is Section.Ready -> Section.Ready(transform(value))
+    is Section.Failed -> this
+    Section.Loading -> Section.Loading
 }

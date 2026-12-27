@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.platform.ClipEntry
@@ -444,19 +445,25 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                         }
                     }
                 } else {
-                    // Segmented rows: one rounded run of cards, with tighter corners where rows meet.
+                    // One rounded panel, with a hairline between rows.
                     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 80.dp)) {
                         itemsIndexed(shown, key = { _, entry -> entry.domain }) { index, entry ->
-                            val outer = 24.dp
-                            val inner = 6.dp
+                            val outer = 20.dp
+                            val inner = 0.dp
                             val shape = RoundedCornerShape(
                                 topStart = if (index == 0) outer else inner,
                                 topEnd = if (index == 0) outer else inner,
                                 bottomStart = if (index == shown.lastIndex) outer else inner,
                                 bottomEnd = if (index == shown.lastIndex) outer else inner,
                             )
-                            Box(Modifier.padding(vertical = 1.dp).clip(shape).animateItem()) {
+                            Box(Modifier.clip(shape).animateItem()) {
                                 EntryRow(kind, entry, canEdit, actions)
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        modifier = Modifier.align(Alignment.TopCenter).padding(start = 56.dp),
+                                    )
+                                }
                             }
                         }
                     }

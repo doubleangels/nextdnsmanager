@@ -665,5 +665,5 @@
     <string name="report_range_month">Senaste 30 dagarna</string>
     <string name="report_range_quarter">Senaste 90 dagarna</string>
     <string name="lists_entry_options">Alternativ</string>
-    <string name="overview_traffic">Trafik</string>
+    <string name="overview_see_all">Visa alla (%1$d)</string>
 </resources>

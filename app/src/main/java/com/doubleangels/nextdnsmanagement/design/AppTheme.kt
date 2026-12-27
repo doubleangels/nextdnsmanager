@@ -28,7 +28,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import com.doubleangels.nextdnsmanagement.design.color.ContrastLevel
@@ -124,8 +123,9 @@ fun AppTheme(
     val typography = remember { appTypography() }
     val textStyles = remember(typography) {
         AppTextStyles(
-            mono = typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            monoSmall = typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            // Domains and addresses use the system font, with even-width digits so they line up.
+            mono = typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            monoSmall = typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         )
     }
     // An explicit, visible selection colour. Issue #666: selected text was covered by a black square.

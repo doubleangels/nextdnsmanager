@@ -655,5 +655,5 @@
     <string name="report_range_month">过去 30 天</string>
     <string name="report_range_quarter">过去 90 天</string>
     <string name="lists_entry_options">选项</string>
-    <string name="overview_traffic">流量</string>
+    <string name="overview_see_all">查看全部（%1$d）</string>
 </resources>

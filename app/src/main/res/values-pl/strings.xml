@@ -685,5 +685,5 @@
     <string name="report_range_month">Ostatnie 30 dni</string>
     <string name="report_range_quarter">Ostatnie 90 dni</string>
     <string name="lists_entry_options">Opcje</string>
-    <string name="overview_traffic">Ruch</string>
+    <string name="overview_see_all">Pokaż wszystko (%1$d)</string>
 </resources>

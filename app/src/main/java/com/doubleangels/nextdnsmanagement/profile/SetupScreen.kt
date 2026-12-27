@@ -64,7 +64,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -224,7 +223,7 @@ private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?) {
                 Column {
                     Text(stringResource(text.body))
                     if (status is PrivateDnsStatus.Hostname) {
-                        Text(status.hostname, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(status.hostname, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile && hostname != null &&
                         status.hostname != hostname.lowercase() && status.working
@@ -284,7 +283,7 @@ private fun CopyRow(title: String, value: String, sensitive: Boolean = true, ico
     val copy = stringResource(R.string.setup_copy, title)
     ListItem(
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
-        supportingContent = { Text(value, fontFamily = FontFamily.Monospace) },
+        supportingContent = { Text(value) },
         trailingContent = {
             IconButton(onClick = { context.copyText(title, value, sensitive) }) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = copy)
@@ -302,7 +301,7 @@ private fun UpdateUrlRow(url: String) {
         leadingContent = { Icon(Icons.Outlined.Link, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         supportingContent = {
             Column {
-                Text(if (shown) url else "••••••••••••", fontFamily = FontFamily.Monospace)
+                Text(if (shown) url else "••••••••••••")
                 Text(stringResource(R.string.setup_update_url_body))
             }
         },

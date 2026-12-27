@@ -665,5 +665,5 @@
     <string name="report_range_month">Laatste 30 dagen</string>
     <string name="report_range_quarter">Laatste 90 dagen</string>
     <string name="lists_entry_options">Opties</string>
-    <string name="overview_traffic">Verkeer</string>
+    <string name="overview_see_all">Alles tonen (%1$d)</string>
 </resources>

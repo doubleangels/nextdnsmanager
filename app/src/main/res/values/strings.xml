@@ -726,5 +726,5 @@
     <string name="report_range_month">Last 30 days</string>
     <string name="report_range_quarter">Last 90 days</string>
     <string name="lists_entry_options">Options</string>
-    <string name="overview_traffic">Traffic</string>
+    <string name="overview_see_all">See All (%1$d)</string>
 </resources>
