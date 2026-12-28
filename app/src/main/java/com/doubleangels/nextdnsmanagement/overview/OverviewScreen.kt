@@ -4,6 +4,7 @@ package com.doubleangels.nextdnsmanagement.overview
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextAlign
+import com.doubleangels.nextdnsmanagement.design.components.SwitchThumb
 import com.doubleangels.nextdnsmanagement.domains.DomainOutcome
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatterBuilder
@@ -706,7 +707,7 @@ private fun FilterSheet(state: OverviewUiState, actions: OverviewActions, onPick
             ListItem(
                 headlineContent = { Text(stringResource(R.string.overview_group_root)) },
                 supportingContent = { Text(stringResource(R.string.overview_group_root_body)) },
-                trailingContent = { Switch(checked = filter.root, onCheckedChange = null) },
+                trailingContent = { Switch(checked = filter.root, onCheckedChange = null, thumbContent = { SwitchThumb(filter.root) }) },
                 modifier = Modifier.toggleable(value = filter.root, role = Role.Switch) { actions.setRoot(it) },
             )
         }

@@ -704,4 +704,48 @@
     <string name="lists_empty_allowlist_body">Bir alan adına engelleme listesinde olsa bile her zaman izin vermek için yukarıdan ekleyin.</string>
     <string name="lists_show_named">Göster: %1$s</string>
     <string name="removed_item">%1$s kaldırıldı</string>
+    <string name="appearance">Görünüm</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="dynamic_color">Dinamik Renk</string>
+    <string name="dynamic_color_summary">Duvar kağıdınızın renklerini kullanır. Kapalıyken uygulamanın mavisi kullanılır.</string>
+    <string name="pure_black">Saf Siyah</string>
+    <string name="pure_black_summary">Koyu temada siyah arka plan, OLED ekranlar için</string>
+    <string name="tab_dashboard">Pano</string>
+    <string name="tab_protection">Koruma</string>
+    <string name="tab_settings">Ayarlar</string>
+    <string name="lists_add_domain">Alan Adı Ekle</string>
+    <string name="lists_add_to_denylist">Engelleme Listesine Ekle</string>
+    <string name="lists_add_to_allowlist">İzin Listesine Ekle</string>
+    <string name="lists_domain">Alan adı</string>
+    <string name="lists_domains">Alan adları</string>
+    <string name="lists_domain_hint">Tüm alt alan adlarını kapsar, örneğin example.com</string>
+    <string name="lists_paste_multiple">Birden fazla yapıştır</string>
+    <string name="lists_paste_hint">Her satıra bir alan adı ya da virgül veya boşlukla ayrılmış</string>
+    <string name="section_profile_settings">Profil Ayarları</string>
+    <string name="section_denylist_body">Bu profilin her zaman engellediği alan adları</string>
+    <string name="section_allowlist_body">Bu profilin asla engellemediği alan adları</string>
+    <string name="hub_filters">Filtreler</string>
+    <string name="hub_lists">Listeleriniz</string>
+    <string name="hub_on_of">%2$d ayardan %1$d tanesi açık</string>
+    <string name="section_blocklists_body">NextDNS kataloğundaki reklam ve izleyici listeleri</string>
+    <string name="profiles">Profiller</string>
+    <string name="profile_used_here">Bu cihaz kullanıyor</string>
+    <string name="profile_failing_here">Bu cihazda ayarlı ama çalışmıyor</string>
+    <string name="profile_selected">Seçili</string>
+    <string name="settings_profile_named">Profil: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d engelleme listesi</item>
+        <item quantity="other">%d engelleme listesi</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d alan adı</item>
+        <item quantity="other">%d alan adı</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d uygulama veya kategori engellendi</item>
+        <item quantity="other">%d uygulama ve kategori engellendi</item>
+    </plurals>
 </resources>

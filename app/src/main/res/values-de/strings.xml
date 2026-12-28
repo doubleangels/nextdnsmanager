@@ -704,4 +704,48 @@
     <string name="lists_empty_allowlist_body">Füge oben eine Domain hinzu, um sie immer zu erlauben, auch wenn eine Sperrliste sie enthält.</string>
     <string name="lists_show_named">Zeigen: %1$s</string>
     <string name="removed_item">%1$s entfernt</string>
+    <string name="appearance">Darstellung</string>
+    <string name="theme">Design</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="dynamic_color">Dynamische Farben</string>
+    <string name="dynamic_color_summary">Farben aus dem Hintergrundbild verwenden. Aus nutzt das Blau der App.</string>
+    <string name="pure_black">Reines Schwarz</string>
+    <string name="pure_black_summary">Schwarzer Hintergrund im dunklen Design, für OLED-Displays</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_protection">Schutz</string>
+    <string name="tab_settings">Einstellungen</string>
+    <string name="lists_add_domain">Domain hinzufügen</string>
+    <string name="lists_add_to_denylist">Zur Sperrliste hinzufügen</string>
+    <string name="lists_add_to_allowlist">Zur Zulassungsliste hinzufügen</string>
+    <string name="lists_domain">Domain</string>
+    <string name="lists_domains">Domains</string>
+    <string name="lists_domain_hint">Gilt für alle Subdomains, zum Beispiel example.com</string>
+    <string name="lists_paste_multiple">Mehrere einfügen</string>
+    <string name="lists_paste_hint">Eine Domain pro Zeile oder durch Kommas oder Leerzeichen getrennt</string>
+    <string name="section_profile_settings">Profileinstellungen</string>
+    <string name="section_denylist_body">Domains, die dieses Profil immer blockiert</string>
+    <string name="section_allowlist_body">Domains, die dieses Profil nie blockiert</string>
+    <string name="hub_filters">Filter</string>
+    <string name="hub_lists">Deine Listen</string>
+    <string name="hub_on_of">%1$d von %2$d aktiv</string>
+    <string name="section_blocklists_body">Werbe- und Trackerlisten aus dem NextDNS-Katalog</string>
+    <string name="profiles">Profile</string>
+    <string name="profile_used_here">Von diesem Gerät verwendet</string>
+    <string name="profile_failing_here">Auf diesem Gerät eingestellt, funktioniert aber nicht</string>
+    <string name="profile_selected">Ausgewählt</string>
+    <string name="settings_profile_named">Profil: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d Sperrliste</item>
+        <item quantity="other">%d Sperrlisten</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d Domain</item>
+        <item quantity="other">%d Domains</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d App oder Kategorie blockiert</item>
+        <item quantity="other">%d Apps und Kategorien blockiert</item>
+    </plurals>
 </resources>

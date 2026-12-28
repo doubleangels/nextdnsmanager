@@ -26,6 +26,9 @@ val SETTINGS_INDEX: List<SettingEntry> = buildList {
     )
     add(ProfileSection.Security, R.string.security_group_content, R.string.sec_csam)
     add(ProfileSection.Security, null, R.string.security_tlds)
+    add(ProfileSection.Blocklists, null, R.string.privacy_blocklists)
+    add(ProfileSection.Denylist, null, R.string.lists_denylist)
+    add(ProfileSection.Allowlist, null, R.string.lists_allowlist)
     add(ProfileSection.Privacy, null, R.string.privacy_natives, R.string.privacy_disguisedTrackers, R.string.privacy_allowAffiliate, R.string.privacy_rotatingAdDomains)
     add(
         ProfileSection.ParentalControl, null,

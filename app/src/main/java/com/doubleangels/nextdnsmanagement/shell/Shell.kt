@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
@@ -67,6 +69,18 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.doubleangels.nextdnsmanagement.R
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import com.doubleangels.nextdnsmanagement.core.model.ProfileId
+import com.doubleangels.nextdnsmanagement.design.AppTheme
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
 import com.doubleangels.nextdnsmanagement.accounts.AccountSwitcher
 import com.doubleangels.nextdnsmanagement.accounts.AddAccountScreen
 import com.doubleangels.nextdnsmanagement.accounts.ManageAccountsScreen
@@ -89,6 +103,12 @@ val LocalCanEdit = compositionLocalOf { true }
 
 /** Opens a profile section from inside a destination, such as the Profile tab of Filtering. */
 val LocalOpenSection = staticCompositionLocalOf<(ProfileSection) -> Unit> { {} }
+
+/** Whether this device's Private DNS points at a profile, and works. Null when unknown. */
+enum class DeviceUse { Working, Failing }
+
+/** The device's use of each profile, for the profile pill's dot. */
+val LocalDeviceUse = staticCompositionLocalOf<(ProfileId) -> DeviceUse?> { { null } }
 
 /**
  * Draws a profile destination once the selected profile is known. The activity
@@ -275,9 +295,9 @@ private fun ScreenContent(
                     }
                 },
                 actions = {
-                    if (profileScreen) {
+                    if (profileScreen || screen == Screen.Top(TopLevel.AppSettings)) {
                         AccountSwitcher(state, actions, onAdd = { open(Screen.AddAccount) }, onManage = { open(Screen.ManageAccounts) })
-                        ProfileSwitcher(state.profiles, actions)
+                        ProfilePill(state.profiles, actions)
                         if (settings.canPinShortcuts && (state.profiles as? Profiles.Ready)?.selected != null) {
                             OverflowMenu(onPin = { actions.pinShortcut(screen) })
                         }
@@ -294,7 +314,14 @@ private fun ScreenContent(
             CompositionLocalProvider(LocalCanEdit provides canEdit, LocalOpenSection provides { open(Screen.Section(it)) }) {
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
-                        TopLevel.AppSettings -> AppSettingsScreen(settings, actions, onManageAccounts = { open(Screen.ManageAccounts) }, modifier)
+                        TopLevel.AppSettings -> AppSettingsScreen(
+                            settings,
+                            actions,
+                            onManageAccounts = { open(Screen.ManageAccounts) },
+                            modifier,
+                            profileName = (state.profiles as? Profiles.Ready)?.selected?.name,
+                            onOpenSection = { open(Screen.Section(it)) },
+                        )
                         else -> ProfileContent(screen, state, actions, destination, modifier)
                     }
                     is Screen.Section -> ProfileContent(screen, state, actions, destination, modifier)
@@ -381,40 +408,88 @@ private fun ProfileContent(screen: Screen, state: SessionState.Active, actions: 
     }
 }
 
+/**
+ * The profile pill: a status dot, the profile's name and a chevron. The dot is green
+ * when this device uses the profile, amber when it should but DNS fails, and hollow
+ * otherwise. Tapping opens a sheet to switch profiles.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProfileSwitcher(profiles: Profiles, actions: ShellActions) {
+private fun ProfilePill(profiles: Profiles, actions: ShellActions) {
     when (profiles) {
         Profiles.Loading -> CircularProgressIndicator(Modifier.padding(horizontal = 16.dp).size(24.dp))
         is Profiles.Failed -> Unit
         is Profiles.Ready -> {
             val selected = profiles.selected ?: return
             var open by rememberSaveable { mutableStateOf(false) }
-            val label: @Composable () -> Unit = {
-                if (!selected.role.canEdit) {
-                    Icon(Icons.Outlined.Visibility, contentDescription = null, Modifier.padding(end = 4.dp).size(18.dp))
+            val use = LocalDeviceUse.current
+            val switchable = profiles.list.size > 1
+            val description = stringResource(R.string.switch_profile)
+            Surface(
+                onClick = { open = true },
+                enabled = switchable,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .widthIn(max = 200.dp)
+                    .semantics { if (switchable) onClick(label = description) { open = true; true } },
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).padding(start = 12.dp, end = if (switchable) 8.dp else 14.dp),
+                ) {
+                    StatusDot(use(selected.id))
+                    if (!selected.role.canEdit) Icon(Icons.Outlined.Visibility, contentDescription = stringResource(R.string.view_only), Modifier.size(16.dp))
+                    Text(selected.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (switchable) Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, Modifier.size(20.dp))
                 }
-                Text(selected.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 4.dp))
             }
-            if (profiles.list.size < 2) {
-                // Nothing to switch to: a label, not a disabled button.
-                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { label() }
-                return
-            }
-            Box {
-                TextButton(onClick = { open = true }) {
-                    label()
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.switch_profile))
-                }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                    profiles.list.forEach { profile ->
-                        DropdownMenuItem(
-                            text = { Text(profile.name) },
-                            onClick = { open = false; actions.selectProfile(profile.id) },
-                            trailingIcon = { if (profile.id == selected.id) Icon(Icons.Filled.Check, contentDescription = null) },
-                        )
+            if (open) {
+                ModalBottomSheet(onDismissRequest = { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Text(
+                        stringResource(R.string.profiles),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
+                    )
+                    Column(Modifier.padding(bottom = 24.dp)) {
+                        ListGroup {
+                            profiles.list.forEach { profile ->
+                                val state = use(profile.id)
+                                ListItem(
+                                    leadingContent = { StatusDot(state, Modifier.size(12.dp)) },
+                                    supportingContent = when {
+                                        state == DeviceUse.Working -> ({ Text(stringResource(R.string.profile_used_here)) })
+                                        state == DeviceUse.Failing -> ({ Text(stringResource(R.string.profile_failing_here)) })
+                                        !profile.role.canEdit -> ({ Text(stringResource(R.string.view_only)) })
+                                        else -> null
+                                    },
+                                    trailingContent = { if (profile.id == selected.id) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.profile_selected)) },
+                                    modifier = Modifier.clickable {
+                                        open = false
+                                        actions.selectProfile(profile.id)
+                                    },
+                                ) { Text(profile.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+/** A dot that pairs colour with shape: filled when in use, a ring when not. */
+@Composable
+private fun StatusDot(use: DeviceUse?, modifier: Modifier = Modifier.size(10.dp)) {
+    val status = AppTheme.status
+    val outline = MaterialTheme.colorScheme.outline
+    Canvas(modifier) {
+        when (use) {
+            DeviceUse.Working -> drawCircle(status.allowed.color)
+            DeviceUse.Failing -> drawCircle(status.warning.color)
+            null -> drawCircle(outline, radius = size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.5.dp.toPx()))
         }
     }
 }

@@ -704,4 +704,48 @@
     <string name="lists_empty_allowlist_body">Lägg till en domän ovan för att alltid tillåta den, även om en blockeringslista har den.</string>
     <string name="lists_show_named">Visa: %1$s</string>
     <string name="removed_item">%1$s togs bort</string>
+    <string name="appearance">Utseende</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Ljust</string>
+    <string name="theme_dark">Mörkt</string>
+    <string name="dynamic_color">Dynamiska färger</string>
+    <string name="dynamic_color_summary">Använd färger från bakgrundsbilden. Av använder appens blå.</string>
+    <string name="pure_black">Helsvart</string>
+    <string name="pure_black_summary">Svart bakgrund i mörkt tema, för OLED-skärmar</string>
+    <string name="tab_dashboard">Översikt</string>
+    <string name="tab_protection">Skydd</string>
+    <string name="tab_settings">Inställningar</string>
+    <string name="lists_add_domain">Lägg till domän</string>
+    <string name="lists_add_to_denylist">Lägg till i blockeringslistan</string>
+    <string name="lists_add_to_allowlist">Lägg till i tillåtlistan</string>
+    <string name="lists_domain">Domän</string>
+    <string name="lists_domains">Domäner</string>
+    <string name="lists_domain_hint">Gäller alla underdomäner, till exempel example.com</string>
+    <string name="lists_paste_multiple">Klistra in flera</string>
+    <string name="lists_paste_hint">En domän per rad, eller åtskilda med kommatecken eller mellanslag</string>
+    <string name="section_profile_settings">Profilinställningar</string>
+    <string name="section_denylist_body">Domäner som profilen alltid blockerar</string>
+    <string name="section_allowlist_body">Domäner som profilen aldrig blockerar</string>
+    <string name="hub_filters">Filter</string>
+    <string name="hub_lists">Dina listor</string>
+    <string name="hub_on_of">%1$d av %2$d på</string>
+    <string name="section_blocklists_body">Annons- och spårarlistor från NextDNS-katalogen</string>
+    <string name="profiles">Profiler</string>
+    <string name="profile_used_here">Används av den här enheten</string>
+    <string name="profile_failing_here">Inställd på den här enheten men fungerar inte</string>
+    <string name="profile_selected">Vald</string>
+    <string name="settings_profile_named">Profil: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d blockeringslista</item>
+        <item quantity="other">%d blockeringslistor</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d domän</item>
+        <item quantity="other">%d domäner</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d app eller kategori blockerad</item>
+        <item quantity="other">%d appar och kategorier blockerade</item>
+    </plurals>
 </resources>

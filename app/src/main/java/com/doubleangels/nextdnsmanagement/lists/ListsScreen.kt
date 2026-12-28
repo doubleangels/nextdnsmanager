@@ -1,5 +1,22 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.design.components.segmentShape
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.CheckCircle
+import com.doubleangels.nextdnsmanagement.design.components.SearchField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.doubleangels.nextdnsmanagement.design.AppTheme
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.ui.unit.DpOffset
@@ -8,6 +25,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.foundation.combinedClickable
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import com.doubleangels.nextdnsmanagement.design.components.SwitchThumb
 import com.doubleangels.nextdnsmanagement.core.lists.ListText
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +51,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.text.style.TextAlign
 import com.doubleangels.nextdnsmanagement.shell.LocalOpenSection
 import com.doubleangels.nextdnsmanagement.shell.ProfileSection
-import com.doubleangels.nextdnsmanagement.shell.ProfileHub
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
@@ -142,7 +159,7 @@ interface ListsActions {
 }
 
 @Composable
-fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, modifier: Modifier = Modifier) {
+fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, kind: ListKind, modifier: Modifier = Modifier) {
     val model = viewModel { ListsViewModel(graph) }
     val state by model.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(account, profile.id) {
@@ -191,7 +208,7 @@ fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, mod
             override fun failureShown(kind: ListKind, id: Long) { model.failureShown(kind, id) }
         }
     }
-    ListsScreen(state, actions, modifier, blocklists = rememberBlocklists(graph, account, profile), onOpenSection = LocalOpenSection.current)
+    ListsScreen(kind, state, actions, modifier)
 }
 
 private const val IMPORT_LIMIT = 4 * 1024 * 1024
@@ -200,120 +217,124 @@ private const val IMPORT_LIMIT = 4 * 1024 * 1024
 private fun fileSafe(name: String): String =
     name.lowercase().map { if (it.isLetterOrDigit()) it else '-' }.joinToString("").trim('-').take(40).ifEmpty { "profile" }
 
-/** The tabs of Filtering: the NextDNS blocklists the profile uses, its own two lists, then its settings. */
-enum class ListsTab(val kind: ListKind?) { Blocklists(null), Denylist(ListKind.Denylist), Allowlist(ListKind.Allowlist), Profile(null) }
-
-/** The three lists, shown under the Lists tab. */
-private val listTabs = ListsTab.entries.filter { it != ListsTab.Profile }
-
 /**
- * Filtering: two primary tabs, Lists and Profile. Under Lists, phones switch between
- * the blocklists, the denylist and the allowlist with secondary tabs, and wide windows
- * show the three side by side (section 9.2). Profile opens the profile's settings.
+ * The denylist or the allowlist of the profile, as a section of Protection. A search bar
+ * filters the list, and Add Domain opens a sheet with a focused field.
  */
 @Composable
 fun ListsScreen(
+    kind: ListKind,
     state: ListsUiState,
     actions: ListsActions,
     modifier: Modifier = Modifier,
-    initialTab: ListsTab = ListsTab.Blocklists,
-    blocklists: BlocklistsUi = BlocklistsUi(),
-    onOpenSection: (ProfileSection) -> Unit = {},
+    addOpen: Boolean = false,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    val canEdit = LocalCanEdit.current
+    var adding by rememberSaveable { mutableStateOf(addOpen) }
     Messages(state, actions, snackbar)
     Box(modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth >= 840.dp
-            var profile by rememberSaveable { mutableStateOf(initialTab == ListsTab.Profile) }
-            var list by rememberSaveable { mutableStateOf(if (initialTab == ListsTab.Profile) ListsTab.Blocklists else initialTab) }
-            Column(Modifier.fillMaxSize()) {
-                PrimaryTabRow(selectedTabIndex = if (profile) 1 else 0) {
-                    Tab(selected = !profile, onClick = { profile = false }, text = { Text(stringResource(R.string.tab_lists)) })
-                    Tab(selected = profile, onClick = { profile = true }, text = { Text(stringResource(R.string.tab_profile)) })
-                }
-                SlidingTabs(if (profile) 1 else 0) { shown ->
-                    when {
-                        shown == 1 -> ProfileHub(onOpen = onOpenSection, modifier = Modifier.fillMaxSize())
-                        wide -> Row(Modifier.fillMaxSize()) {
-                            listTabs.forEachIndexed { index, tab ->
-                                if (index > 0) VerticalDivider()
-                                Column(Modifier.weight(1f).fillMaxHeight()) {
-                                    Text(
-                                        tabLabel(tab, state, blocklists),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
-                                    )
-                                    TabContent(tab, state, actions, blocklists, onOpenSection)
-                                }
-                            }
-                        }
-                        else -> Column(Modifier.fillMaxSize()) {
-                            // Swipe between the three lists, or tap a tab. Rows of a list keep their own swipe to remove.
-                            val pager = rememberPagerState(initialPage = listTabs.indexOf(list)) { listTabs.size }
-                            val scope = rememberCoroutineScope()
-                            LaunchedEffect(pager.currentPage) { list = listTabs[pager.currentPage] }
-                            SecondaryTabRow(selectedTabIndex = pager.currentPage) {
-                                listTabs.forEachIndexed { index, entry ->
-                                    Tab(
-                                        selected = pager.currentPage == index,
-                                        onClick = { scope.launch { pager.animateScrollToPage(index) } },
-                                        text = { Text(tabLabel(entry, state, blocklists), maxLines = 2, textAlign = TextAlign.Center) },
-                                    )
-                                }
-                            }
-                            HorizontalPager(pager, Modifier.fillMaxSize(), key = { listTabs[it] }) { index ->
-                                TabContent(listTabs[index], state, actions, blocklists, onOpenSection)
-                            }
-                        }
+        ListPane(kind, state[kind], actions, onAdd = { adding = true })
+        if (canEdit && state[kind].base is Section.Ready) {
+            ExtendedFloatingActionButton(
+                onClick = { adding = true },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.lists_add_domain)) },
+                modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp),
+            )
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
+    }
+    if (adding) AddDomainSheet(kind, actions, onDismiss = { adding = false })
+}
+
+/**
+ * Adds one domain, or several pasted at once. The field is focused on open, and says
+ * while typing what NextDNS will do with the text.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddDomainSheet(kind: ListKind, actions: ListsActions, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var multiple by rememberSaveable { mutableStateOf(false) }
+    var error by remember { mutableStateOf<AddOutcome?>(null) }
+    val hint = remember(text) { if (multiple) null else patternHint(text) }
+    val count = remember(text, multiple) { if (multiple) ListText.parse(text).domains.size else 0 }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+
+    fun submit() {
+        if (multiple) {
+            if (actions.addAll(kind, text) != null) onDismiss()
+            return
+        }
+        val outcome = actions.add(kind, text)
+        error = outcome.takeUnless { it == AddOutcome.Added }
+        if (outcome == AddOutcome.Added) onDismiss()
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).imePadding(),
+        ) {
+            Text(
+                stringResource(if (kind == ListKind.Denylist) R.string.lists_add_to_denylist else R.string.lists_add_to_allowlist),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist_help else R.string.lists_allowlist_help),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = text,
+                onValueChange = {
+                    text = it
+                    error = null
+                },
+                label = { Text(stringResource(if (multiple) R.string.lists_domains else R.string.lists_domain)) },
+                singleLine = !multiple,
+                minLines = if (multiple) 4 else 1,
+                maxLines = if (multiple) 8 else 1,
+                isError = error is AddOutcome.Invalid,
+                supportingText = when (val e = error) {
+                    is AddOutcome.Invalid -> ({ Text(validationMessage(e.error)) })
+                    AddOutcome.AlreadyListed -> ({ Text(stringResource(R.string.error_duplicate)) })
+                    else -> when {
+                        multiple -> ({ Text(stringResource(R.string.lists_paste_hint)) })
+                        hint != null -> ({ Text(stringResource(hint)) })
+                        else -> ({ Text(stringResource(R.string.lists_domain_hint)) })
                     }
+                },
+                textStyle = AppTheme.text.mono,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    imeAction = if (multiple) ImeAction.Default else ImeAction.Done,
+                    autoCorrectEnabled = false,
+                ),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .sizeIn(minHeight = 48.dp)
+                    .toggleable(value = multiple, role = Role.Switch) { multiple = it; error = null },
+            ) {
+                Text(stringResource(R.string.lists_paste_multiple), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Switch(checked = multiple, onCheckedChange = null, thumbContent = { SwitchThumb(multiple) })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                Button(onClick = ::submit, enabled = if (multiple) count > 0 else text.isNotBlank()) {
+                    Text(if (multiple) pluralStringResource(R.plurals.lists_add_many, count, count) else stringResource(R.string.lists_add))
                 }
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
-}
-
-/** Tabs slide toward the one picked, as a pager would. */
-@Composable
-private fun SlidingTabs(index: Int, content: @Composable (Int) -> Unit) {
-    AnimatedContent(
-        targetState = index,
-        transitionSpec = {
-            val sign = if (targetState > initialState) 1 else -1
-            (slideInHorizontally(tween(260)) { sign * it / 10 } + fadeIn(tween(200, delayMillis = 60))) togetherWith
-                (slideOutHorizontally(tween(260)) { -sign * it / 10 } + fadeOut(tween(90)))
-        },
-        label = "filtering tab",
-    ) { shown -> content(shown) }
-}
-
-@Composable
-private fun TabContent(tab: ListsTab, state: ListsUiState, actions: ListsActions, blocklists: BlocklistsUi, onOpenSection: (ProfileSection) -> Unit) {
-    val kind = tab.kind
-    when {
-        kind != null -> ListPane(kind, state[kind], actions)
-        tab == ListsTab.Blocklists -> BlocklistsPane(blocklists)
-        else -> ProfileHub(onOpen = onOpenSection, modifier = Modifier.fillMaxSize())
-    }
-}
-
-@Composable
-private fun tabLabel(tab: ListsTab, state: ListsUiState, blocklists: BlocklistsUi): String {
-    val name = stringResource(
-        when (tab) {
-            ListsTab.Denylist -> R.string.lists_denylist
-            ListsTab.Allowlist -> R.string.lists_allowlist
-            ListsTab.Blocklists -> R.string.privacy_blocklists
-            ListsTab.Profile -> R.string.tab_profile
-        },
-    )
-    val count = when (tab) {
-        ListsTab.Profile -> null
-        ListsTab.Blocklists -> blocklists.state.shown.valueOrNull?.blocklists?.size
-        else -> tab.kind?.let { state[it].shown.valueOrNull?.size }
-    } ?: return name
-    return stringResource(R.string.lists_tab_count, name, count)
 }
 
 /** Shows refused edits, and offers to undo a removal. */
@@ -349,84 +370,31 @@ private fun Messages(state: ListsUiState, actions: ListsActions, snackbar: Snack
 }
 
 @Composable
-private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: ListsActions) {
+private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: ListsActions, onAdd: () -> Unit) {
     val canEdit = LocalCanEdit.current
-    // One field both filters the list and adds to it, so a duplicate shows before it is added.
     var text by rememberSaveable(kind) { mutableStateOf("") }
-    var error by remember(kind) { mutableStateOf<AddOutcome?>(null) }
     var sort by rememberSaveable(kind) { mutableStateOf(ListSort.Newest) }
     var show by rememberSaveable(kind) { mutableStateOf(ListShow.All) }
     val entries = list.shown.valueOrNull.orEmpty()
     val query = text.trim().lowercase()
-    // A paste of several domains adds them all at once.
-    val many = remember(text) { text.trim().let { t -> t.any { it == '\n' || it == ',' || it == ' ' } && ListText.parse(t).domains.size > 1 } }
-    val manyCount = if (many) ListText.parse(text).domains.size else 0
-    val hint = remember(text) { patternHint(text) }
-    val shown = remember(entries, query, sort, show, many) {
+    val shown = remember(entries, query, sort, show) {
         entries
-            .filter { if (many || query.isEmpty()) true else query in it.domain || query in displayDomain(it.domain) }
+            .filter { query.isEmpty() || query in it.domain || query in displayDomain(it.domain) }
             .filter { show == ListShow.All || it.active == (show == ListShow.On) }
             .let { if (sort == ListSort.Name) it.sortedBy { e -> displayDomain(e.domain) } else it }
     }
 
-    fun submit() {
-        if (many) {
-            if (actions.addAll(kind, text) != null) text = ""
-            return
-        }
-        val outcome = actions.add(kind, text)
-        error = outcome.takeUnless { it == AddOutcome.Added }
-        if (outcome == AddOutcome.Added) text = ""
-    }
-
     Column(Modifier.fillMaxSize()) {
-        Text(
-            stringResource(if (kind == ListKind.Denylist) R.string.lists_denylist_help else R.string.lists_allowlist_help),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        SearchField(
+            value = text,
+            onValueChange = { text = it },
+            placeholder = stringResource(R.string.lists_search),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        Row(
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-        ) {
-            OutlinedTextField(
-                value = text,
-                onValueChange = {
-                    text = it
-                    error = null
-                },
-                label = { Text(stringResource(if (canEdit) R.string.lists_add_or_search else R.string.lists_search)) },
-                singleLine = true,
-                isError = error is AddOutcome.Invalid,
-                supportingText = when (val e = error) {
-                    is AddOutcome.Invalid -> ({ Text(validationMessage(e.error)) })
-                    AddOutcome.AlreadyListed -> ({ Text(stringResource(R.string.error_duplicate)) })
-                    else -> when {
-                        many && canEdit -> ({ Text(pluralStringResource(R.plurals.lists_add_many, manyCount, manyCount)) })
-                        hint != null -> ({ Text(stringResource(hint)) })
-                        else -> null
-                    }
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = if (canEdit) ImeAction.Done else ImeAction.Search),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                modifier = Modifier.weight(1f),
-            )
-            if (canEdit) {
-                Button(
-                    onClick = ::submit,
-                    enabled = text.isNotBlank() && list.base is Section.Ready,
-                    modifier = Modifier.padding(top = 10.dp).sizeIn(minHeight = 48.dp),
-                ) {
-                    Text(stringResource(R.string.lists_add))
-                }
-            }
-        }
         ListTools(kind, sort, show, canEdit, entries.isNotEmpty(), onSort = { sort = it }, onShow = { show = it }, actions = actions)
         AppPullToRefresh(isRefreshing = list.refreshing, onRefresh = { actions.refresh(kind) }, modifier = Modifier.weight(1f)) {
             when (val base = list.base) {
-                Section.Loading -> Skeleton(Modifier.fillMaxWidth().padding(16.dp), lines = 6)
+                Section.Loading -> Skeleton(Modifier.fillMaxWidth(), lines = 6)
                 is Section.Failed -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     MessageState(
                         icon = Icons.Outlined.ErrorOutline,
@@ -439,36 +407,28 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                 is Section.Ready -> if (shown.isEmpty()) {
                     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         if (entries.isEmpty()) {
-                            // Says which list is empty and what adding to it does.
+                            // Says which list is empty and what adding to it does, with the way to add.
                             MessageState(
-                                icon = Icons.Outlined.Inbox,
+                                icon = if (kind == ListKind.Denylist) Icons.Outlined.Block else Icons.Outlined.CheckCircle,
                                 title = stringResource(if (kind == ListKind.Denylist) R.string.lists_empty_denylist else R.string.lists_empty_allowlist),
                                 body = if (canEdit) stringResource(if (kind == ListKind.Denylist) R.string.lists_empty_denylist_body else R.string.lists_empty_allowlist_body) else "",
+                                actionLabel = if (canEdit) stringResource(R.string.lists_add_domain) else null,
+                                onAction = onAdd,
                             )
                         } else {
                             MessageState(icon = Icons.Outlined.SearchOff, title = stringResource(R.string.lists_no_match), body = "")
                         }
                     }
                 } else {
-                    // One rounded panel, with a hairline between rows.
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 80.dp)) {
+                    // Segmented tiles: 20dp round at the ends, 4dp inside, 2dp of canvas between.
+                    LazyColumn(
+                        Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+                    ) {
                         itemsIndexed(shown, key = { _, entry -> entry.domain }) { index, entry ->
-                            val outer = 20.dp
-                            val inner = 0.dp
-                            val shape = RoundedCornerShape(
-                                topStart = if (index == 0) outer else inner,
-                                topEnd = if (index == 0) outer else inner,
-                                bottomStart = if (index == shown.lastIndex) outer else inner,
-                                bottomEnd = if (index == shown.lastIndex) outer else inner,
-                            )
-                            Box(Modifier.clip(shape).animateItem()) {
+                            Box(Modifier.clip(segmentShape(index, shown.size)).animateItem()) {
                                 EntryRow(kind, entry, canEdit, actions)
-                                if (index > 0) {
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                        modifier = Modifier.align(Alignment.TopCenter).padding(start = 56.dp),
-                                    )
-                                }
                             }
                         }
                     }
@@ -485,10 +445,10 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
         ListItem(
             leadingContent = { DomainIcon(entry.domain) },
             supportingContent = if (shownDomain != entry.domain) ({ MonoText(entry.domain, small = true, maxLines = 1) }) else null,
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             trailingContent = {
                 if (canEdit) {
-                    Switch(checked = entry.active, onCheckedChange = { actions.setActive(kind, entry.domain, it) })
+                    Switch(checked = entry.active, onCheckedChange = { actions.setActive(kind, entry.domain, it) }, thumbContent = { SwitchThumb(entry.active) })
                 } else {
                     StateText(entry.active)
                 }

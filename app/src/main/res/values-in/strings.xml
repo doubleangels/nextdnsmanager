@@ -692,4 +692,45 @@
     <string name="lists_empty_allowlist_body">Tambahkan domain di atas untuk selalu mengizinkannya, meskipun ada di daftar blokir.</string>
     <string name="lists_show_named">Tampilkan: %1$s</string>
     <string name="removed_item">%1$s dihapus</string>
+    <string name="appearance">Tampilan</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="dynamic_color">Warna Dinamis</string>
+    <string name="dynamic_color_summary">Gunakan warna dari wallpaper. Nonaktif memakai biru aplikasi.</string>
+    <string name="pure_black">Hitam Pekat</string>
+    <string name="pure_black_summary">Latar hitam di tema gelap, untuk layar OLED</string>
+    <string name="tab_dashboard">Dasbor</string>
+    <string name="tab_protection">Perlindungan</string>
+    <string name="tab_settings">Pengaturan</string>
+    <string name="lists_add_domain">Tambah Domain</string>
+    <string name="lists_add_to_denylist">Tambah ke Daftar Blokir</string>
+    <string name="lists_add_to_allowlist">Tambah ke Daftar Izin</string>
+    <string name="lists_domain">Domain</string>
+    <string name="lists_domains">Domain</string>
+    <string name="lists_domain_hint">Mencakup semua subdomain, misalnya example.com</string>
+    <string name="lists_paste_multiple">Tempel beberapa</string>
+    <string name="lists_paste_hint">Satu domain per baris, atau dipisah koma atau spasi</string>
+    <string name="section_profile_settings">Pengaturan Profil</string>
+    <string name="section_denylist_body">Domain yang selalu diblokir profil ini</string>
+    <string name="section_allowlist_body">Domain yang tidak pernah diblokir profil ini</string>
+    <string name="hub_filters">Filter</string>
+    <string name="hub_lists">Daftar Anda</string>
+    <string name="hub_on_of">%1$d dari %2$d aktif</string>
+    <string name="section_blocklists_body">Daftar iklan dan pelacak dari katalog NextDNS</string>
+    <string name="profiles">Profil</string>
+    <string name="profile_used_here">Dipakai perangkat ini</string>
+    <string name="profile_failing_here">Disetel di perangkat ini, tapi tidak berfungsi</string>
+    <string name="profile_selected">Dipilih</string>
+    <string name="settings_profile_named">Profil: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="other">%d daftar blokir</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="other">%d domain</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="other">%d aplikasi dan kategori diblokir</item>
+    </plurals>
 </resources>

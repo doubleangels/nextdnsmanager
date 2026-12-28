@@ -35,7 +35,9 @@ import com.doubleangels.nextdnsmanagement.core.validation.valueOrNull
 import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.design.color.ContrastLevel
 import com.doubleangels.nextdnsmanagement.shell.LocalCanEdit
-import com.doubleangels.nextdnsmanagement.shell.ProfileHub
+import com.doubleangels.nextdnsmanagement.shell.ProtectionHub
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
+import com.doubleangels.nextdnsmanagement.shell.SectionSummary
 import java.time.Instant
 
 @Composable
@@ -53,7 +55,16 @@ private object NoSettings : SettingsActions
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=600dp")
 @Composable
-fun ProfileHubPhone() = Themed { ProfileHub(onOpen = {}) }
+fun ProfileHubPhone() = Themed { ProtectionHub(onOpen = {}, summaries = hubSummaries) }
+
+private val hubSummaries = mapOf(
+    ProfileSection.Security to SectionSummary(9, 12),
+    ProfileSection.Privacy to SectionSummary(2, 3),
+    ProfileSection.Blocklists to SectionSummary(4, 4),
+    ProfileSection.ParentalControl to SectionSummary(3, 5),
+    ProfileSection.Denylist to SectionSummary(12, 14),
+    ProfileSection.Allowlist to SectionSummary(3, 3),
+)
 
 private val security = Security(
     toggles = mapOf("threatIntelligenceFeeds" to true, "aiThreatDetection" to true, "cryptojacking" to true, "dnsRebinding" to true, "nrd" to true, "csam" to true),
@@ -194,7 +205,7 @@ fun SettingsLoggingOffTablet() = Themed {
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=1400dp", fontScale = 2f)
 @Composable
-fun ProfileHubLargeFont() = Themed { ProfileHub(onOpen = {}) }
+fun ProfileHubLargeFont() = Themed { ProtectionHub(onOpen = {}) }
 
 /** German has the longest strings (M23): long compound words wrap instead of clipping. */
 @PreviewTest

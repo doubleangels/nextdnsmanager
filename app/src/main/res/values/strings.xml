@@ -765,4 +765,48 @@
     <string name="lists_empty_allowlist_body">Add a domain above to always allow it, even when a blocklist has it.</string>
     <string name="lists_show_named">Show: %1$s</string>
     <string name="removed_item">Removed %1$s</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic Color</string>
+    <string name="dynamic_color_summary">Use colors from your wallpaper. Off uses the app\'s blue.</string>
+    <string name="pure_black">Pure Black</string>
+    <string name="pure_black_summary">Black background in dark theme, for OLED screens</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_protection">Protection</string>
+    <string name="tab_settings">Settings</string>
+    <string name="lists_add_domain">Add Domain</string>
+    <string name="lists_add_to_denylist">Add to Denylist</string>
+    <string name="lists_add_to_allowlist">Add to Allowlist</string>
+    <string name="lists_domain">Domain</string>
+    <string name="lists_domains">Domains</string>
+    <string name="lists_domain_hint">Covers every subdomain, for example example.com</string>
+    <string name="lists_paste_multiple">Paste multiple</string>
+    <string name="lists_paste_hint">One domain per line, or separated by commas or spaces</string>
+    <string name="section_profile_settings">Profile Settings</string>
+    <string name="section_denylist_body">Domains this profile always blocks</string>
+    <string name="section_allowlist_body">Domains this profile never blocks</string>
+    <string name="hub_filters">Filters</string>
+    <string name="hub_lists">Your Lists</string>
+    <string name="hub_on_of">%1$d of %2$d on</string>
+    <string name="section_blocklists_body">Ad and tracker lists from the NextDNS catalog</string>
+    <string name="profiles">Profiles</string>
+    <string name="profile_used_here">Used by this device</string>
+    <string name="profile_failing_here">Set on this device, but not working</string>
+    <string name="profile_selected">Selected</string>
+    <string name="settings_profile_named">Profile: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d blocklist</item>
+        <item quantity="other">%d blocklists</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d domain</item>
+        <item quantity="other">%d domains</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d app or category blocked</item>
+        <item quantity="other">%d apps and categories blocked</item>
+    </plurals>
 </resources>

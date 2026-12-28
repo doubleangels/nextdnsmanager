@@ -716,4 +716,51 @@
     <string name="lists_empty_allowlist_body">Aggiungi un dominio sopra per autorizzarlo sempre, anche se è in una blocklist.</string>
     <string name="lists_show_named">Mostra: %1$s</string>
     <string name="removed_item">%1$s rimosso</string>
+    <string name="appearance">Aspetto</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="dynamic_color">Colori dinamici</string>
+    <string name="dynamic_color_summary">Usa i colori dello sfondo. Disattivato usa il blu dell\'app.</string>
+    <string name="pure_black">Nero puro</string>
+    <string name="pure_black_summary">Sfondo nero nel tema scuro, per schermi OLED</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_protection">Protezione</string>
+    <string name="tab_settings">Impostazioni</string>
+    <string name="lists_add_domain">Aggiungi dominio</string>
+    <string name="lists_add_to_denylist">Aggiungi alla lista di blocco</string>
+    <string name="lists_add_to_allowlist">Aggiungi alla lista consentiti</string>
+    <string name="lists_domain">Dominio</string>
+    <string name="lists_domains">Domini</string>
+    <string name="lists_domain_hint">Include tutti i sottodomini, ad esempio example.com</string>
+    <string name="lists_paste_multiple">Incolla più domini</string>
+    <string name="lists_paste_hint">Un dominio per riga, o separati da virgole o spazi</string>
+    <string name="section_profile_settings">Impostazioni profilo</string>
+    <string name="section_denylist_body">Domini che questo profilo blocca sempre</string>
+    <string name="section_allowlist_body">Domini che questo profilo non blocca mai</string>
+    <string name="hub_filters">Filtri</string>
+    <string name="hub_lists">Le tue liste</string>
+    <string name="hub_on_of">%1$d di %2$d attivi</string>
+    <string name="section_blocklists_body">Liste di annunci e tracker dal catalogo NextDNS</string>
+    <string name="profiles">Profili</string>
+    <string name="profile_used_here">In uso su questo dispositivo</string>
+    <string name="profile_failing_here">Impostato su questo dispositivo, ma non funziona</string>
+    <string name="profile_selected">Selezionato</string>
+    <string name="settings_profile_named">Profilo: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d lista di blocco</item>
+        <item quantity="many">%d liste di blocco</item>
+        <item quantity="other">%d liste di blocco</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d dominio</item>
+        <item quantity="many">%d domini</item>
+        <item quantity="other">%d domini</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d app o categoria bloccata</item>
+        <item quantity="many">%d app e categorie bloccate</item>
+        <item quantity="other">%d app e categorie bloccate</item>
+    </plurals>
 </resources>

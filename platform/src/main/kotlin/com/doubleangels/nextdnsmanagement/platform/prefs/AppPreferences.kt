@@ -68,12 +68,12 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(NOTIFICATIONS_ASKED, false)
         set(value) = prefs.edit().putBoolean(NOTIFICATIONS_ASKED, value).apply()
 
-    /** Summary notification: Off, Daily or Weekly (`SummaryFrequency` names). */
     /** Whether the Overview's Top Domains card last showed blocked domains, so it reopens there. */
     public var overviewTopBlocked: Boolean
         get() = prefs.getBoolean(OVERVIEW_TOP_BLOCKED, false)
         set(value) = prefs.edit().putBoolean(OVERVIEW_TOP_BLOCKED, value).apply()
 
+    /** Summary notification: Off, Daily or Weekly (`SummaryFrequency` names). */
     public var summaryFrequency: String?
         get() = prefs.getString(SUMMARY_FREQUENCY, null)
         set(value) = prefs.edit().putString(SUMMARY_FREQUENCY, value).apply()
@@ -136,6 +136,21 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         }.apply()
     }
 
+    /** Light, dark or system (`ThemeMode` names). Null follows the system. */
+    public var themeMode: String?
+        get() = prefs.getString(THEME_MODE, null)
+        set(value) = prefs.edit().putString(THEME_MODE, value).apply()
+
+    /** Colours come from the wallpaper (Material You) unless this is off. */
+    public var dynamicColor: Boolean
+        get() = prefs.getBoolean(DYNAMIC_COLOR, true)
+        set(value) = prefs.edit().putBoolean(DYNAMIC_COLOR, value).apply()
+
+    /** Dark theme uses a pure black canvas, for OLED screens. */
+    public var pureBlack: Boolean
+        get() = prefs.getBoolean(PURE_BLACK, false)
+        set(value) = prefs.edit().putBoolean(PURE_BLACK, value).apply()
+
     /** Crash reports are sent only after the user turns this on (section 7.1). */
     public var crashReports: Boolean
         get() = prefs.getBoolean(CRASH_REPORTS, false)
@@ -158,6 +173,9 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val WHATS_NEW_SEEN = "whatsNewSeen"
         private const val WIDGET_NAMES = "widgetShowsNames"
         private const val CRASH_REPORTS = "crashReports"
+        private const val THEME_MODE = "themeMode"
+        private const val DYNAMIC_COLOR = "dynamicColor"
+        private const val PURE_BLACK = "pureBlack"
         private const val NOTIFICATIONS_ASKED = "notificationsAsked"
         private const val OVERVIEW_TOP_BLOCKED = "overviewTopBlocked"
         private const val SUMMARY_FREQUENCY = "summaryFrequency"

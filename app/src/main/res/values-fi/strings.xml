@@ -704,4 +704,48 @@
     <string name="lists_empty_allowlist_body">Lisää verkkotunnus yllä, niin se sallitaan aina, vaikka se olisi estolistalla.</string>
     <string name="lists_show_named">Näytä: %1$s</string>
     <string name="removed_item">%1$s poistettu</string>
+    <string name="appearance">Ulkoasu</string>
+    <string name="theme">Teema</string>
+    <string name="theme_system">Järjestelmä</string>
+    <string name="theme_light">Vaalea</string>
+    <string name="theme_dark">Tumma</string>
+    <string name="dynamic_color">Dynaamiset värit</string>
+    <string name="dynamic_color_summary">Käytä taustakuvan värejä. Pois päältä käyttää sovelluksen sinistä.</string>
+    <string name="pure_black">Puhdas musta</string>
+    <string name="pure_black_summary">Musta tausta tummassa teemassa OLED-näytöille</string>
+    <string name="tab_dashboard">Koontinäyttö</string>
+    <string name="tab_protection">Suojaus</string>
+    <string name="tab_settings">Asetukset</string>
+    <string name="lists_add_domain">Lisää verkkotunnus</string>
+    <string name="lists_add_to_denylist">Lisää estolistalle</string>
+    <string name="lists_add_to_allowlist">Lisää sallittujen listalle</string>
+    <string name="lists_domain">Verkkotunnus</string>
+    <string name="lists_domains">Verkkotunnukset</string>
+    <string name="lists_domain_hint">Kattaa kaikki aliverkkotunnukset, esimerkiksi example.com</string>
+    <string name="lists_paste_multiple">Liitä useita</string>
+    <string name="lists_paste_hint">Yksi verkkotunnus riville tai pilkuilla tai välilyönneillä eroteltuina</string>
+    <string name="section_profile_settings">Profiilin asetukset</string>
+    <string name="section_denylist_body">Verkkotunnukset, jotka tämä profiili estää aina</string>
+    <string name="section_allowlist_body">Verkkotunnukset, joita tämä profiili ei koskaan estä</string>
+    <string name="hub_filters">Suodattimet</string>
+    <string name="hub_lists">Omat listat</string>
+    <string name="hub_on_of">%1$d/%2$d käytössä</string>
+    <string name="section_blocklists_body">Mainos- ja seurantalistat NextDNS-luettelosta</string>
+    <string name="profiles">Profiilit</string>
+    <string name="profile_used_here">Tämä laite käyttää</string>
+    <string name="profile_failing_here">Asetettu tähän laitteeseen, mutta ei toimi</string>
+    <string name="profile_selected">Valittu</string>
+    <string name="settings_profile_named">Profiili: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d estolista</item>
+        <item quantity="other">%d estolistaa</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d verkkotunnus</item>
+        <item quantity="other">%d verkkotunnusta</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d sovellus tai luokka estetty</item>
+        <item quantity="other">%d sovellusta ja luokkaa estetty</item>
+    </plurals>
 </resources>

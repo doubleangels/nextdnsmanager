@@ -3,6 +3,7 @@ package com.doubleangels.nextdnsmanagement.lists
 import java.time.Instant
 import com.doubleangels.nextdnsmanagement.core.api.Privacy
 import com.doubleangels.nextdnsmanagement.core.api.BlocklistRef
+import com.doubleangels.nextdnsmanagement.lists.BlocklistsPane
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,21 +47,21 @@ private fun Themed(dark: Boolean = false, canEdit: Boolean = true, content: @Com
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun ListsPhone() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Denylist) }
+fun ListsPhone() = Themed { ListsScreen(ListKind.Denylist, loaded, NoActions) }
 
 /** Viewers can search but not add, toggle or remove. */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun ListsPhoneViewOnlyDark() = Themed(dark = true, canEdit = false) { ListsScreen(loaded, NoActions, initialTab = ListsTab.Allowlist) }
+fun ListsPhoneViewOnlyDark() = Themed(dark = true, canEdit = false) { ListsScreen(ListKind.Allowlist, loaded, NoActions) }
 
-/** Wide windows show both lists side by side. One failed to load. */
+/** A list that failed to load, on a tablet. */
 @PreviewTest
 @Preview(device = "spec:width=1280dp,height=800dp")
 @Composable
-fun ListsTabletOneFailed() = Themed {
+fun ListsTabletFailed() = Themed {
     val state = loaded.copy(lists = loaded.lists + (ListKind.Allowlist to EditState(base = Section.Failed(AppError.Offline))))
-    ListsScreen(state, NoActions, blocklists = blocklists)
+    ListsScreen(ListKind.Allowlist, state, NoActions)
 }
 
 private val blocklists = BlocklistsUi(
@@ -79,18 +80,18 @@ private val blocklists = BlocklistsUi(
     ),
 )
 
-/** The NextDNS blocklists the profile uses, as the third tab. */
+/** The NextDNS blocklists the profile uses, a section of Protection. */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
-fun ListsBlocklistsPhone() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Blocklists, blocklists = blocklists) }
+fun ListsBlocklistsPhone() = Themed { BlocklistsPane(blocklists) }
 
 /** Viewers see the blocklists without remove buttons or the add button. */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp")
 @Composable
 fun ListsBlocklistsViewOnlyDark() = Themed(dark = true, canEdit = false) {
-    ListsScreen(loaded, NoActions, initialTab = ListsTab.Blocklists, blocklists = blocklists)
+    BlocklistsPane(blocklists)
 }
 
 /** An empty list. */
@@ -98,15 +99,15 @@ fun ListsBlocklistsViewOnlyDark() = Themed(dark = true, canEdit = false) {
 @Preview(device = "spec:width=411dp,height=600dp")
 @Composable
 fun ListsEmpty() = Themed {
-    ListsScreen(ListsUiState(lists = ListKind.entries.associateWith { EditState(base = Section.Ready(emptyList())) }), NoActions, initialTab = ListsTab.Denylist)
+    ListsScreen(ListKind.Denylist, ListsUiState(lists = ListKind.entries.associateWith { EditState(base = Section.Ready(emptyList())) }), NoActions)
 }
 
 /** 200% font and right to left together (M21). */
 @PreviewTest
 @Preview(device = "spec:width=411dp,height=891dp", fontScale = 2f, locale = "ar")
 @Composable
-fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(loaded, NoActions, initialTab = ListsTab.Denylist) }
+fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(ListKind.Denylist, loaded, NoActions) }
 
 /** Lists with sample data, for the store screenshots in the shell (M24). */
 @Composable
-internal fun StoreLists(modifier: Modifier) = ListsScreen(loaded, NoActions, modifier, initialTab = ListsTab.Denylist)
+internal fun StoreLists(modifier: Modifier) = ListsScreen(ListKind.Denylist, loaded, NoActions, modifier)

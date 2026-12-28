@@ -692,4 +692,45 @@
     <string name="lists_empty_allowlist_body">上でドメインを追加すると、ブロックリストにあっても常に許可されます。</string>
     <string name="lists_show_named">表示: %1$s</string>
     <string name="removed_item">%1$s を削除しました</string>
+    <string name="appearance">外観</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="dynamic_color">ダイナミックカラー</string>
+    <string name="dynamic_color_summary">壁紙の色を使います。オフにするとアプリの青になります。</string>
+    <string name="pure_black">ピュアブラック</string>
+    <string name="pure_black_summary">ダークテーマで黒い背景を使います（有機ELディスプレイ向け）</string>
+    <string name="tab_dashboard">ダッシュボード</string>
+    <string name="tab_protection">保護</string>
+    <string name="tab_settings">設定</string>
+    <string name="lists_add_domain">ドメインを追加</string>
+    <string name="lists_add_to_denylist">拒否リストに追加</string>
+    <string name="lists_add_to_allowlist">許可リストに追加</string>
+    <string name="lists_domain">ドメイン</string>
+    <string name="lists_domains">ドメイン</string>
+    <string name="lists_domain_hint">すべてのサブドメインが対象です（例: example.com）</string>
+    <string name="lists_paste_multiple">まとめて貼り付け</string>
+    <string name="lists_paste_hint">1 行に 1 ドメイン、またはカンマかスペースで区切ります</string>
+    <string name="section_profile_settings">プロファイルの設定</string>
+    <string name="section_denylist_body">このプロファイルが常にブロックするドメイン</string>
+    <string name="section_allowlist_body">このプロファイルがブロックしないドメイン</string>
+    <string name="hub_filters">フィルター</string>
+    <string name="hub_lists">マイリスト</string>
+    <string name="hub_on_of">%2$d 件中 %1$d 件オン</string>
+    <string name="section_blocklists_body">NextDNS カタログの広告・トラッカーリスト</string>
+    <string name="profiles">プロファイル</string>
+    <string name="profile_used_here">このデバイスで使用中</string>
+    <string name="profile_failing_here">このデバイスに設定済みですが動作していません</string>
+    <string name="profile_selected">選択中</string>
+    <string name="settings_profile_named">プロファイル: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="other">ブロックリスト %d 件</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="other">%d 件のドメイン</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="other">%d 件のアプリとカテゴリをブロック中</item>
+    </plurals>
 </resources>

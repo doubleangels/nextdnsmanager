@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -52,11 +53,40 @@ fun fallbackScheme(dark: Boolean, contrast: ContrastLevel): ColorScheme = when (
  * read as soft, friendly surfaces, and small controls stay compact.
  */
 val AppShapes: Shapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    // Inline tags such as record types and blocklist names.
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    // Metric cards, dialogs and grouped settings.
+    large = RoundedCornerShape(20.dp),
+    // Hero and chart cards.
+    extraLarge = RoundedCornerShape(28.dp),
+)
+
+/** Light, dark, or whatever the system uses. */
+enum class ThemeMode {
+    System, Light, Dark;
+
+    companion object {
+        fun fromName(name: String?): ThemeMode = entries.firstOrNull { it.name == name } ?: System
+    }
+}
+
+/** The look the user picked in App Settings. */
+@Immutable
+data class ThemeSettings(
+    val mode: ThemeMode = ThemeMode.System,
+    val dynamicColor: Boolean = true,
+    val pureBlack: Boolean = false,
+)
+
+/** Black canvas for OLED screens. Cards stay a step lighter, so they still read as cards. */
+internal fun ColorScheme.pureBlack(): ColorScheme = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF101216),
+    surfaceDim = Color.Black,
 )
 
 /** Text styles beyond the Material type scale. */
@@ -91,23 +121,27 @@ object AppTheme {
  * setting on Android 14+. Status roles are derived from whichever scheme is in
  * use, so they match the wallpaper and keep WCAG AA contrast.
  *
+ * [pureBlack] turns the dark canvas black for OLED screens.
+ *
  * [contrast] and [reducedMotion] can be fixed for previews and screenshot tests.
  */
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    pureBlack: Boolean = false,
     contrast: ContrastLevel = rememberSystemContrast(),
     reducedMotion: Boolean = rememberReducedMotion(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     // Material You: every main colour comes from the wallpaper.
-    val wallpaper = when {
+    val base = when {
         dynamicColor && darkTheme -> dynamicDarkColorScheme(context)
         dynamicColor -> dynamicLightColorScheme(context)
         else -> fallbackScheme(darkTheme, contrast)
     }
+    val wallpaper = remember(base, darkTheme, pureBlack) { if (darkTheme && pureBlack) base.pureBlack() else base }
     val status = remember(wallpaper, darkTheme, contrast) {
         StatusPalette.build(wallpaper.primary, wallpaper.surface, darkTheme, contrast)
     }

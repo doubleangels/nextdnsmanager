@@ -90,7 +90,7 @@ fun rememberBlocklists(graph: AppGraph, account: AccountId, profile: ProfileSumm
 }
 
 @Composable
-internal fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pickerOpen: Boolean = false) {
+fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pickerOpen: Boolean = false) {
     val canEdit = LocalCanEdit.current
     val actions = ui.actions
     var picking by rememberSaveable { mutableStateOf(pickerOpen) }

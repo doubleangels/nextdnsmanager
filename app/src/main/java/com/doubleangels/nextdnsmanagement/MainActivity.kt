@@ -51,6 +51,17 @@ import com.doubleangels.nextdnsmanagement.core.shortcut.ShortcutRoutes
 import com.doubleangels.nextdnsmanagement.core.validation.DomainName
 import com.doubleangels.nextdnsmanagement.core.validation.Validation
 import com.doubleangels.nextdnsmanagement.design.AppTheme
+import com.doubleangels.nextdnsmanagement.shell.DeviceUse
+import com.doubleangels.nextdnsmanagement.shell.LocalDeviceUse
+import com.doubleangels.nextdnsmanagement.profile.ProtectionRoute
+import com.doubleangels.nextdnsmanagement.lists.BlocklistsPane
+import com.doubleangels.nextdnsmanagement.lists.rememberBlocklists
+import com.doubleangels.nextdnsmanagement.core.api.ListKind
+import com.doubleangels.nextdnsmanagement.design.ThemeMode
+import com.doubleangels.nextdnsmanagement.design.ThemeSettings
+import androidx.activity.SystemBarStyle
+import android.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.doubleangels.nextdnsmanagement.lists.ListsRoute
 import com.doubleangels.nextdnsmanagement.logs.LogsRoute
 import com.doubleangels.nextdnsmanagement.overview.OverviewRoute
@@ -105,6 +116,8 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     private var widgetNames by mutableStateOf(false)
 
+    private var look by mutableStateOf(ThemeSettings())
+
     private var crashReportsOn by mutableStateOf(false)
     private var alertsVersion by mutableIntStateOf(0)
 
@@ -126,6 +139,11 @@ class MainActivity : ComponentActivity(), ShellActions {
         // A recreated activity has already handled its intent.
         if (savedInstanceState == null) readIntent(intent)
         widgetNames = graph.preferences.widgetShowsNames
+        look = ThemeSettings(
+            mode = ThemeMode.fromName(graph.preferences.themeMode),
+            dynamicColor = graph.preferences.dynamicColor,
+            pureBlack = graph.preferences.pureBlack,
+        )
         crashReportsOn = graph.telemetry.enabled
         checkWhatsNew()
 
@@ -178,7 +196,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
-            val settings = remember(state, resumeCount, widgetNames, crashReportsOn, alertsVersion) {
+            val settings = remember(state, resumeCount, widgetNames, crashReportsOn, alertsVersion, look) {
                 AppSettingsState(
                     appLock = graph.session.appLockEnabled,
                     canUseLock = graph.deviceAuth.canAuthenticate(),
@@ -192,6 +210,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     crashReportsAvailable = graph.telemetry.available,
                     crashReports = crashReportsOn,
                     notifications = graph.notifier.allowed,
+                    theme = look,
                     alerts = AlertSettings(
                         summary = SummaryFrequency.fromName(graph.preferences.summaryFrequency),
                         privateDns = graph.preferences.privateDnsAlert,
@@ -199,8 +218,31 @@ class MainActivity : ComponentActivity(), ShellActions {
                     ),
                 )
             }
-            AppTheme {
-                CompositionLocalProvider(LocalFavicons provides graph.favicons) {
+            val dark = when (look.mode) {
+                ThemeMode.System -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+            // System bar icons follow the app's theme, which can differ from the system's.
+            LaunchedEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            val reading by graph.privateDns.readings.collectAsStateWithLifecycle(null)
+            val deviceUse = remember(reading) {
+                { id: ProfileId ->
+                    reading?.let { r ->
+                        val status = PrivateDnsStatus.classify(r.connected, r.serverName, r.active, r.validated, id)
+                        if (status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile) {
+                            if (status.working) DeviceUse.Working else DeviceUse.Failing
+                        } else {
+                            null
+                        }
+                    }
+                }
+            }
+            AppTheme(darkTheme = dark, dynamicColor = look.dynamicColor, pureBlack = look.pureBlack) {
+                CompositionLocalProvider(LocalFavicons provides graph.favicons, LocalDeviceUse provides deviceUse) {
                     AppRoot(
                         state, online, settings, this,
                         request = navRequest,
@@ -209,7 +251,10 @@ class MainActivity : ComponentActivity(), ShellActions {
                         when (screen) {
                             Screen.Top(TopLevel.Overview) -> OverviewRoute(graph, account, profile, modifier)
                             Screen.Top(TopLevel.Logs) -> LogsRoute(graph, account, profile, ::reauthenticate, modifier)
-                            Screen.Top(TopLevel.Lists) -> ListsRoute(graph, account, profile, modifier)
+                            Screen.Top(TopLevel.Lists) -> ProtectionRoute(graph, account, profile, modifier)
+                            Screen.Section(ProfileSection.Blocklists) -> BlocklistsPane(rememberBlocklists(graph, account, profile), modifier)
+                            Screen.Section(ProfileSection.Denylist) -> ListsRoute(graph, account, profile, ListKind.Denylist, modifier)
+                            Screen.Section(ProfileSection.Allowlist) -> ListsRoute(graph, account, profile, ListKind.Allowlist, modifier)
                             Screen.Section(ProfileSection.Setup) -> SetupRoute(graph, account, profile, modifier)
                             Screen.Section(ProfileSection.Security) -> SecurityRoute(graph, account, profile, modifier)
                             Screen.Section(ProfileSection.Privacy) -> PrivacyRoute(graph, account, profile, modifier)
@@ -500,6 +545,13 @@ class MainActivity : ComponentActivity(), ShellActions {
 
     override fun lockNow() {
         graph.session.lockNow()
+    }
+
+    override fun setAppearance(theme: ThemeSettings) {
+        graph.preferences.themeMode = theme.mode.name
+        graph.preferences.dynamicColor = theme.dynamicColor
+        graph.preferences.pureBlack = theme.pureBlack
+        look = theme
     }
 
     override fun setCrashReports(enabled: Boolean) {

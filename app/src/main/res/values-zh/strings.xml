@@ -692,4 +692,45 @@
     <string name="lists_empty_allowlist_body">在上方添加域名，即可始终允许它，即使它在拦截列表中。</string>
     <string name="lists_show_named">显示：%1$s</string>
     <string name="removed_item">已移除 %1$s</string>
+    <string name="appearance">外观</string>
+    <string name="theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="dynamic_color">动态取色</string>
+    <string name="dynamic_color_summary">使用壁纸的颜色。关闭后使用应用的蓝色。</string>
+    <string name="pure_black">纯黑</string>
+    <string name="pure_black_summary">深色主题使用黑色背景，适合 OLED 屏幕</string>
+    <string name="tab_dashboard">仪表板</string>
+    <string name="tab_protection">防护</string>
+    <string name="tab_settings">设置</string>
+    <string name="lists_add_domain">添加域名</string>
+    <string name="lists_add_to_denylist">添加到拦截列表</string>
+    <string name="lists_add_to_allowlist">添加到允许列表</string>
+    <string name="lists_domain">域名</string>
+    <string name="lists_domains">域名</string>
+    <string name="lists_domain_hint">包括所有子域名，例如 example.com</string>
+    <string name="lists_paste_multiple">粘贴多个</string>
+    <string name="lists_paste_hint">每行一个域名，或用逗号或空格分隔</string>
+    <string name="section_profile_settings">配置文件设置</string>
+    <string name="section_denylist_body">此配置文件始终拦截的域名</string>
+    <string name="section_allowlist_body">此配置文件从不拦截的域名</string>
+    <string name="hub_filters">过滤</string>
+    <string name="hub_lists">你的列表</string>
+    <string name="hub_on_of">已开启 %1$d/%2$d 项</string>
+    <string name="section_blocklists_body">来自 NextDNS 目录的广告和跟踪器列表</string>
+    <string name="profiles">配置文件</string>
+    <string name="profile_used_here">此设备正在使用</string>
+    <string name="profile_failing_here">已在此设备上设置，但无法使用</string>
+    <string name="profile_selected">已选择</string>
+    <string name="settings_profile_named">配置文件：%1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="other">%d 个拦截列表</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="other">%d 个域名</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="other">已拦截 %d 个应用和类别</item>
+    </plurals>
 </resources>

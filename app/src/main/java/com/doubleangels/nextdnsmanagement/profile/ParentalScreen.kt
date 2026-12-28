@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.doubleangels.nextdnsmanagement.design.components.SwitchThumb
 import com.doubleangels.nextdnsmanagement.AppGraph
 import com.doubleangels.nextdnsmanagement.R
 import com.doubleangels.nextdnsmanagement.design.components.ListGroup
@@ -251,6 +252,7 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
                     Switch(
                         checked = item.active,
                         onCheckedChange = { actions.updateItem(kind, item.id, active = it) },
+                        thumbContent = { SwitchThumb(item.active) },
                         modifier = Modifier.semantics { contentDescription = blocked },
                     )
                     IconButton(onClick = {

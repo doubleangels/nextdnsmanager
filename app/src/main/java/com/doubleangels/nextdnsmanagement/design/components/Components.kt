@@ -56,6 +56,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.toSize
 import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.design.color.StatusRole
 
@@ -108,6 +127,16 @@ fun MonoText(text: String, modifier: Modifier = Modifier, selectable: Boolean = 
     if (selectable) SelectionContainer { body() } else body()
 }
 
+/** The thumb icon of every switch: a check when on, a cross when off, so state never rests on colour. */
+@Composable
+fun SwitchThumb(checked: Boolean) {
+    Icon(
+        if (checked) Icons.Filled.Check else Icons.Filled.Close,
+        contentDescription = null,
+        modifier = Modifier.size(SwitchDefaults.IconSize),
+    )
+}
+
 /** A settings row whose whole surface toggles the switch, as TalkBack announces it. */
 @Composable
 fun SwitchRow(
@@ -127,7 +156,7 @@ fun SwitchRow(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
-                thumbContent = if (checked) ({ Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }) else null,
+                thumbContent = { SwitchThumb(checked) },
             )
         },
         modifier = modifier
@@ -161,15 +190,19 @@ fun MessageState(
     }
 }
 
-/** A static placeholder while content loads. It does not shimmer, so it needs no reduced-motion variant. */
+/**
+ * A shape-matched placeholder while content loads. It pulses softly, and holds still
+ * when animations are off.
+ */
 @Composable
 fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3) {
+    val fill = skeletonColor()
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = modifier
             .padding(16.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(20.dp),
     ) {
         repeat(lines) { i ->
@@ -178,10 +211,24 @@ fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3) {
                     .fillMaxWidth(if (i == lines - 1) 0.6f else 1f)
                     .height(if (i == 0) 24.dp else 14.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .drawBehind { drawRect(fill()) },
             )
         }
     }
+}
+
+/** The skeleton fill, read at draw time so the pulse redraws without recomposing. */
+@Composable
+fun skeletonColor(): () -> Color {
+    val base = MaterialTheme.colorScheme.surfaceContainerHighest
+    if (AppTheme.reducedMotion) return { base }
+    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
+        initialValue = 1f,
+        targetValue = 0.45f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "pulse",
+    )
+    return { base.copy(alpha = pulse) }
 }
 
 /**
@@ -248,23 +295,62 @@ fun AccountAvatar(label: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Rows grouped on one rounded surface, as in Android's own settings. Rows inside draw on the
- * group colour, because the group lends them its colour as their `surface`.
+ * Rows grouped as one segmented card: each row is its own tile, 20dp round at the ends of
+ * the group and 4dp round inside, with a 2dp gap of canvas between rows instead of dividers.
+ * Rows inside draw on the tile colour, because the group lends them its colour as `surface`.
  */
 @Composable
-fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun ListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val color = scheme.surfaceContainer
-    Surface(
-        color = color,
-        shape = MaterialTheme.shapes.large,
-        // Rows that appear or go, such as the log options, grow the group smoothly.
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
-    ) {
-        MaterialTheme(colorScheme = scheme.copy(surface = color)) {
-            Column(Modifier.padding(vertical = 6.dp), content = content)
+    val color = scheme.surfaceContainerLow
+    var tiles by remember { mutableStateOf(emptyList<IntRect>()) }
+    Layout(
+        content = { MaterialTheme(colorScheme = scheme.copy(surface = color), content = content) },
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            // Rows that appear or go, such as the log options, grow the group smoothly.
+            .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+            .drawBehind {
+                tiles.forEachIndexed { i, tile ->
+                    val outline = segmentShape(i, tiles.size).createOutline(tile.size.toSize(), layoutDirection, this)
+                    translate(tile.left.toFloat(), tile.top.toFloat()) { drawOutline(outline, color) }
+                }
+            },
+    ) { measurables, constraints ->
+        val gap = SEGMENT_GAP.roundToPx()
+        val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val placeables = measurables.map { it.measure(loose) }.filter { it.height > 0 }
+        val width = constraints.maxWidth
+        val height = placeables.sumOf { it.height } + gap * (placeables.size - 1).coerceAtLeast(0)
+        layout(width, height) {
+            var y = 0
+            val rects = ArrayList<IntRect>(placeables.size)
+            placeables.forEachIndexed { i, placeable ->
+                val shape = segmentShape(i, placeables.size)
+                // Clipping keeps each row's ripple inside its own tile.
+                placeable.placeWithLayer(0, y) {
+                    this.shape = shape
+                    clip = true
+                }
+                rects += IntRect(0, y, width, y + placeable.height)
+                y += placeable.height + gap
+            }
+            if (rects != tiles) tiles = rects
         }
     }
+}
+
+private val SEGMENT_GAP = 2.dp
+private val SEGMENT_OUTER = 20.dp
+private val SEGMENT_INNER = 4.dp
+
+/** The shape of row [index] of [count] in a segmented group. */
+fun segmentShape(index: Int, count: Int): Shape = when {
+    count <= 1 -> RoundedCornerShape(SEGMENT_OUTER)
+    index == 0 -> RoundedCornerShape(SEGMENT_OUTER, SEGMENT_OUTER, SEGMENT_INNER, SEGMENT_INNER)
+    index == count - 1 -> RoundedCornerShape(SEGMENT_INNER, SEGMENT_INNER, SEGMENT_OUTER, SEGMENT_OUTER)
+    else -> RoundedCornerShape(SEGMENT_INNER)
 }
 
 /** An icon on a tonal Material shape: the expressive accent for headers, hubs and empty states. */

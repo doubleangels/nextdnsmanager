@@ -728,4 +728,54 @@
     <string name="lists_empty_allowlist_body">Dodaj domenę powyżej, aby zawsze na nią zezwalać, nawet jeśli jest na liście blokowania.</string>
     <string name="lists_show_named">Pokaż: %1$s</string>
     <string name="removed_item">Usunięto %1$s</string>
+    <string name="appearance">Wygląd</string>
+    <string name="theme">Motyw</string>
+    <string name="theme_system">Systemowy</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="dynamic_color">Dynamiczne kolory</string>
+    <string name="dynamic_color_summary">Używaj kolorów z tapety. Wyłączone używa niebieskiego aplikacji.</string>
+    <string name="pure_black">Czysta czerń</string>
+    <string name="pure_black_summary">Czarne tło w ciemnym motywie, dla ekranów OLED</string>
+    <string name="tab_dashboard">Pulpit</string>
+    <string name="tab_protection">Ochrona</string>
+    <string name="tab_settings">Ustawienia</string>
+    <string name="lists_add_domain">Dodaj domenę</string>
+    <string name="lists_add_to_denylist">Dodaj do listy blokowanych</string>
+    <string name="lists_add_to_allowlist">Dodaj do listy dozwolonych</string>
+    <string name="lists_domain">Domena</string>
+    <string name="lists_domains">Domeny</string>
+    <string name="lists_domain_hint">Obejmuje wszystkie subdomeny, na przykład example.com</string>
+    <string name="lists_paste_multiple">Wklej wiele</string>
+    <string name="lists_paste_hint">Jedna domena w wierszu lub oddzielone przecinkami albo spacjami</string>
+    <string name="section_profile_settings">Ustawienia profilu</string>
+    <string name="section_denylist_body">Domeny zawsze blokowane przez ten profil</string>
+    <string name="section_allowlist_body">Domeny nigdy nieblokowane przez ten profil</string>
+    <string name="hub_filters">Filtry</string>
+    <string name="hub_lists">Twoje listy</string>
+    <string name="hub_on_of">Włączone: %1$d z %2$d</string>
+    <string name="section_blocklists_body">Listy reklam i trackerów z katalogu NextDNS</string>
+    <string name="profiles">Profile</string>
+    <string name="profile_used_here">Używany na tym urządzeniu</string>
+    <string name="profile_failing_here">Ustawiony na tym urządzeniu, ale nie działa</string>
+    <string name="profile_selected">Wybrany</string>
+    <string name="settings_profile_named">Profil: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d lista blokowania</item>
+        <item quantity="few">%d listy blokowania</item>
+        <item quantity="many">%d list blokowania</item>
+        <item quantity="other">%d listy blokowania</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d domena</item>
+        <item quantity="few">%d domeny</item>
+        <item quantity="many">%d domen</item>
+        <item quantity="other">%d domeny</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">Zablokowano %d aplikację lub kategorię</item>
+        <item quantity="few">Zablokowano %d aplikacje i kategorie</item>
+        <item quantity="many">Zablokowano %d aplikacji i kategorii</item>
+        <item quantity="other">Zablokowano %d aplikacji i kategorii</item>
+    </plurals>
 </resources>

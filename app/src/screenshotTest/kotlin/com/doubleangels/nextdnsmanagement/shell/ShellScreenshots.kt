@@ -1,6 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
 import com.doubleangels.nextdnsmanagement.lists.StoreLists
+import com.doubleangels.nextdnsmanagement.shell.ProtectionHub
 import com.doubleangels.nextdnsmanagement.logs.StoreLogs
 import com.doubleangels.nextdnsmanagement.overview.StoreOverview
 import com.doubleangels.nextdnsmanagement.profile.StoreParental
@@ -188,7 +189,7 @@ private val storeDestination: ProfileDestination = { screen, _, _, modifier ->
         is Screen.Top -> when (screen.top) {
             TopLevel.Overview -> StoreOverview(modifier)
             TopLevel.Logs -> StoreLogs(modifier)
-            TopLevel.Lists -> StoreLists(modifier)
+            TopLevel.Lists -> ProtectionHub(onOpen = {}, modifier = modifier)
             else -> PlaceholderDestination(screen, account.id, profile, modifier)
         }
         is Screen.Section -> when (screen.section) {
@@ -196,7 +197,8 @@ private val storeDestination: ProfileDestination = { screen, _, _, modifier ->
             ProfileSection.Security -> StoreSecurity(modifier)
             ProfileSection.Privacy -> StorePrivacy(modifier)
             ProfileSection.ParentalControl -> StoreParental(modifier)
-            ProfileSection.Settings -> PlaceholderDestination(screen, account.id, profile, modifier)
+            ProfileSection.Denylist -> StoreLists(modifier)
+            else -> PlaceholderDestination(screen, account.id, profile, modifier)
         }
         else -> PlaceholderDestination(screen, account.id, profile, modifier)
     }
@@ -218,10 +220,10 @@ fun Store1Overview() = Store(false, OVERVIEW_SCREEN)
 fun Store2Logs() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Logs))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store3Lists() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists))
+fun Store3Lists() = Store(true, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Denylist))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
-fun Store4Setup() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Setup))
+fun Store4Setup() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.AppSettings), Screen.Section(ProfileSection.Setup))
 
 @PreviewTest @Preview(device = STORE_PHONE) @Composable
 fun Store5Security() = Store(false, OVERVIEW_SCREEN, Screen.Top(TopLevel.Lists), Screen.Section(ProfileSection.Security))

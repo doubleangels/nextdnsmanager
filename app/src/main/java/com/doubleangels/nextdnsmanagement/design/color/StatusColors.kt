@@ -33,12 +33,18 @@ data class StatusRole(val color: Color, val onColor: Color, val container: Color
  * hardcoding colours, and every use pairs the colour with an icon or a word.
  */
 @Immutable
-data class StatusColors(val blocked: StatusRole, val allowed: StatusRole, val neutral: StatusRole)
+data class StatusColors(
+    val blocked: StatusRole,
+    val allowed: StatusRole,
+    val neutral: StatusRole,
+    /** Unencrypted DNS, relayed or rewritten answers, and paused or degraded protection. */
+    val warning: StatusRole,
+)
 
 /**
  * Builds the status roles for a scheme. Green is turned up to 15° toward the
  * scheme's primary hue (the Material harmonisation rule), so it sits well with
- * any wallpaper colour. Blocked turns 4° at most: it must read as red on every
+ * any wallpaper colour. Amber turns 8° at most, so it never reads as green or red, and blocked turns 4° at most: it must read as red on every
  * wallpaper, never as pink or orange. Lightness is then pushed until every text
  * pair meets [ContrastLevel.text] and every strong colour stands out from the
  * surface by [ContrastLevel.ui]. WCAG AA holds by construction, for fallback
@@ -50,6 +56,8 @@ internal object StatusPalette {
     private const val ALLOWED_HUE = 145.0
     private const val MAX_SHIFT = 15.0
     private const val BLOCKED_MAX_SHIFT = 4.0
+    private const val WARNING_HUE = 70.0
+    private const val WARNING_MAX_SHIFT = 8.0
 
     fun build(primary: Color, surface: Color, dark: Boolean, level: ContrastLevel): StatusColors {
         val primaryHue = ColorMath.toOklch(primary.toArgb()).h
@@ -58,6 +66,7 @@ internal object StatusPalette {
             blocked = role(harmonize(BLOCKED_HUE, primaryHue, BLOCKED_MAX_SHIFT), 0.21, surfaceArgb, dark, level),
             allowed = role(harmonize(ALLOWED_HUE, primaryHue), 0.15, surfaceArgb, dark, level),
             neutral = role(primaryHue, 0.025, surfaceArgb, dark, level),
+            warning = role(harmonize(WARNING_HUE, primaryHue, WARNING_MAX_SHIFT), 0.15, surfaceArgb, dark, level),
         )
     }
 

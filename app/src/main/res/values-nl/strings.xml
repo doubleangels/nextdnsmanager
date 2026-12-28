@@ -704,4 +704,48 @@
     <string name="lists_empty_allowlist_body">Voeg hierboven een domein toe om het altijd toe te staan, ook als een blokkeerlijst het bevat.</string>
     <string name="lists_show_named">Tonen: %1$s</string>
     <string name="removed_item">%1$s verwijderd</string>
+    <string name="appearance">Weergave</string>
+    <string name="theme">Thema</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="dynamic_color">Dynamische kleuren</string>
+    <string name="dynamic_color_summary">Gebruik kleuren van je achtergrond. Uit gebruikt het blauw van de app.</string>
+    <string name="pure_black">Puur zwart</string>
+    <string name="pure_black_summary">Zwarte achtergrond in donker thema, voor oled-schermen</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_protection">Bescherming</string>
+    <string name="tab_settings">Instellingen</string>
+    <string name="lists_add_domain">Domein toevoegen</string>
+    <string name="lists_add_to_denylist">Toevoegen aan blokkeerlijst</string>
+    <string name="lists_add_to_allowlist">Toevoegen aan toestaanlijst</string>
+    <string name="lists_domain">Domein</string>
+    <string name="lists_domains">Domeinen</string>
+    <string name="lists_domain_hint">Geldt voor alle subdomeinen, bijvoorbeeld example.com</string>
+    <string name="lists_paste_multiple">Meerdere plakken</string>
+    <string name="lists_paste_hint">Eén domein per regel, of gescheiden door komma\'s of spaties</string>
+    <string name="section_profile_settings">Profielinstellingen</string>
+    <string name="section_denylist_body">Domeinen die dit profiel altijd blokkeert</string>
+    <string name="section_allowlist_body">Domeinen die dit profiel nooit blokkeert</string>
+    <string name="hub_filters">Filters</string>
+    <string name="hub_lists">Je lijsten</string>
+    <string name="hub_on_of">%1$d van %2$d aan</string>
+    <string name="section_blocklists_body">Advertentie- en trackerlijsten uit de NextDNS-catalogus</string>
+    <string name="profiles">Profielen</string>
+    <string name="profile_used_here">Gebruikt door dit apparaat</string>
+    <string name="profile_failing_here">Ingesteld op dit apparaat, maar werkt niet</string>
+    <string name="profile_selected">Geselecteerd</string>
+    <string name="settings_profile_named">Profiel: %1$s</string>
+    <plurals name="hub_blocklists">
+        <item quantity="one">%d blokkeerlijst</item>
+        <item quantity="other">%d blokkeerlijsten</item>
+    </plurals>
+    <plurals name="hub_domains">
+        <item quantity="one">%d domein</item>
+        <item quantity="other">%d domeinen</item>
+    </plurals>
+    <plurals name="hub_blocked_items">
+        <item quantity="one">%d app of categorie geblokkeerd</item>
+        <item quantity="other">%d apps en categorieën geblokkeerd</item>
+    </plurals>
 </resources>

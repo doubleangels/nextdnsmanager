@@ -1,17 +1,5 @@
 package com.doubleangels.nextdnsmanagement.shell
 
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import com.doubleangels.nextdnsmanagement.R
-import com.doubleangels.nextdnsmanagement.profile.GroupHeading
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,36 +17,59 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import com.doubleangels.nextdnsmanagement.R
 import com.doubleangels.nextdnsmanagement.design.components.ListGroup
+import com.doubleangels.nextdnsmanagement.design.components.SearchField
+import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
+import com.doubleangels.nextdnsmanagement.profile.GroupHeading
 
-/** The Profile destination: one row per part of the profile, each with its own shape and colour. */
+/** The live state a hub card shows. Null while it loads, and the card shows its description. */
+data class SectionSummary(val on: Int, val total: Int)
+
+/** The sections of the Protection tab, in the order the hub lists them. */
+val protectionSections: List<ProfileSection> = listOf(
+    ProfileSection.Security,
+    ProfileSection.Privacy,
+    ProfileSection.Blocklists,
+    ProfileSection.ParentalControl,
+    ProfileSection.Denylist,
+    ProfileSection.Allowlist,
+)
+
+/**
+ * The Protection tab: a search over every setting, then one card per section with its
+ * live state, such as "9 of 12 on" or "4 blocklists", so most questions need no tap.
+ */
 @Composable
-fun ProfileHub(onOpen: (ProfileSection) -> Unit, modifier: Modifier = Modifier) {
+fun ProtectionHub(
+    onOpen: (ProfileSection) -> Unit,
+    modifier: Modifier = Modifier,
+    summaries: Map<ProfileSection, SectionSummary> = emptyMap(),
+) {
     Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(top = 8.dp, bottom = 24.dp)) {
             var query by rememberSaveable { mutableStateOf("") }
             val resources = LocalResources.current
             val results = remember(query, resources) { searchSettings(query) { resources.getString(it) } }
-            OutlinedTextField(
+            SearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(stringResource(R.string.hub_search)) },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.hub_search_clear)) }
-                    }
-                },
-                singleLine = true,
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = stringResource(R.string.hub_search),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             if (query.isNotBlank()) {
                 if (results.isEmpty()) {
@@ -84,26 +95,37 @@ fun ProfileHub(onOpen: (ProfileSection) -> Unit, modifier: Modifier = Modifier) 
                 }
                 return@Column
             }
-            // What the profile blocks first, then how devices connect and the profile's own settings.
             listOf(
-                R.string.hub_protection to listOf(ProfileSection.Security, ProfileSection.Privacy, ProfileSection.ParentalControl),
-                R.string.hub_general to listOf(ProfileSection.Setup, ProfileSection.Settings),
+                R.string.hub_filters to protectionSections.take(4),
+                R.string.hub_lists to protectionSections.drop(4),
             ).forEach { (heading, sections) ->
                 GroupHeading(stringResource(heading))
                 ListGroup {
-                    sections.forEach { section ->
-                        val (container, content) = section.colors()
-                        ListItem(
-                            supportingContent = { Text(stringResource(section.description)) },
-                            leadingContent = { ShapedIcon(section.icon, section.shape, size = 48.dp, container = container, content = content) },
-                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                            modifier = Modifier.clickable { onOpen(section) },
-                        ) { Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium) }
-                    }
+                    sections.forEach { section -> SectionCard(section, summaries[section], onOpen) }
                 }
             }
         }
     }
+}
+
+/** A section row for hubs: a 40dp tonal icon, the title, and the live state or a description. */
+@Composable
+fun SectionCard(section: ProfileSection, summary: SectionSummary?, onOpen: (ProfileSection) -> Unit) {
+    val (container, content) = section.colors()
+    ListItem(
+        supportingContent = { Text(summary?.let { summaryText(section, it) } ?: stringResource(section.description)) },
+        leadingContent = { ShapedIcon(section.icon, section.shape, size = 40.dp, container = container, content = content) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        modifier = Modifier.clickable { onOpen(section) },
+    ) { Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium) }
+}
+
+@Composable
+private fun summaryText(section: ProfileSection, summary: SectionSummary): String = when (section) {
+    ProfileSection.Blocklists -> pluralStringResource(R.plurals.hub_blocklists, summary.on, summary.on)
+    ProfileSection.Denylist, ProfileSection.Allowlist -> pluralStringResource(R.plurals.hub_domains, summary.total, summary.total)
+    ProfileSection.ParentalControl -> pluralStringResource(R.plurals.hub_blocked_items, summary.on, summary.on)
+    else -> stringResource(R.string.hub_on_of, summary.on, summary.total)
 }
 
 private val ProfileSection.shape: RoundedPolygon
@@ -111,8 +133,10 @@ private val ProfileSection.shape: RoundedPolygon
         ProfileSection.Setup -> MaterialShapes.Sunny
         ProfileSection.Security -> MaterialShapes.Cookie6Sided
         ProfileSection.Privacy -> MaterialShapes.Clover4Leaf
+        ProfileSection.Blocklists -> MaterialShapes.Square
         ProfileSection.ParentalControl -> MaterialShapes.Cookie9Sided
         ProfileSection.Settings -> MaterialShapes.Cookie4Sided
+        ProfileSection.Denylist, ProfileSection.Allowlist -> MaterialShapes.Circle
     }
 
 @Composable
@@ -121,6 +145,8 @@ private fun ProfileSection.colors(): Pair<Color, Color> {
     return when (this) {
         ProfileSection.Setup, ProfileSection.ParentalControl -> scheme.primaryContainer to scheme.onPrimaryContainer
         ProfileSection.Security, ProfileSection.Settings -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-        ProfileSection.Privacy -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        ProfileSection.Privacy, ProfileSection.Blocklists -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        ProfileSection.Denylist -> AppTheme.status.blocked.let { it.container to it.onContainer }
+        ProfileSection.Allowlist -> AppTheme.status.allowed.let { it.container to it.onContainer }
     }
 }

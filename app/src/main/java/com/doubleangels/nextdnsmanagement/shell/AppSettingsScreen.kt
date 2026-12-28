@@ -64,7 +64,15 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.doubleangels.nextdnsmanagement.BuildConfig
+import androidx.compose.foundation.layout.Arrangement
 import com.doubleangels.nextdnsmanagement.R
+import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import com.doubleangels.nextdnsmanagement.design.ThemeMode
+import com.doubleangels.nextdnsmanagement.design.ThemeSettings
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.design.components.ConfirmDialog
 import com.doubleangels.nextdnsmanagement.design.components.SwitchRow
@@ -78,10 +86,24 @@ fun AppSettingsScreen(
     actions: ShellActions,
     onManageAccounts: () -> Unit,
     modifier: Modifier = Modifier,
+    profileName: String? = null,
+    onOpenSection: (ProfileSection) -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     Box(modifier.verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().padding(bottom = 24.dp)) {
+            // The selected profile's own settings first, then the app's.
+            if (profileName != null) {
+                SectionHeader(stringResource(R.string.settings_profile_named, profileName))
+                ListGroup {
+                    SectionCard(ProfileSection.Setup, null, onOpenSection)
+                    SectionCard(ProfileSection.Settings, null, onOpenSection)
+                }
+            }
+
+            SectionHeader(stringResource(R.string.appearance))
+            AppearanceGroup(state.theme, actions::setAppearance)
+
             SectionHeader(stringResource(R.string.settings_security_privacy))
             ListGroup {
                 SwitchRow(
@@ -294,6 +316,52 @@ private fun SummaryFrequency.label(): Int = when (this) {
     SummaryFrequency.Off -> R.string.alerts_summary_off
     SummaryFrequency.Daily -> R.string.alerts_summary_daily
     SummaryFrequency.Weekly -> R.string.alerts_summary_weekly
+}
+
+/** Light or dark, wallpaper colours or the app's own, and black for OLED screens. */
+@Composable
+private fun AppearanceGroup(theme: ThemeSettings, onChange: (ThemeSettings) -> Unit) {
+    ListGroup {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.theme), style = MaterialTheme.typography.bodyLarge)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val modes = ThemeMode.entries
+                modes.forEachIndexed { i, mode ->
+                    SegmentedButton(
+                        selected = theme.mode == mode,
+                        onClick = { onChange(theme.copy(mode = mode)) },
+                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                    ) {
+                        Text(
+                            stringResource(
+                                when (mode) {
+                                    ThemeMode.System -> R.string.theme_system
+                                    ThemeMode.Light -> R.string.theme_light
+                                    ThemeMode.Dark -> R.string.theme_dark
+                                },
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        SwitchRow(
+            title = stringResource(R.string.dynamic_color),
+            checked = theme.dynamicColor,
+            onCheckedChange = { onChange(theme.copy(dynamicColor = it)) },
+            summary = stringResource(R.string.dynamic_color_summary),
+            icon = Icons.Outlined.Palette,
+        )
+        SwitchRow(
+            title = stringResource(R.string.pure_black),
+            checked = theme.pureBlack,
+            onCheckedChange = { onChange(theme.copy(pureBlack = it)) },
+            summary = stringResource(R.string.pure_black_summary),
+            enabled = theme.mode != ThemeMode.Light,
+            icon = Icons.Outlined.Contrast,
+        )
+    }
 }
 
 @Composable
