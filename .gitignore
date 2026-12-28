@@ -34,7 +34,3 @@ local.properties
 /daemon/
 /native/
 /notifications/
-
-# Impeccable: machine-local settings
-.claude/settings.local.json
-.impeccable/config.local.json
