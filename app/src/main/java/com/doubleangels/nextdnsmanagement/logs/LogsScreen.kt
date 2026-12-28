@@ -2,6 +2,9 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.doubleangels.nextdnsmanagement.design.components.bidiIsolate
 import androidx.compose.ui.graphics.Color
 import com.doubleangels.nextdnsmanagement.design.components.ListGroup
@@ -819,7 +822,11 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f)) {
+                // A domain reads left to right in every language, so its two parts never swap
+                // places in a right-to-left layout. It still sits on the layout's side.
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(Modifier.weight(1f), horizontalArrangement = if (rtl) Arrangement.End else Arrangement.Start) {
                     // The root is measured first, so only the subdomain is ever cut.
                     if (sub.isNotEmpty()) {
                         Text(
@@ -831,7 +838,8 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                    Text(root, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(root, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                }
                 }
                 Text(
                     time,

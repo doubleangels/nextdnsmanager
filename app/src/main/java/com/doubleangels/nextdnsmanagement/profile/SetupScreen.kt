@@ -1,5 +1,16 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import com.doubleangels.nextdnsmanagement.design.AppTheme
 import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.Link
@@ -141,7 +152,7 @@ fun SetupScreen(
     val endpoints = ProfileEndpoints.of(profile, (device as? Validation.Valid)?.value)
     ResourceContent(state, actions::refresh, actions::failureShown, modifier) { setup ->
         GroupHeading(stringResource(R.string.setup_private_dns), icon = Icons.Outlined.PhonelinkLock)
-        PrivateDnsCard(status, endpoints.dotHostname)
+        PrivateDnsCard(status, endpoints.dotHostname, endpoints.id)
         OutlinedTextField(
             value = deviceText,
             onValueChange = { deviceText = it.take(64) },
@@ -203,7 +214,7 @@ fun SetupScreen(
 private data class StatusText(val icon: ImageVector, val title: Int, val body: Int, val good: Boolean = false, val bad: Boolean = false)
 
 @Composable
-private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?) {
+private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?, id: String) {
     val text = when (status) {
         PrivateDnsStatus.NoNetwork -> StatusText(Icons.Outlined.Info, R.string.setup_status_no_network, R.string.setup_status_no_network_body)
         PrivateDnsStatus.Off -> StatusText(Icons.Outlined.Info, R.string.setup_status_off, R.string.setup_status_off_body)
@@ -216,36 +227,51 @@ private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?) {
             else -> StatusText(Icons.Outlined.Info, R.string.setup_status_other_provider, R.string.setup_status_other_provider_body)
         }
     }
-    val colors = when {
-        text.bad -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)
-        text.good -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
-        else -> CardDefaults.cardColors()
+    // The same tints as the Dashboard's protection card: green working here, red failing,
+    // amber for anything that leaves this phone unprotected by this profile.
+    val roles = AppTheme.status
+    val role = when {
+        text.bad -> roles.blocked
+        text.good -> roles.allowed
+        status is PrivateDnsStatus.NoNetwork -> roles.neutral
+        else -> roles.warning
     }
-    Card(colors = colors, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        ListItem(
-            leadingContent = { Icon(text.icon, contentDescription = null) },
-            supportingContent = {
-                Column {
-                    Text(stringResource(text.body))
-                    if (status is PrivateDnsStatus.Hostname) {
-                        Text(status.hostname, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                    if (status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile && hostname != null &&
-                        status.hostname != hostname.lowercase() && status.working
-                    ) {
-                        Text(stringResource(R.string.setup_status_device_differs))
+    var reveal by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        color = role.container,
+        contentColor = role.onContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(role.color), contentAlignment = Alignment.Center) {
+                Icon(text.icon, contentDescription = null, tint = role.onColor, modifier = Modifier.size(26.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(text.title), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.semantics { heading() })
+                Text(stringResource(text.body), style = MaterialTheme.typography.bodyMedium)
+                if (status is PrivateDnsStatus.Hostname) {
+                    // The hostname holds the profile ID, so it hides like the endpoints below.
+                    val shown = if (reveal) status.hostname else status.hostname.replace(id.lowercase(), "••••••")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(shown, style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (shown != status.hostname || reveal) {
+                            IconButton(onClick = { reveal = !reveal }) {
+                                Icon(
+                                    if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = stringResource(if (reveal) R.string.setup_hide else R.string.setup_show),
+                                )
+                            }
+                        }
                     }
                 }
-            },
-            colors = LocalContentColor.current.let { ink ->
-                ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                    headlineColor = ink,
-                    supportingColor = ink,
-                    leadingIconColor = ink,
-                )
-            },
-        ) { Text(stringResource(text.title)) }
+                if (status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile && hostname != null &&
+                    status.hostname != hostname.lowercase() && status.working
+                ) {
+                    Text(stringResource(R.string.setup_status_device_differs), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 }
 

@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -38,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -120,9 +124,17 @@ private fun statusStyle(status: QueryStatus): Pair<StatusRole, ImageVector> = wh
  */
 @Composable
 fun MonoText(text: String, modifier: Modifier = Modifier, selectable: Boolean = true, small: Boolean = false, maxLines: Int = Int.MAX_VALUE) {
-    val style = if (small) AppTheme.text.monoSmall else AppTheme.text.mono
+    // Domains read left to right in every language, so cutting from the start keeps the
+    // root in view in right-to-left layouts too. The text still sits on the layout's side.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val style = (if (small) AppTheme.text.monoSmall else AppTheme.text.mono)
+        .copy(textDirection = TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left)
+    // Text that can't be selected may wrap after a dot, so a long domain breaks between
+    // labels instead of mid-word. Selectable text stays as typed, so a copy is exact. One
+    // line cuts from the start, so the root domain and its TLD stay in view.
+    val shown = if (selectable) text else text.replace(".", ".\u200B")
     val body = @Composable {
-        Text(bidiIsolate(text), style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis, modifier = modifier)
+        Text(bidiIsolate(shown), style = style, maxLines = maxLines, overflow = if (maxLines == 1) TextOverflow.StartEllipsis else TextOverflow.Ellipsis, modifier = modifier)
     }
     if (selectable) SelectionContainer { body() } else body()
 }
@@ -133,6 +145,8 @@ fun SwitchThumb(checked: Boolean) {
     Icon(
         if (checked) Icons.Filled.Check else Icons.Filled.Close,
         contentDescription = null,
+        // The check takes the track colour, so it reads on the thumb in light and dark.
+        tint = if (checked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
         modifier = Modifier.size(SwitchDefaults.IconSize),
     )
 }

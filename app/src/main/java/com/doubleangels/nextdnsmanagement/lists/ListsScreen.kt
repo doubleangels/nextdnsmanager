@@ -454,7 +454,7 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
                 }
             },
             modifier = modifier,
-        ) { MonoText(shownDomain, maxLines = 2) }
+        ) { MonoText(shownDomain, selectable = false, maxLines = 2) }
     }
     val removeLabel = stringResource(R.string.lists_remove)
     val menuLabel = stringResource(R.string.lists_entry_options)
