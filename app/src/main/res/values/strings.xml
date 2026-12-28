@@ -809,4 +809,11 @@
         <item quantity="one">%d app or category blocked</item>
         <item quantity="other">%d apps and categories blocked</item>
     </plurals>
+    <string name="domain_actions">Block or allow</string>
+    <string name="overview_of_queries">%1$s of queries</string>
+    <string name="overview_most_active">Most active: %1$s</string>
+    <string name="overview_protected">Protected</string>
+    <string name="overview_not_protected">Not Protected Here</string>
+    <string name="overview_dns_failing">Private DNS Failing</string>
+    <string name="overview_other_profile">Another Profile</string>
 </resources>

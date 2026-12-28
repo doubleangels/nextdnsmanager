@@ -748,4 +748,11 @@
         <item quantity="one">%d app eller kategori blockerad</item>
         <item quantity="other">%d appar och kategorier blockerade</item>
     </plurals>
+    <string name="domain_actions">Blockera eller tillåt</string>
+    <string name="overview_of_queries">%1$s av frågorna</string>
+    <string name="overview_most_active">Mest aktiv: %1$s</string>
+    <string name="overview_protected">Skyddad</string>
+    <string name="overview_not_protected">Inte skyddad här</string>
+    <string name="overview_dns_failing">Privat DNS fungerar inte</string>
+    <string name="overview_other_profile">En annan profil</string>
 </resources>

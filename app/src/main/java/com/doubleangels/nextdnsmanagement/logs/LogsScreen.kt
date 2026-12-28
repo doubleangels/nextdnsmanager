@@ -165,6 +165,11 @@ interface LogsActions : DomainActions {
     fun deleteFilter(name: String) {}
 }
 
+/** A search other screens hand to Logs before opening it. */
+object LogsRequest {
+    val search = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
 /**
  * The Logs of [profile], backed by the activity's [LogsViewModel]. [reauthenticate]
  * runs its action after authentication when app lock is on, and at once otherwise.
@@ -183,6 +188,14 @@ fun LogsRoute(
     LifecycleStartEffect(account, profile.id) {
         model.show(profile.id)
         onStopOrDispose { model.hide() }
+    }
+    // A domain tapped on the Dashboard opens here, searched for.
+    val requested by LogsRequest.search.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) {
+        requested?.let {
+            model.setSearch(it)
+            LogsRequest.search.value = null
+        }
     }
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current

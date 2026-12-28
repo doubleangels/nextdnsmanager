@@ -733,4 +733,11 @@
     <plurals name="hub_blocked_items">
         <item quantity="other">已拦截 %d 个应用和类别</item>
     </plurals>
+    <string name="domain_actions">拦截或允许</string>
+    <string name="overview_of_queries">占查询的 %1$s</string>
+    <string name="overview_most_active">最活跃：%1$s</string>
+    <string name="overview_protected">已受保护</string>
+    <string name="overview_not_protected">此设备未受保护</string>
+    <string name="overview_dns_failing">私人 DNS 出现故障</string>
+    <string name="overview_other_profile">其他配置文件</string>
 </resources>

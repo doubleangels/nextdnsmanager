@@ -206,7 +206,10 @@ private val storeDestination: ProfileDestination = { screen, _, _, modifier ->
 
 @Composable
 private fun Store(dark: Boolean = false, vararg stack: Screen) = Themed(dark) {
-    MainShell(active, online = true, settings = settings, actions = NoActions, initial = stack.toList(), destination = storeDestination)
+    // The store shots show a phone that uses the selected profile.
+    CompositionLocalProvider(LocalDeviceUse provides { if (it == profile.id) DeviceUse.Working else null }) {
+        MainShell(active, online = true, settings = settings, actions = NoActions, initial = stack.toList(), destination = storeDestination)
+    }
 }
 
 private const val STORE_PHONE = "spec:width=411dp,height=822dp,dpi=420"

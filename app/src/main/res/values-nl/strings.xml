@@ -748,4 +748,11 @@
         <item quantity="one">%d app of categorie geblokkeerd</item>
         <item quantity="other">%d apps en categorieën geblokkeerd</item>
     </plurals>
+    <string name="domain_actions">Blokkeren of toestaan</string>
+    <string name="overview_of_queries">%1$s van de queries</string>
+    <string name="overview_most_active">Meest actief: %1$s</string>
+    <string name="overview_protected">Beschermd</string>
+    <string name="overview_not_protected">Hier niet beschermd</string>
+    <string name="overview_dns_failing">Privé-DNS werkt niet</string>
+    <string name="overview_other_profile">Ander profiel</string>
 </resources>

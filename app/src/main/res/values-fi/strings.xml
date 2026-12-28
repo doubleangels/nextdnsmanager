@@ -748,4 +748,11 @@
         <item quantity="one">%d sovellus tai luokka estetty</item>
         <item quantity="other">%d sovellusta ja luokkaa estetty</item>
     </plurals>
+    <string name="domain_actions">Estä tai salli</string>
+    <string name="overview_of_queries">%1$s kyselyistä</string>
+    <string name="overview_most_active">Aktiivisin: %1$s</string>
+    <string name="overview_protected">Suojattu</string>
+    <string name="overview_not_protected">Ei suojattu tässä</string>
+    <string name="overview_dns_failing">Yksityinen DNS ei toimi</string>
+    <string name="overview_other_profile">Toinen profiili</string>
 </resources>

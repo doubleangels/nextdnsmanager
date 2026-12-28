@@ -748,4 +748,11 @@
         <item quantity="one">%d uygulama veya kategori engellendi</item>
         <item quantity="other">%d uygulama ve kategori engellendi</item>
     </plurals>
+    <string name="domain_actions">Engelle veya izin ver</string>
+    <string name="overview_of_queries">Sorguların %1$s kadarı</string>
+    <string name="overview_most_active">En etkin: %1$s</string>
+    <string name="overview_protected">Korunuyor</string>
+    <string name="overview_not_protected">Burada korunmuyor</string>
+    <string name="overview_dns_failing">Özel DNS çalışmıyor</string>
+    <string name="overview_other_profile">Başka bir profil</string>
 </resources>

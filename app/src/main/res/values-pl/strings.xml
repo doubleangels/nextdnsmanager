@@ -778,4 +778,11 @@
         <item quantity="many">Zablokowano %d aplikacji i kategorii</item>
         <item quantity="other">Zablokowano %d aplikacji i kategorii</item>
     </plurals>
+    <string name="domain_actions">Zablokuj lub zezwól</string>
+    <string name="overview_of_queries">%1$s zapytań</string>
+    <string name="overview_most_active">Najaktywniejsze: %1$s</string>
+    <string name="overview_protected">Chroniony</string>
+    <string name="overview_not_protected">Brak ochrony tutaj</string>
+    <string name="overview_dns_failing">Prywatny DNS nie działa</string>
+    <string name="overview_other_profile">Inny profil</string>
 </resources>

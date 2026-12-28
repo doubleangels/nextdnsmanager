@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.foundation.combinedClickable
 import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -168,21 +172,13 @@ private fun ChartDrawing(
         reveal.snapTo(0f)
         reveal.animateTo(1f, motion)
     }
+    // A light tick for each interval the finger crosses.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(scrub) { if (scrub != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
     Column(Modifier.clearAndSetSemantics { contentDescription = summary }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val picked = scrub
-        if (picked == null) {
-            Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(rowLabels.getOrElse(picked) { "" }, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
-                lines.forEach { line ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(line.color))
-                        Text(format(line.values.getOrElse(picked) { 0L }), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-        }
+        Text(maxLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth()) {
         // Paths are built once per size and data. The reveal animation only redraws them.
         Spacer(
             Modifier.fillMaxWidth().height(180.dp)
@@ -251,6 +247,35 @@ private fun ChartDrawing(
                 }
             },
         )
+        // A tooltip floats over the chart at the finger, kept inside the chart's edges.
+        if (picked != null && count > 0) {
+            Surface(
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shape = MaterialTheme.shapes.medium,
+                shadowElevation = 3.dp,
+                modifier = Modifier.layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints.copy(minWidth = 0))
+                    val width = constraints.maxWidth
+                    val x = if (count > 1) picked * width / (count - 1) else width / 2
+                    layout(width, placeable.height) {
+                        placeable.place((x - placeable.width / 2).coerceIn(0, (width - placeable.width).coerceAtLeast(0)), 0)
+                    }
+                },
+            ) {
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(rowLabels.getOrElse(picked) { "" }, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+                    lines.forEach { line ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(line.color))
+                            Text(line.label, style = MaterialTheme.typography.labelSmall)
+                            Text(format(line.values.getOrElse(picked) { 0L }), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
+                        }
+                    }
+                }
+            }
+        }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(startLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(endLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -329,23 +354,33 @@ data class BarItem(
  * written out, so the bar is never the only carrier of the value.
  */
 @Composable
-fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClick: ((BarItem) -> Unit)? = null) {
+fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClick: ((BarItem) -> Unit)? = null, onLongClick: ((BarItem) -> Unit)? = null) {
     val max = items.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
     // The bar is a soft fill behind each row, so rows stay compact and line up.
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { item ->
             val description = stringResource(R.string.overview_row, item.label, format(item.count))
-            val shape = RoundedCornerShape(10.dp)
+            val shape = RoundedCornerShape(12.dp)
             val rowModifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(shape)
-                .let { m -> if (onClick != null) m.clickable { onClick(item) } else m }
+                .let { m ->
+                    when {
+                        onClick != null && onLongClick != null -> m.combinedClickable(
+                            onLongClickLabel = stringResource(R.string.domain_actions),
+                            onLongClick = { onLongClick(item) },
+                            onClick = { onClick(item) },
+                        )
+                        onClick != null -> m.clickable { onClick(item) }
+                        else -> m
+                    }
+                }
                 .semantics(mergeDescendants = true) { contentDescription = description }
             Box(rowModifier, contentAlignment = Alignment.CenterStart) {
                 val fraction by animateFloatAsState((item.count.toFloat() / max).coerceIn(0.02f, 1f), MaterialTheme.motionScheme.slowEffectsSpec(), label = "bar")
                 Box(Modifier.matchParentSize()) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(color.copy(alpha = 0.14f)))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).clip(shape).background(color.copy(alpha = 0.16f)))
                 }
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

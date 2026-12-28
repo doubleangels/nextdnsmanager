@@ -763,4 +763,11 @@
         <item quantity="many">%d apps et catégories bloquées</item>
         <item quantity="other">%d apps et catégories bloquées</item>
     </plurals>
+    <string name="domain_actions">Bloquer ou autoriser</string>
+    <string name="overview_of_queries">%1$s des requêtes</string>
+    <string name="overview_most_active">Le plus actif : %1$s</string>
+    <string name="overview_protected">Protégé</string>
+    <string name="overview_not_protected">Non protégé ici</string>
+    <string name="overview_dns_failing">Le DNS privé échoue</string>
+    <string name="overview_other_profile">Autre profil</string>
 </resources>

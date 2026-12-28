@@ -2,6 +2,12 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenLogs
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.material.icons.outlined.GppBad
+import com.doubleangels.nextdnsmanagement.design.color.StatusRole
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextAlign
 import com.doubleangels.nextdnsmanagement.design.components.SwitchThumb
@@ -314,16 +320,19 @@ fun OverviewScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            // Most urgent first: is this phone protected, then the numbers, then exploration.
+            item(key = "headline", span = StaggeredGridItemSpan.FullLine) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (allFailed) FailedBanner(overview.series, actions)
+                    protection?.let { ProtectionCard(it) }
+                }
+            }
             item(key = "filters", span = StaggeredGridItemSpan.FullLine) { Filters(state, actions) }
             state.cachedAt?.let { at ->
                 item(key = "cached", span = StaggeredGridItemSpan.FullLine) { CachedNote(at) }
             }
-            item(key = "headline", span = StaggeredGridItemSpan.FullLine) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (allFailed) FailedBanner(overview.series, actions)
-                    Hero(overview, state.filter.range, actions, protection)
-                }
-            }
+            item(key = "kpis", span = StaggeredGridItemSpan.FullLine) { Kpis(overview) }
+            item(key = "timeline", span = StaggeredGridItemSpan.FullLine) { Timeline(overview, state.filter.range, actions) }
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "domains") { DomainsCard(overview, actions, count, topBlocked, onTopBlocked) { domain = it } }
             item(key = "reasons") {
@@ -547,6 +556,7 @@ private fun RankedCard(
     trailing: (@Composable () -> Unit)? = null,
     above: (@Composable (List<AnalyticsRow>) -> Unit)? = null,
     toItem: @Composable (AnalyticsRow) -> BarItem,
+    onLongClick: ((BarItem) -> Unit)? = null,
     onClick: ((BarItem) -> Unit)? = null,
 ) {
     var all by rememberSaveable { mutableStateOf(false) }
@@ -555,9 +565,9 @@ private fun RankedCard(
         val items = ordered.map { toItem(it) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             above?.invoke(rows)
-            BarList(items.take(limit), color, count, onClick)
+            BarList(items.take(limit), color, count, onClick, onLongClick)
             if (items.size > limit) {
-                TextButton(onClick = { all = true }, modifier = Modifier.align(Alignment.End)) {
+                FilledTonalButton(onClick = { all = true }, modifier = Modifier.align(Alignment.End)) {
                     Text(stringResource(R.string.overview_see_all, items.size))
                 }
             }
@@ -566,7 +576,13 @@ private fun RankedCard(
             ModalBottomSheet(onDismissRequest = { all = false }) {
                 Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                    BarList(items, color, count, onClick?.let { click -> { item: BarItem -> all = false; click(item) } })
+                    BarList(
+                        items,
+                        color,
+                        count,
+                        onClick?.let { click -> { item: BarItem -> all = false; click(item) } },
+                        onLongClick?.let { long -> { item: BarItem -> all = false; long(item) } },
+                    )
                 }
             }
         }
@@ -795,53 +811,143 @@ private fun formatRange(range: CustomRange): String {
  * from the period before, a bar split by status, and the queries over time.
  */
 @OptIn(ExperimentalLayoutApi::class)
+/** The resolved, allowed and blocked counts of the range, with their colours. */
+private class StatusCounts(val total: Long?, val resolved: Long?, val allowed: Long?, val blocked: Long?)
+
+private fun Overview.counts(): StatusCounts {
+    val totals = totals ?: return StatusCounts(null, null, null, null)
+    val total = totals.values.sum()
+    // A status with no queries is missing from the answer: that is zero, not unknown.
+    val blocked = totals["blocked"] ?: 0L
+    val allowed = totals["allowed"] ?: 0L
+    return StatusCounts(total, (total - blocked - allowed).coerceAtLeast(0L), allowed, blocked)
+}
+
+/**
+ * Four key numbers as a 2 by 2 bento: queries and blocked share with their change from
+ * the previous period, then encrypted share with the protocol mix, and devices. One
+ * column above 130% font, so large numbers never clip.
+ */
 @Composable
-private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions, protection: Protection?) {
-    val totals = overview.totals
+private fun Kpis(overview: Overview) {
     val format = remember { NumberFormat.getIntegerInstance() }
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
     val status = AppTheme.status
-    val total = totals?.values?.sum()
-    // A status with no queries is missing from the answer: that is zero, not unknown.
-    val blocked = totals?.let { it["blocked"] ?: 0L }
-    val allowed = totals?.let { it["allowed"] ?: 0L }
-    val resolved = if (total != null) (total - (blocked ?: 0L) - (allowed ?: 0L)).coerceAtLeast(0L) else null
-    val slices = listOf(
-        Slice(stringResource(R.string.status_default), resolved ?: 0L, MaterialTheme.colorScheme.primary),
-        Slice(stringResource(R.string.status_allowed), allowed ?: 0L, status.allowed.color),
-        Slice(stringResource(R.string.status_blocked), blocked ?: 0L, status.blocked.color),
-    )
-    fun share(value: Long?) = if (value != null && total != null && total > 0) percent.format(value.toDouble() / total) else "–"
+    val counts = overview.counts()
+    val total = counts.total
     val previous = overview.previousTotals
-    Panel {
-        Column {
-        protection?.let { ProtectionRow(it) }
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Overline(stringResource(R.string.overview_total_queries))
-                    Text(
-                        total?.let(format::format) ?: "–",
-                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize),
-                    )
-                    if (previous != null && total != null) {
-                        ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()), R.string.overview_more_queries, R.string.overview_fewer_queries)
-                        // One caption under the pills says what both compare against.
-                        Text(stringResource(R.string.report_vs_previous), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                    Overline(stringResource(R.string.status_blocked))
-                    Text(share(blocked), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold), color = status.blocked.color, maxLines = 1)
-                    if (previous != null && total != null) ChangePill(stringResource(R.string.overview_change_blocked), Change(blocked ?: 0L, previous["blocked"] ?: 0L), R.string.overview_more_blocked, R.string.overview_fewer_blocked)
+    val blockedShare = if (total != null && total > 0) percent.format((counts.blocked ?: 0L).toDouble() / total) else null
+    val protocols = overview[Breakdown.Protocols].valueOrNull
+    val encrypted = overview[Breakdown.Encryption].valueOrNull?.let { share(it, "true") }
+    val mix = protocols?.let { rows ->
+        val sum = rows.sumOf { it.queries }.takeIf { it > 0 } ?: return@let null
+        rows.sortedByDescending { it.queries }.take(2).joinToString(" · ") { "${shortProtocol(it.label ?: it.key)} ${percent.format(it.queries.toDouble() / sum)}" }
+    }
+    val devices = overview[Breakdown.Devices].valueOrNull
+    val cards: List<@Composable (Modifier) -> Unit> = listOf(
+        { m ->
+            KpiCard(stringResource(R.string.overview_total_queries), total?.let(format::format), m) {
+                if (previous != null && total != null) {
+                    ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()), R.string.overview_more_queries, R.string.overview_fewer_queries)
                 }
             }
+        },
+        { m ->
+            KpiCard(stringResource(R.string.status_blocked), counts.blocked?.let(format::format), m, valueColor = status.blocked.color) {
+                if (blockedShare != null) {
+                    Surface(color = status.blocked.container, contentColor = status.blocked.onContainer, shape = CircleShape) {
+                        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(Icons.Outlined.Block, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Text(stringResource(R.string.overview_of_queries, blockedShare), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        }
+                    }
+                }
+                if (previous != null && total != null) {
+                    ChangePill(stringResource(R.string.overview_change_blocked), Change(counts.blocked ?: 0L, previous["blocked"] ?: 0L), R.string.overview_more_blocked, R.string.overview_fewer_blocked)
+                }
+            }
+        },
+        { m ->
+            KpiCard(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), m, help = stringResource(R.string.overview_encrypted_help)) {
+                if (mix != null) Text(mix, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        },
+        { m ->
+            KpiCard(stringResource(R.string.overview_devices), devices?.size?.let { format.format(it) }, m) {
+                val top = devices?.maxByOrNull { it.queries }
+                if (top != null) {
+                    Text(
+                        stringResource(R.string.overview_most_active, deviceName(top, stringResource(R.string.overview_unidentified_device))),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        },
+    )
+    val oneColumn = LocalDensity.current.fontScale > 1.3f
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        cards.chunked(if (oneColumn) 1 else 2).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
+    }
+}
+
+/** A KPI tile: a label, an emphasized number in even-width digits, and room for detail below. */
+@Composable
+private fun KpiCard(
+    label: String,
+    value: String?,
+    modifier: Modifier = Modifier,
+    valueColor: Color = Color.Unspecified,
+    help: String? = null,
+    detail: @Composable ColumnScope.() -> Unit = {},
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = modifier) {
+        Column(
+            Modifier.padding(16.dp).semantics(mergeDescendants = true) { help?.let { stateDescription = it } },
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            AnimatedContent(targetState = value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "kpi") {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.headlineLargeEmphasized,
+                    color = valueColor,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = MaterialTheme.typography.headlineLargeEmphasized.fontSize),
+                )
+            }
+            detail()
+        }
+    }
+}
+
+/** Queries over time, with the split by status above the chart. */
+@Composable
+private fun Timeline(overview: Overview, range: TimeRange, actions: OverviewActions) {
+    val format = remember { NumberFormat.getIntegerInstance() }
+    val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
+    val status = AppTheme.status
+    val counts = overview.counts()
+    val total = counts.total
+    val slices = listOf(
+        Slice(stringResource(R.string.status_default), counts.resolved ?: 0L, MaterialTheme.colorScheme.primary),
+        Slice(stringResource(R.string.status_allowed), counts.allowed ?: 0L, status.allowed.color),
+        Slice(stringResource(R.string.status_blocked), counts.blocked ?: 0L, status.blocked.color),
+    )
+    fun share(value: Long?) = if (value != null && total != null && total > 0) percent.format(value.toDouble() / total) else "–"
+    Panel {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(R.string.overview_queries_over_time), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.semantics { heading() })
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatusBar(slices)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    slices.zip(listOf(resolved, allowed, blocked)).forEach { (slice, value) ->
+                    slices.zip(listOf(counts.resolved, counts.allowed, counts.blocked)).forEach { (slice, value) ->
                         val amount = value?.let(format::format) ?: "–"
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -850,13 +956,11 @@ private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions,
                         ) {
                             Box(Modifier.size(8.dp).clip(CircleShape).background(slice.color))
                             Text(slice.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(amount, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+                            Text(amount, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"))
                         }
                     }
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            Text(stringResource(R.string.overview_queries_over_time), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             AnimatedContent(targetState = overview.series, contentKey = { it::class }, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "chart") { section ->
                 when (section) {
                     Section.Loading -> Skeleton(lines = 4)
@@ -865,54 +969,54 @@ private fun Hero(overview: Overview, range: TimeRange, actions: OverviewActions,
                 }
             }
         }
-        }
     }
 }
 
 /**
- * The first thing the Overview says: whether this phone is protected by the
- * selected profile. Red only when Private DNS is set but failing, which is an
- * error; the other states are facts, since the profile may protect other
- * devices. Hidden with no network, where the offline banner already speaks.
- * A tap opens Setup, which explains each state and how to fix it.
+ * The first thing the Dashboard says: whether this phone is protected by the selected
+ * profile, on a tint that matches. Green when it is, red when Private DNS is set but
+ * failing, amber when this phone does not use the profile (it may protect other devices).
+ * Hidden with no network, where the offline banner already speaks. The button opens Setup.
  */
 @Composable
-private fun ProtectionRow(protection: Protection) {
+private fun ProtectionCard(protection: Protection) {
     val status = protection.status
     if (status is PrivateDnsStatus.NoNetwork) return
     val open = LocalOpenSection.current
-    val scheme = MaterialTheme.colorScheme
-    val (icon, tint, text) = when {
+    val colors = AppTheme.status
+    data class Look(val role: StatusRole, val icon: ImageVector, val title: String, val body: String)
+    val look = when {
         status is PrivateDnsStatus.Hostname && !status.working ->
-            Triple(Icons.Outlined.ErrorOutline, scheme.error, stringResource(R.string.overview_protection_failing))
+            Look(colors.blocked, Icons.Outlined.GppBad, stringResource(R.string.overview_dns_failing), stringResource(R.string.overview_protection_failing))
         status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.ThisProfile ->
-            Triple(Icons.Outlined.VerifiedUser, AppTheme.status.allowed.color, stringResource(R.string.overview_protection_on, protection.profileName))
+            Look(colors.allowed, Icons.Outlined.VerifiedUser, stringResource(R.string.overview_protected), stringResource(R.string.overview_protection_on, protection.profileName))
         status is PrivateDnsStatus.Hostname && status.match == HostnameMatch.OtherProfile ->
-            Triple(Icons.Outlined.Info, scheme.onSurfaceVariant, stringResource(R.string.overview_protection_other))
-        else -> Triple(Icons.Outlined.GppMaybe, scheme.onSurfaceVariant, stringResource(R.string.overview_protection_off))
+            Look(colors.warning, Icons.Outlined.Info, stringResource(R.string.overview_other_profile), stringResource(R.string.overview_protection_other))
+        else -> Look(colors.warning, Icons.Outlined.GppMaybe, stringResource(R.string.overview_not_protected), stringResource(R.string.overview_protection_off))
     }
-    val failing = tint == scheme.error
-    Column {
+    val setup = stringResource(R.string.section_setup)
+    Surface(
+        color = look.role.container,
+        contentColor = look.role.onContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .background(if (failing) scheme.errorContainer.copy(alpha = 0.5f) else Color.Transparent)
-                .clickable(onClickLabel = stringResource(R.string.section_setup)) { open(ProfileSection.Setup) }
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+            Modifier.padding(start = 20.dp, top = 20.dp, bottom = 20.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = if (failing) scheme.error else scheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(48.dp).clip(CircleShape).background(look.role.color), contentAlignment = Alignment.Center) {
+                Icon(look.icon, contentDescription = null, tint = look.role.onColor, modifier = Modifier.size(26.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(look.title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { heading() })
+                Text(look.body, style = MaterialTheme.typography.bodyMedium)
+            }
+            IconButton(onClick = { open(ProfileSection.Setup) }) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = setup)
+            }
         }
-        HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
     }
 }
 
@@ -977,12 +1081,9 @@ private fun Glance(overview: Overview) {
     }
     val average = remember(series) { series?.let { averageRate(it) } }
     val peak = remember(series) { series?.peak() }
-    val devices = overview[Breakdown.Devices].valueOrNull?.size
-    val encrypted = overview[Breakdown.Encryption].valueOrNull?.let { share(it, "true") }
     val dnssec = overview[Breakdown.Dnssec].valueOrNull?.let { share(it, "true") }
     val ipv6 = overview[Breakdown.IpVersions].valueOrNull?.let { share(it, "6") }
     val metrics = listOf(
-        Metric(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), help = stringResource(R.string.overview_encrypted_help)),
         Metric(stringResource(R.string.overview_dnssec), dnssec?.let(percent::format), help = stringResource(R.string.overview_dnssec_help)),
         Metric(stringResource(R.string.overview_ipv6), ipv6?.let(percent::format), help = stringResource(R.string.overview_ipv6_help)),
         Metric(stringResource(if (average?.perHour == true) R.string.overview_per_hour else R.string.overview_per_day), average?.let { format.format(it.value) }),
@@ -992,13 +1093,12 @@ private fun Glance(overview: Overview) {
             peak?.let { timeFormatter.format(it.first) },
             peak?.let { pluralStringResource(R.plurals.overview_peak_queries, it.second.toInt().coerceAtLeast(0), format.format(it.second)) },
         ),
-        Metric(stringResource(R.string.overview_devices), devices?.let(format::format)),
     )
     val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     Panel {
         Column(Modifier.padding(vertical = 4.dp)) {
             BoxWithConstraints {
-                val perRow = if (maxWidth >= 600.dp) 3 else 2
+                val perRow = if (maxWidth >= 600.dp) 4 else 2
                 Column {
                     metrics.chunked(perRow).forEachIndexed { r, row ->
                         if (r > 0) HorizontalDivider(color = line, modifier = Modifier.padding(horizontal = 20.dp))
@@ -1121,6 +1221,7 @@ private fun DomainsCard(
     onBlockedOnly: (Boolean) -> Unit,
     onDomain: (String) -> Unit,
 ) {
+    val openLogs = LocalOpenLogs.current
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
     RankedCard(
@@ -1140,7 +1241,8 @@ private fun DomainsCard(
             }
         },
         toItem = { BarItem(it.key, it.key, it.queries, favicon = true) },
-    ) { onDomain(it.key) }
+        onLongClick = { onDomain(it.key) },
+    ) { openLogs(it.key) }
 }
 
 /**
@@ -1186,13 +1288,12 @@ private fun <T> SectionCard(
     }
 }
 
-/** The container every dashboard section sits in: a quiet surface with a hairline edge. */
+/** The container of chart and list cards: a tonal surface, 28dp round, with no border or shadow. */
 @Composable
 private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier.fillMaxWidth(),
         content = content,
     )

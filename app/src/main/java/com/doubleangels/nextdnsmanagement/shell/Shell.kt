@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.doubleangels.nextdnsmanagement.R
+import com.doubleangels.nextdnsmanagement.logs.LogsRequest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
@@ -103,6 +104,9 @@ val LocalCanEdit = compositionLocalOf { true }
 
 /** Opens a profile section from inside a destination, such as the Profile tab of Filtering. */
 val LocalOpenSection = staticCompositionLocalOf<(ProfileSection) -> Unit> { {} }
+
+/** Opens Logs searched for a domain. */
+val LocalOpenLogs = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /** Whether this device's Private DNS points at a profile, and works. Null when unknown. */
 enum class DeviceUse { Working, Failing }
@@ -311,7 +315,14 @@ private fun ScreenContent(
             if (settings.sessionOnly) SessionOnlyNotice(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), MaterialTheme.colorScheme.surfaceContainerHighest)
             val modifier = Modifier.fillMaxWidth().weight(1f)
-            CompositionLocalProvider(LocalCanEdit provides canEdit, LocalOpenSection provides { open(Screen.Section(it)) }) {
+            CompositionLocalProvider(
+                LocalCanEdit provides canEdit,
+                LocalOpenSection provides { open(Screen.Section(it)) },
+                LocalOpenLogs provides { query ->
+                    LogsRequest.search.value = query
+                    open(Screen.Top(TopLevel.Logs))
+                },
+            ) {
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
                         TopLevel.AppSettings -> AppSettingsScreen(

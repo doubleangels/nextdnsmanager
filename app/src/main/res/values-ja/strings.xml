@@ -733,4 +733,11 @@
     <plurals name="hub_blocked_items">
         <item quantity="other">%d 件のアプリとカテゴリをブロック中</item>
     </plurals>
+    <string name="domain_actions">ブロックまたは許可</string>
+    <string name="overview_of_queries">クエリの %1$s</string>
+    <string name="overview_most_active">最もアクティブ: %1$s</string>
+    <string name="overview_protected">保護されています</string>
+    <string name="overview_not_protected">この端末は保護されていません</string>
+    <string name="overview_dns_failing">プライベート DNS が失敗しています</string>
+    <string name="overview_other_profile">別のプロファイル</string>
 </resources>

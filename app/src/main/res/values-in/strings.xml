@@ -733,4 +733,11 @@
     <plurals name="hub_blocked_items">
         <item quantity="other">%d aplikasi dan kategori diblokir</item>
     </plurals>
+    <string name="domain_actions">Blokir atau izinkan</string>
+    <string name="overview_of_queries">%1$s dari kueri</string>
+    <string name="overview_most_active">Paling aktif: %1$s</string>
+    <string name="overview_protected">Terlindungi</string>
+    <string name="overview_not_protected">Tidak Terlindungi di Sini</string>
+    <string name="overview_dns_failing">DNS Pribadi Gagal</string>
+    <string name="overview_other_profile">Profil Lain</string>
 </resources>
