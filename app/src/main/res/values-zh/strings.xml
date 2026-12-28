@@ -654,7 +654,6 @@
     <string name="overview_group_off">停止按根域名分组</string>
     <string name="overview_clear_all">全部清除</string>
     <string name="overview_filter_dates">日期</string>
-    <string name="overview_filter_device">设备</string>
     <string name="overview_filter_domains">域名</string>
     <string name="overview_group_root_body">将子域名计入其主域名，例如将 mail.google.com 计入 google.com。</string>
     <plurals name="overview_peak_queries">
@@ -739,4 +738,9 @@
     <string name="settings_clear_logs_action">清除日志</string>
     <string name="settings_delete_profile">删除配置文件</string>
     <string name="settings_delete_profile_body">为所有人删除此配置文件及其日志。</string>
+    <string name="catalog_add">添加</string>
+    <string name="catalog_added">已添加</string>
+    <plurals name="catalog_added_count">
+        <item quantity="other">已添加 %d 个</item>
+    </plurals>
 </resources>

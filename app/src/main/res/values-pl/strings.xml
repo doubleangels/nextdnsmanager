@@ -684,7 +684,6 @@
     <string name="overview_group_off">Przestań grupować według domeny głównej</string>
     <string name="overview_clear_all">Wyczyść wszystko</string>
     <string name="overview_filter_dates">Daty</string>
-    <string name="overview_filter_device">Urządzenie</string>
     <string name="overview_filter_domains">Domeny</string>
     <string name="overview_group_root_body">Licz subdomeny w ramach domeny głównej, np. mail.google.com w google.com.</string>
     <plurals name="overview_peak_queries">
@@ -787,4 +786,12 @@
     <string name="settings_clear_logs_action">Wyczyść logi</string>
     <string name="settings_delete_profile">Usuń profil</string>
     <string name="settings_delete_profile_body">Usuwa ten profil i jego logi dla wszystkich.</string>
+    <string name="catalog_add">Dodaj</string>
+    <string name="catalog_added">Dodano</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d dodany</item>
+        <item quantity="few">%d dodane</item>
+        <item quantity="many">%d dodanych</item>
+        <item quantity="other">%d dodanego</item>
+    </plurals>
 </resources>

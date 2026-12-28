@@ -257,3 +257,25 @@ internal fun StoreParental(modifier: Modifier) =
 @Composable
 internal fun StorePrivacy(modifier: Modifier) =
     PrivacyScreen(EditState(base = Section.Ready(privacy)), PrivacyCatalogs(), NoPrivacy, modifier)
+
+/** The catalog picker's screen, with two lists added. Dialogs themselves do not render here. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun CatalogPickerPhone() = Themed {
+    val items = listOf(
+        PickerItem("nextdns-recommended", "NextDNS Ads & Trackers Blocklist", "Blocks ads and trackers across apps and sites.", meta = "92,001 entries"),
+        PickerItem("oisd", "OISD", "A broad list that rarely breaks sites.", meta = "250,000 entries"),
+        PickerItem("hagezi-pro", "HaGeZi - Multi PRO", "Balanced protection against ads, tracking and malware.", meta = "160,412 entries"),
+        PickerItem("adguard", "AdGuard DNS filter", "Ads and trackers, tuned for DNS.", meta = "58,200 entries"),
+    )
+    CatalogPickerContent(
+        title = "Add Blocklists",
+        searchLabel = "Search blocklists",
+        catalog = Section.Ready(items),
+        selected = setOf("nextdns-recommended", "oisd"),
+        onToggle = { _, _ -> },
+        onRetry = {},
+        onDismiss = {},
+    )
+}

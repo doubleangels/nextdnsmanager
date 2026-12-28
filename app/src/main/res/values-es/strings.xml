@@ -674,7 +674,6 @@
     <string name="overview_group_off">Dejar de agrupar por dominio raíz</string>
     <string name="overview_clear_all">Borrar todo</string>
     <string name="overview_filter_dates">Fechas</string>
-    <string name="overview_filter_device">Dispositivo</string>
     <string name="overview_filter_domains">Dominios</string>
     <string name="overview_group_root_body">Cuenta los subdominios dentro de su dominio principal, como mail.google.com dentro de google.com.</string>
     <plurals name="overview_peak_queries">
@@ -771,4 +770,11 @@
     <string name="settings_clear_logs_action">Borrar registros</string>
     <string name="settings_delete_profile">Eliminar perfil</string>
     <string name="settings_delete_profile_body">Elimina este perfil y sus registros para todos.</string>
+    <string name="catalog_add">Añadir</string>
+    <string name="catalog_added">Añadido</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d añadido</item>
+        <item quantity="many">%d añadidos</item>
+        <item quantity="other">%d añadidos</item>
+    </plurals>
 </resources>

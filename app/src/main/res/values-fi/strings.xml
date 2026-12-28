@@ -664,7 +664,6 @@
     <string name="overview_group_off">Lopeta ryhmittely juuriverkkotunnuksen mukaan</string>
     <string name="overview_clear_all">Tyhjennä kaikki</string>
     <string name="overview_filter_dates">Ajanjakso</string>
-    <string name="overview_filter_device">Laite</string>
     <string name="overview_filter_domains">Verkkotunnukset</string>
     <string name="overview_group_root_body">Laske aliverkkotunnukset päätunnuksensa alle, kuten mail.google.com tunnuksen google.com alle.</string>
     <plurals name="overview_peak_queries">
@@ -755,4 +754,10 @@
     <string name="settings_clear_logs_action">Tyhjennä lokit</string>
     <string name="settings_delete_profile">Poista profiili</string>
     <string name="settings_delete_profile_body">Poistaa tämän profiilin ja sen lokit kaikilta.</string>
+    <string name="catalog_add">Lisää</string>
+    <string name="catalog_added">Lisätty</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d lisätty</item>
+        <item quantity="other">%d lisätty</item>
+    </plurals>
 </resources>

@@ -724,7 +724,6 @@
     <string name="overview_group_off">Stop grouping by root domain</string>
     <string name="overview_clear_all">Clear All</string>
     <string name="overview_filter_dates">Dates</string>
-    <string name="overview_filter_device">Device</string>
     <string name="overview_filter_domains">Domains</string>
     <string name="overview_group_root_body">Count subdomains under their main domain, like mail.google.com under google.com.</string>
     <plurals name="overview_peak_queries">
@@ -815,4 +814,10 @@
     <string name="settings_clear_logs_action">Clear Logs</string>
     <string name="settings_delete_profile">Delete Profile</string>
     <string name="settings_delete_profile_body">Deletes this profile and its logs for everyone.</string>
+    <string name="catalog_add">Add</string>
+    <string name="catalog_added">Added</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d added</item>
+        <item quantity="other">%d added</item>
+    </plurals>
 </resources>

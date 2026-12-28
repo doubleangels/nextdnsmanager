@@ -255,13 +255,21 @@ fun ListsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddDomainSheet(kind: ListKind, actions: ListsActions, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        AddDomainForm(kind, actions, onDismiss)
+    }
+}
+
+/** The sheet's content, apart so previews can show it: bottom sheets do not render there. */
+@Composable
+internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () -> Unit, autofocus: Boolean = true, initial: String = "") {
+    var text by rememberSaveable { mutableStateOf(initial) }
     var multiple by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<AddOutcome?>(null) }
     val hint = remember(text) { if (multiple) null else patternHint(text) }
     val count = remember(text, multiple) { if (multiple) ListText.parse(text).domains.size else 0 }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { if (autofocus) focus.requestFocus() }
 
     fun submit() {
         if (multiple) {
@@ -273,7 +281,7 @@ private fun AddDomainSheet(kind: ListKind, actions: ListsActions, onDismiss: () 
         if (outcome == AddOutcome.Added) onDismiss()
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    run {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).imePadding(),

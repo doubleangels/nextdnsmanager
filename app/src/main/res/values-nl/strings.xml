@@ -664,7 +664,6 @@
     <string name="overview_group_off">Niet meer groeperen op hoofddomein</string>
     <string name="overview_clear_all">Alles wissen</string>
     <string name="overview_filter_dates">Datums</string>
-    <string name="overview_filter_device">Apparaat</string>
     <string name="overview_filter_domains">Domeinen</string>
     <string name="overview_group_root_body">Subdomeinen tellen onder hun hoofddomein, zoals mail.google.com onder google.com.</string>
     <plurals name="overview_peak_queries">
@@ -755,4 +754,10 @@
     <string name="settings_clear_logs_action">Logs wissen</string>
     <string name="settings_delete_profile">Profiel verwijderen</string>
     <string name="settings_delete_profile_body">Verwijdert dit profiel en de logs voor iedereen.</string>
+    <string name="catalog_add">Toevoegen</string>
+    <string name="catalog_added">Toegevoegd</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d toegevoegd</item>
+        <item quantity="other">%d toegevoegd</item>
+    </plurals>
 </resources>

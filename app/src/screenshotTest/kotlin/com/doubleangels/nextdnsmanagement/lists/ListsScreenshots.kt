@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
 import java.time.Instant
 import com.doubleangels.nextdnsmanagement.core.api.Privacy
 import com.doubleangels.nextdnsmanagement.core.api.BlocklistRef
@@ -111,3 +115,15 @@ fun ListsPhoneLargeFontRtl() = Themed { ListsScreen(ListKind.Denylist, loaded, N
 /** Lists with sample data, for the store screenshots in the shell (M24). */
 @Composable
 internal fun StoreLists(modifier: Modifier) = ListsScreen(ListKind.Denylist, loaded, NoActions, modifier)
+
+/** The Add Domain sheet's content, with a domain typed. Bottom sheets themselves do not render here. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=520dp")
+@Composable
+fun ListsAddDomain() = Themed {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge) {
+        Column(Modifier.padding(top = 24.dp)) {
+            AddDomainForm(ListKind.Denylist, NoActions, onDismiss = {}, autofocus = false, initial = "ads.example.com")
+        }
+    }
+}

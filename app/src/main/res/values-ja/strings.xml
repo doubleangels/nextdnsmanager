@@ -654,7 +654,6 @@
     <string name="overview_group_off">ルートドメインでのグループ化を解除</string>
     <string name="overview_clear_all">すべてクリア</string>
     <string name="overview_filter_dates">期間</string>
-    <string name="overview_filter_device">デバイス</string>
     <string name="overview_filter_domains">ドメイン</string>
     <string name="overview_group_root_body">サブドメインをメインドメインにまとめて集計します（例: mail.google.com を google.com に）。</string>
     <plurals name="overview_peak_queries">
@@ -739,4 +738,9 @@
     <string name="settings_clear_logs_action">ログを消去</string>
     <string name="settings_delete_profile">プロファイルを削除</string>
     <string name="settings_delete_profile_body">このプロファイルとそのログを全員から削除します。</string>
+    <string name="catalog_add">追加</string>
+    <string name="catalog_added">追加済み</string>
+    <plurals name="catalog_added_count">
+        <item quantity="other">%d 件追加済み</item>
+    </plurals>
 </resources>

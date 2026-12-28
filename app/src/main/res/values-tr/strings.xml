@@ -664,7 +664,6 @@
     <string name="overview_group_off">Kök alan adına göre gruplamayı durdur</string>
     <string name="overview_clear_all">Tümünü Temizle</string>
     <string name="overview_filter_dates">Tarihler</string>
-    <string name="overview_filter_device">Cihaz</string>
     <string name="overview_filter_domains">Alan Adları</string>
     <string name="overview_group_root_body">Alt alan adlarını ana alan adlarının altında sayar, örneğin mail.google.com\'u google.com altında.</string>
     <plurals name="overview_peak_queries">
@@ -755,4 +754,10 @@
     <string name="settings_clear_logs_action">Kayıtları temizle</string>
     <string name="settings_delete_profile">Profili sil</string>
     <string name="settings_delete_profile_body">Bu profili ve kayıtlarını herkes için siler.</string>
+    <string name="catalog_add">Ekle</string>
+    <string name="catalog_added">Eklendi</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d eklendi</item>
+        <item quantity="other">%d eklendi</item>
+    </plurals>
 </resources>

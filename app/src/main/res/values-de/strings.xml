@@ -664,7 +664,6 @@
     <string name="overview_group_off">Nicht mehr nach Stammdomain gruppieren</string>
     <string name="overview_clear_all">Alle löschen</string>
     <string name="overview_filter_dates">Zeitraum</string>
-    <string name="overview_filter_device">Gerät</string>
     <string name="overview_filter_domains">Domains</string>
     <string name="overview_group_root_body">Subdomains unter ihrer Hauptdomain zählen, etwa mail.google.com unter google.com.</string>
     <plurals name="overview_peak_queries">
@@ -755,4 +754,10 @@
     <string name="settings_clear_logs_action">Logs löschen</string>
     <string name="settings_delete_profile">Profil löschen</string>
     <string name="settings_delete_profile_body">Löscht dieses Profil und seine Logs für alle.</string>
+    <string name="catalog_add">Hinzufügen</string>
+    <string name="catalog_added">Hinzugefügt</string>
+    <plurals name="catalog_added_count">
+        <item quantity="one">%d hinzugefügt</item>
+        <item quantity="other">%d hinzugefügt</item>
+    </plurals>
 </resources>

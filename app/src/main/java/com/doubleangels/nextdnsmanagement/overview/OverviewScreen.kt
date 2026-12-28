@@ -2,6 +2,7 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material3.FilterChipDefaults
 import com.doubleangels.nextdnsmanagement.shell.LocalOpenLogs
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -609,9 +610,9 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
     var picking by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     val range = filter.range
-    // Range presets stay one tap away. Dates, device and grouping live in one sheet,
-    // and only the ones in use show as chips, so the first number is close to the top.
-    val active = listOf(range is CustomRange, filter.device != null, filter.root).count { it }
+    // Range presets and the device stay one tap away. Dates and grouping live in a sheet,
+    // and show as chips only when in use, so the first number is close to the top.
+    val active = listOf(range is CustomRange, filter.root).count { it }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val presets = PresetRange.entries
@@ -646,25 +647,48 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                 Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.report_share))
             }
         }
-        if (active > 0) {
-            // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (range is CustomRange) {
-                    ActiveFilter(formatRange(range), stringResource(R.string.overview_range_clear), onOpen = { picking = true }) { actions.setRange(PresetRange.Week) }
-                }
-                filter.device?.let { id ->
-                    val unidentified = stringResource(R.string.overview_unidentified_device)
-                    val name = state.overview[Breakdown.Devices].valueOrNull?.firstOrNull { it.key == id }?.let { deviceName(it, unidentified) } ?: id
-                    ActiveFilter(stringResource(R.string.overview_device_named, name), stringResource(R.string.overview_all_devices), onOpen = { sheet = true }) { actions.setDevice(null) }
-                }
-                if (filter.root) {
-                    ActiveFilter(stringResource(R.string.overview_group_root), stringResource(R.string.overview_group_off), onOpen = { sheet = true }) { actions.setRoot(false) }
-                }
+        // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeviceChip(state, actions)
+            if (range is CustomRange) {
+                ActiveFilter(formatRange(range), stringResource(R.string.overview_range_clear), onOpen = { picking = true }) { actions.setRange(PresetRange.Week) }
+            }
+            if (filter.root) {
+                ActiveFilter(stringResource(R.string.overview_group_root), stringResource(R.string.overview_group_off), onOpen = { sheet = true }) { actions.setRoot(false) }
             }
         }
     }
     if (sheet) FilterSheet(state, actions, onPickDates = { sheet = false; picking = true }) { sheet = false }
     if (picking) RangePicker(onDismiss = { picking = false }) { picked -> picking = false; actions.setRange(picked) }
+}
+
+/** The device the numbers cover: All Devices, or one picked from a menu. */
+@Composable
+private fun DeviceChip(state: OverviewUiState, actions: OverviewActions) {
+    val device = state.filter.device
+    val unidentified = stringResource(R.string.overview_unidentified_device)
+    val devices = state.overview[Breakdown.Devices].valueOrNull.orEmpty()
+    val name = device?.let { id -> devices.firstOrNull { it.key == id }?.let { deviceName(it, unidentified) } ?: id }
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = device != null,
+            onClick = { open = true },
+            label = { Text(name ?: stringResource(R.string.overview_all_devices), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) },
+            leadingIcon = { Icon(Icons.Outlined.Devices, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+            val options = listOf<Pair<String?, String>>(null to stringResource(R.string.overview_all_devices)) + devices.map { it.key to deviceName(it, unidentified) }
+            options.forEach { (id, label) ->
+                DropdownMenuItem(
+                    text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = { open = false; actions.setDevice(id) },
+                    trailingIcon = { if (id == device) Icon(Icons.Filled.Check, contentDescription = null) },
+                )
+            }
+        }
+    }
 }
 
 /** A filter in use: tap to change it, or the cross to clear it. */
@@ -689,7 +713,7 @@ private fun FilterSheet(state: OverviewUiState, actions: OverviewActions, onPick
     val unidentified = stringResource(R.string.overview_unidentified_device)
     val devices = state.overview[Breakdown.Devices].valueOrNull.orEmpty()
     val range = filter.range
-    val any = range is CustomRange || filter.device != null || filter.root
+    val any = range is CustomRange || filter.root
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -697,7 +721,6 @@ private fun FilterSheet(state: OverviewUiState, actions: OverviewActions, onPick
                 if (any) {
                     TextButton(onClick = {
                         if (range is CustomRange) actions.setRange(PresetRange.Week)
-                        actions.setDevice(null)
                         actions.setRoot(false)
                     }) { Text(stringResource(R.string.overview_clear_all)) }
                 }
@@ -708,17 +731,6 @@ private fun FilterSheet(state: OverviewUiState, actions: OverviewActions, onPick
                 leadingContent = { Icon(Icons.Outlined.DateRange, contentDescription = null) },
                 modifier = Modifier.clickable(onClick = onPickDates),
             )
-            SheetHeader(stringResource(R.string.overview_filter_device))
-            val options = listOf<Pair<String?, String>>(null to stringResource(R.string.overview_all_devices)) + devices.map { it.key to deviceName(it, unidentified) }
-            Column(Modifier.selectableGroup()) {
-                options.forEach { (id, name) ->
-                    ListItem(
-                        headlineContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingContent = { RadioButton(selected = filter.device == id, onClick = null) },
-                        modifier = Modifier.selectable(selected = filter.device == id, role = Role.RadioButton) { actions.setDevice(id) },
-                    )
-                }
-            }
             SheetHeader(stringResource(R.string.overview_filter_domains))
             ListItem(
                 headlineContent = { Text(stringResource(R.string.overview_group_root)) },
