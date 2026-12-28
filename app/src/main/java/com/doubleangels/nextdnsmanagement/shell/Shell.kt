@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -469,7 +470,7 @@ private fun ProfilePill(profiles: Profiles, actions: ShellActions) {
                             profiles.list.forEach { profile ->
                                 val state = use(profile.id)
                                 ListItem(
-                                    leadingContent = { StatusDot(state, Modifier.size(12.dp)) },
+                                    leadingContent = { StatusDot(state, diameter = 12.dp) },
                                     supportingContent = when {
                                         state == DeviceUse.Working -> ({ Text(stringResource(R.string.profile_used_here)) })
                                         state == DeviceUse.Failing -> ({ Text(stringResource(R.string.profile_failing_here)) })
@@ -493,10 +494,10 @@ private fun ProfilePill(profiles: Profiles, actions: ShellActions) {
 
 /** A dot that pairs colour with shape: filled when in use, a ring when not. */
 @Composable
-private fun StatusDot(use: DeviceUse?, modifier: Modifier = Modifier.size(10.dp)) {
+private fun StatusDot(use: DeviceUse?, modifier: Modifier = Modifier, diameter: Dp = 10.dp) {
     val status = AppTheme.status
     val outline = MaterialTheme.colorScheme.outline
-    Canvas(modifier) {
+    Canvas(modifier.size(diameter)) {
         when (use) {
             DeviceUse.Working -> drawCircle(status.allowed.color)
             DeviceUse.Failing -> drawCircle(status.warning.color)

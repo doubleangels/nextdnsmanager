@@ -19,11 +19,7 @@
     <string name="save">Tallenna</string>
     <string name="switch_profile">Vaihda profiilia</string>
     <string name="no_profiles">Tällä NextDNS-tilillä ei ole vielä profiileja. Luo profiili osoitteessa my.nextdns.io ja yritä sitten uudelleen.</string>
-    <string name="tab_overview">Yleiskatsaus</string>
     <string name="tab_logs">Lokit</string>
-    <string name="tab_lists">Listat</string>
-    <string name="tab_filtering">Suodatus</string>
-    <string name="tab_profile">Profiili</string>
     <string name="onboarding_title">Yhdistä NextDNS-tilisi</string>
     <string name="onboarding_body">Liitä NextDNS-API-avaimesi, niin näet tilastot, kyselylokit ja asetukset suoraan sovelluksessa.</string>
     <string name="onboarding_find_key">Etsi API-avaimesi</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Laitteet</string>
     <string name="overview_unidentified_device">Tunnistamattomat laitteet</string>
     <string name="overview_protocols">Protokollat</string>
-    <string name="overview_health">Yhteyden kunto</string>
     <string name="overview_dnssec">DNSSEC-vahvistetut</string>
     <string name="overview_query_types">Kyselytyypit</string>
     <string name="overview_countries">Kohdemaat</string>
     <string name="overview_companies">Teknologiajätit</string>
-    <string name="overview_companies_subtitle">Kyselyt yrityksille Google, Apple, Meta, Amazon ja Microsoft.</string>
     <string name="overview_no_data">Ei tietoja tältä ajalta.</string>
     <string name="logs_search">Hae verkkotunnuksia</string>
-    <string name="logs_clear_search">Tyhjennä haku</string>
     <string name="logs_filter_all">Kaikki</string>
     <string name="logs_live">Livenä</string>
     <string name="logs_empty">Ei vielä kyselyjä</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Sallittujen lista</string>
     <string name="lists_denylist_help">Nämä verkkotunnukset estetään aina, myös niiden aliverkkotunnukset.</string>
     <string name="lists_allowlist_help">Näitä verkkotunnuksia ei koskaan estetä, eikä niiden aliverkkotunnuksia.</string>
-    <string name="lists_add_or_search">Lisää tai hae verkkotunnus</string>
     <string name="lists_search">Hae verkkotunnuksia</string>
     <string name="lists_add">Lisää</string>
     <string name="lists_no_match">Ei vastaavia verkkotunnuksia.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Vastaus (IP-osoite tai verkkotunnus)</string>
     <string name="settings_security_privacy">Tietoturva ja yksityisyys</string>
     <string name="settings_about">Tietoja</string>
-    <string name="nav_app_settings">Sovelluksen asetukset</string>
     <string name="placeholder_title">Rakennetaan uudelleen</string>
     <string name="placeholder_body">Tämä näkymä palaa uuden sovelluksen myöhemmässä päivityksessä.</string>
     <string name="offline">Olet offline-tilassa.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Mobiiliverkko</string>
     <string name="overview_tap_reason">Napauta syytä nähdäksesi, mitä se esti.</string>
     <string name="overview_reason_blocked">Tämän syyn estämät verkkotunnukset.</string>
-    <string name="overview_blocked_share">%1$s kaikista kyselyistä</string>
     <string name="overview_chart_summary">Tällä aikavälillä %1$s kyselyä, joista %2$s estettiin. Vilkkain jakso alkoi %3$s, ja siinä oli %4$s kyselyä.</string>
     <string name="overview_others">Muut</string>
     <string name="overview_row">%1$s, %2$s kyselyä</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Yritys</string>
     <string name="logs_detail_category">Luokka</string>
     <string name="logs_privacy_policy">Tietosuojakäytäntö</string>
-    <string name="logs_detail_title">Kyselyn tiedot</string>
-    <string name="logs_add_allowlist">Lisää sallittujen listalle</string>
-    <string name="logs_add_denylist">Lisää estolistalle</string>
-    <string name="logs_status_named">Tila: %1$s</string>
     <string name="section_setup">Käyttöönotto</string>
     <string name="section_setup_body">Päätepisteet, linkitetty IP ja yksityinen DNS.</string>
     <string name="section_security">Tietoturva</string>
@@ -330,7 +316,6 @@
     <string name="parental_recreation">Vapaa-aika</string>
     <string name="parental_recreation_body">Sitä varten merkityt kohteet sallitaan näinä tunteina.</string>
     <string name="parental_recreation_zone">Ajat aikavyöhykkeellä %1$s.</string>
-    <string name="parental_recreation_none">Ei asetettu</string>
     <string name="parental_recreation_window">%1$s–%2$s</string>
     <string name="parental_recreation_unreadable">Joillekin päiville on asetettu muualla aikoja, joita tämä sovellus ei voi näyttää. Minkä tahansa päivän tallentaminen korvaa ne.</string>
     <string name="parental_start">Alku</string>
@@ -553,15 +538,11 @@
     <string name="overview_per_day">Päivän keskiarvo</string>
     <string name="overview_per_hour">Tunnin keskiarvo</string>
     <string name="overview_peak">Vilkkain aika</string>
-    <string name="overview_top_reason">Yleisin estosyy</string>
     <string name="overview_ip_versions">IP-versiot</string>
     <string name="overview_map_fewer">Vähemmän</string>
     <string name="overview_map_more">Enemmän</string>
-    <string name="hub_protection">Suojaus</string>
-    <string name="hub_general">Yleiset</string>
     <string name="settings_clear_data">Tyhjennä kyselytiedot</string>
     <string name="settings_clear_data_body">Poistaa tämän profiilin kirjatut kyselyt.</string>
-    <string name="settings_clear_data_action">Tyhjennä</string>
     <string name="settings_data_cleared">Kyselytiedot tyhjennetty.</string>
     <string name="alerts">Hälytykset</string>
     <string name="alerts_summary">Yhteenveto</string>
@@ -696,7 +677,6 @@
     </plurals>
     <string name="logs_no_match">Ei vastaavia kyselyjä</string>
     <string name="logs_clear_filters">Tyhjennä suodattimet</string>
-    <string name="logs_raw_off">Lopeta raakojen kyselyjen näyttäminen</string>
     <string name="logs_saved_applied">Tallennettu suodatin %1$s käytössä</string>
     <string name="lists_empty_denylist">Estolistasi on tyhjä</string>
     <string name="lists_empty_denylist_body">Lisää verkkotunnus yllä, niin se ja sen aliverkkotunnukset estetään aina.</string>
@@ -721,7 +701,7 @@
     <string name="lists_add_to_allowlist">Lisää sallittujen listalle</string>
     <string name="lists_domain">Verkkotunnus</string>
     <string name="lists_domains">Verkkotunnukset</string>
-    <string name="lists_domain_hint">Kattaa kaikki aliverkkotunnukset, esimerkiksi example.com</string>
+    <string name="lists_domain_hint">Kattaa myös aliverkkotunnukset: example.com sisältää mail.example.com</string>
     <string name="lists_paste_multiple">Liitä useita</string>
     <string name="lists_paste_hint">Yksi verkkotunnus riville tai pilkuilla tai välilyönneillä eroteltuina</string>
     <string name="section_profile_settings">Profiilin asetukset</string>

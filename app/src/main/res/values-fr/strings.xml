@@ -19,11 +19,7 @@
     <string name="save">Enregistrer</string>
     <string name="switch_profile">Changer de profil</string>
     <string name="no_profiles">Ce compte NextDNS n\'a encore aucun profil. Créez-en un sur my.nextdns.io, puis réessayez.</string>
-    <string name="tab_overview">Aperçu</string>
     <string name="tab_logs">Journaux</string>
-    <string name="tab_lists">Listes</string>
-    <string name="tab_filtering">Filtrage</string>
-    <string name="tab_profile">Profil</string>
     <string name="onboarding_title">Connectez votre compte NextDNS</string>
     <string name="onboarding_body">Collez votre clé API NextDNS pour voir vos statistiques, vos journaux de requêtes et vos paramètres directement dans l\'application.</string>
     <string name="onboarding_find_key">Trouver votre clé API</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Appareils</string>
     <string name="overview_unidentified_device">Appareils non identifiés</string>
     <string name="overview_protocols">Protocoles</string>
-    <string name="overview_health">État de la connexion</string>
     <string name="overview_dnssec">Validées par DNSSEC</string>
     <string name="overview_query_types">Types de requêtes</string>
     <string name="overview_countries">Pays de destination</string>
     <string name="overview_companies">Géants du numérique</string>
-    <string name="overview_companies_subtitle">Requêtes vers Google, Apple, Meta, Amazon et Microsoft.</string>
     <string name="overview_no_data">Aucune donnée pour cette période.</string>
     <string name="logs_search">Rechercher des domaines</string>
-    <string name="logs_clear_search">Effacer la recherche</string>
     <string name="logs_filter_all">Toutes</string>
     <string name="logs_live">En direct</string>
     <string name="logs_empty">Aucune requête pour l\'instant</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Liste d\'autorisation</string>
     <string name="lists_denylist_help">Ces domaines sont toujours bloqués, ainsi que leurs sous-domaines.</string>
     <string name="lists_allowlist_help">Ces domaines ne sont jamais bloqués, ainsi que leurs sous-domaines.</string>
-    <string name="lists_add_or_search">Ajouter ou rechercher un domaine</string>
     <string name="lists_search">Rechercher des domaines</string>
     <string name="lists_add">Ajouter</string>
     <string name="lists_no_match">Aucun domaine ne correspond.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Réponse (adresse IP ou domaine)</string>
     <string name="settings_security_privacy">Sécurité et confidentialité</string>
     <string name="settings_about">À propos</string>
-    <string name="nav_app_settings">Paramètres de l\'application</string>
     <string name="placeholder_title">En cours de reconstruction</string>
     <string name="placeholder_body">Cet écran reviendra dans une prochaine mise à jour de la nouvelle application.</string>
     <string name="offline">Vous êtes hors ligne.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Réseau mobile</string>
     <string name="overview_tap_reason">Appuyez sur un motif pour voir ce qu\'il a bloqué.</string>
     <string name="overview_reason_blocked">Domaines bloqués par ce motif.</string>
-    <string name="overview_blocked_share">%1$s de toutes les requêtes</string>
     <string name="overview_chart_summary">%1$s requêtes sur cette période, dont %2$s bloquées. L\'intervalle le plus chargé a commencé %3$s avec %4$s requêtes.</string>
     <string name="overview_others">Autres</string>
     <string name="overview_row">%1$s, %2$s requêtes</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Entreprise</string>
     <string name="logs_detail_category">Catégorie</string>
     <string name="logs_privacy_policy">Politique de confidentialité</string>
-    <string name="logs_detail_title">Détails de la requête</string>
-    <string name="logs_add_allowlist">Ajouter à la liste d\'autorisation</string>
-    <string name="logs_add_denylist">Ajouter à la liste de blocage</string>
-    <string name="logs_status_named">État : %1$s</string>
     <string name="section_setup">Configuration</string>
     <string name="section_setup_body">Points d\'accès, IP liée et DNS privé.</string>
     <string name="section_security">Sécurité</string>
@@ -332,7 +318,6 @@
     <string name="parental_recreation">Temps libre</string>
     <string name="parental_recreation_body">Les éléments marqués pour cela sont autorisés pendant ces heures.</string>
     <string name="parental_recreation_zone">Heures en %1$s.</string>
-    <string name="parental_recreation_none">Non défini</string>
     <string name="parental_recreation_window">De %1$s à %2$s</string>
     <string name="parental_recreation_unreadable">Certains jours ont été définis ailleurs avec des horaires que cette application ne peut pas afficher. Enregistrer un jour les remplace.</string>
     <string name="parental_start">Début</string>
@@ -556,15 +541,11 @@
     <string name="overview_per_day">Moyenne par jour</string>
     <string name="overview_per_hour">Moyenne par heure</string>
     <string name="overview_peak">Pic d\'activité</string>
-    <string name="overview_top_reason">Principal motif de blocage</string>
     <string name="overview_ip_versions">Versions IP</string>
     <string name="overview_map_fewer">Moins</string>
     <string name="overview_map_more">Plus</string>
-    <string name="hub_protection">Protection</string>
-    <string name="hub_general">Général</string>
     <string name="settings_clear_data">Effacer les données de requêtes</string>
     <string name="settings_clear_data_body">Supprime les requêtes journalisées de ce profil.</string>
-    <string name="settings_clear_data_action">Effacer</string>
     <string name="settings_data_cleared">Données de requêtes effacées.</string>
     <string name="alerts">Alertes</string>
     <string name="alerts_summary">Résumé</string>
@@ -708,7 +689,6 @@
     </plurals>
     <string name="logs_no_match">Aucune requête correspondante</string>
     <string name="logs_clear_filters">Effacer les filtres</string>
-    <string name="logs_raw_off">Ne plus afficher les requêtes brutes</string>
     <string name="logs_saved_applied">Filtre enregistré %1$s appliqué</string>
     <string name="lists_empty_denylist">Votre liste de blocage est vide</string>
     <string name="lists_empty_denylist_body">Ajoutez un domaine ci-dessus pour toujours le bloquer, sous-domaines compris.</string>
@@ -733,7 +713,7 @@
     <string name="lists_add_to_allowlist">Ajouter à la liste d\'autorisation</string>
     <string name="lists_domain">Domaine</string>
     <string name="lists_domains">Domaines</string>
-    <string name="lists_domain_hint">Couvre tous les sous-domaines, par exemple example.com</string>
+    <string name="lists_domain_hint">Couvre aussi les sous-domaines : example.com inclut mail.example.com</string>
     <string name="lists_paste_multiple">Coller plusieurs</string>
     <string name="lists_paste_hint">Un domaine par ligne, ou séparés par des virgules ou des espaces</string>
     <string name="section_profile_settings">Paramètres du profil</string>

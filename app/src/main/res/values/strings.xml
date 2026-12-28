@@ -27,11 +27,7 @@
     <string name="no_profiles">This NextDNS account has no profiles yet. Create one at my.nextdns.io, then try again.</string>
 
     <!-- Tabs -->
-    <string name="tab_overview">Overview</string>
     <string name="tab_logs">Logs</string>
-    <string name="tab_lists">Lists</string>
-    <string name="tab_filtering">Filtering</string>
-    <string name="tab_profile">Profile</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Connect Your NextDNS Account</string>
@@ -62,20 +58,17 @@
     <string name="overview_devices">Devices</string>
     <string name="overview_unidentified_device">Unidentified Devices</string>
     <string name="overview_protocols">Protocols</string>
-    <string name="overview_health">Connection Health</string>
     <string name="overview_dnssec">DNSSEC Validated</string>
     <string name="overview_ipv6" translatable="false">IPv6</string>
     <string name="overview_query_types">Query Types</string>
     <string name="overview_countries">Destination Countries</string>
     <string name="overview_companies">Big Tech</string>
-    <string name="overview_companies_subtitle">Queries to Google, Apple, Meta, Amazon and Microsoft.</string>
     <string name="overview_no_data">No data for this period.</string>
 
     <!-- Connection check -->
 
     <!-- Logs -->
     <string name="logs_search">Search domains</string>
-    <string name="logs_clear_search">Clear Search</string>
     <string name="logs_filter_all">All</string>
     <string name="logs_live">Live</string>
     <string name="logs_empty">No Queries Yet</string>
@@ -96,8 +89,6 @@
     <string name="lists_allowlist">Allowlist</string>
     <string name="lists_denylist_help">Domains here are always blocked, including their subdomains.</string>
     <string name="lists_allowlist_help">Domains here are never blocked, including their subdomains.</string>
-    <string name="lists_tab_count" translatable="false">%1$s (%2$d)</string>
-    <string name="lists_add_or_search">Add or search a domain</string>
     <string name="lists_search">Search domains</string>
     <string name="lists_add">Add</string>
     <string name="lists_no_match">No domains match.</string>
@@ -128,7 +119,6 @@
     <string name="settings_about">About</string>
 
     <!-- Shell (M9) -->
-    <string name="nav_app_settings">App Settings</string>
     <string name="placeholder_title">Being Rebuilt</string>
     <string name="placeholder_body">This screen returns in a later update of the new app.</string>
     <string name="offline">You\'re offline.</string>
@@ -214,7 +204,6 @@
     <string name="overview_cellular">Cellular</string>
     <string name="overview_tap_reason">Tap a reason to see what it blocked.</string>
     <string name="overview_reason_blocked">Domains blocked by this reason.</string>
-    <string name="overview_blocked_share">%1$s of all queries</string>
     <string name="overview_chart_summary">%1$s queries in this period, %2$s of them blocked. The busiest interval started %3$s with %4$s queries.</string>
     <string name="overview_others">Others</string>
     <string name="overview_row">%1$s, %2$s queries</string>
@@ -244,10 +233,6 @@
     <string name="logs_detail_company">Company</string>
     <string name="logs_detail_category">Category</string>
     <string name="logs_privacy_policy">Privacy Policy</string>
-    <string name="logs_detail_title">Query Details</string>
-    <string name="logs_add_allowlist">Add to Allowlist</string>
-    <string name="logs_add_denylist">Add to Denylist</string>
-    <string name="logs_status_named">Status: %1$s</string>
     <string name="section_setup">Setup</string>
     <string name="section_setup_body">Endpoints, linked IP and Private DNS.</string>
     <string name="section_security">Security</string>
@@ -370,7 +355,6 @@
     <string name="parental_recreation">Recreation Time</string>
     <string name="parental_recreation_body">Items marked for it are allowed during these hours.</string>
     <string name="parental_recreation_zone">Times are in %1$s.</string>
-    <string name="parental_recreation_none">Not set</string>
     <string name="parental_recreation_window">%1$s to %2$s</string>
     <string name="parental_recreation_unreadable">Some days were set elsewhere with times this app cannot show. Saving any day replaces them.</string>
     <string name="parental_start">Start</string>
@@ -614,15 +598,11 @@
     <string name="overview_per_day">Daily Average</string>
     <string name="overview_per_hour">Hourly Average</string>
     <string name="overview_peak">Busiest Time</string>
-    <string name="overview_top_reason">Top Block Reason</string>
     <string name="overview_ip_versions">IP Versions</string>
     <string name="overview_map_fewer">Fewer</string>
     <string name="overview_map_more">More</string>
-    <string name="hub_protection">Protection</string>
-    <string name="hub_general">General</string>
     <string name="settings_clear_data">Clear Query Data</string>
     <string name="settings_clear_data_body">Deletes the queries this profile has logged.</string>
-    <string name="settings_clear_data_action">Clear</string>
     <string name="settings_data_cleared">Query data cleared.</string>
     <string name="alerts">Alerts</string>
     <string name="alerts_summary">Summary</string>
@@ -757,7 +737,6 @@
     </plurals>
     <string name="logs_no_match">No Matching Queries</string>
     <string name="logs_clear_filters">Clear Filters</string>
-    <string name="logs_raw_off">Stop showing raw queries</string>
     <string name="logs_saved_applied">Saved filter %1$s applied</string>
     <string name="lists_empty_denylist">Your Denylist Is Empty</string>
     <string name="lists_empty_denylist_body">Add a domain above to always block it, including its subdomains.</string>
@@ -782,7 +761,7 @@
     <string name="lists_add_to_allowlist">Add to Allowlist</string>
     <string name="lists_domain">Domain</string>
     <string name="lists_domains">Domains</string>
-    <string name="lists_domain_hint">Covers every subdomain, for example example.com</string>
+    <string name="lists_domain_hint">Covers subdomains too, so example.com includes mail.example.com</string>
     <string name="lists_paste_multiple">Paste multiple</string>
     <string name="lists_paste_hint">One domain per line, or separated by commas or spaces</string>
     <string name="section_profile_settings">Profile Settings</string>

@@ -19,11 +19,7 @@
     <string name="save">Simpan</string>
     <string name="switch_profile">Ganti profil</string>
     <string name="no_profiles">Akun NextDNS ini belum memiliki profil. Buat profil di my.nextdns.io, lalu coba lagi.</string>
-    <string name="tab_overview">Ringkasan</string>
     <string name="tab_logs">Log</string>
-    <string name="tab_lists">Daftar</string>
-    <string name="tab_filtering">Penyaringan</string>
-    <string name="tab_profile">Profil</string>
     <string name="onboarding_title">Hubungkan akun NextDNS Anda</string>
     <string name="onboarding_body">Tempel kunci API NextDNS Anda untuk melihat statistik, log kueri, dan pengaturan langsung di aplikasi.</string>
     <string name="onboarding_find_key">Temukan kunci API Anda</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Perangkat</string>
     <string name="overview_unidentified_device">Perangkat tak dikenal</string>
     <string name="overview_protocols">Protokol</string>
-    <string name="overview_health">Kesehatan koneksi</string>
     <string name="overview_dnssec">Divalidasi DNSSEC</string>
     <string name="overview_query_types">Jenis kueri</string>
     <string name="overview_countries">Negara tujuan</string>
     <string name="overview_companies">Big Tech</string>
-    <string name="overview_companies_subtitle">Kueri ke Google, Apple, Meta, Amazon, dan Microsoft.</string>
     <string name="overview_no_data">Tidak ada data untuk periode ini.</string>
     <string name="logs_search">Cari domain</string>
-    <string name="logs_clear_search">Hapus pencarian</string>
     <string name="logs_filter_all">Semua</string>
     <string name="logs_live">Langsung</string>
     <string name="logs_empty">Belum Ada Kueri</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Daftar izin</string>
     <string name="lists_denylist_help">Domain di sini selalu diblokir, termasuk subdomainnya.</string>
     <string name="lists_allowlist_help">Domain di sini tidak pernah diblokir, termasuk subdomainnya.</string>
-    <string name="lists_add_or_search">Tambah atau cari domain</string>
     <string name="lists_search">Cari domain</string>
     <string name="lists_add">Tambah</string>
     <string name="lists_no_match">Tidak ada domain yang cocok.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Jawaban (alamat IP atau domain)</string>
     <string name="settings_security_privacy">Keamanan dan privasi</string>
     <string name="settings_about">Tentang</string>
-    <string name="nav_app_settings">Pengaturan aplikasi</string>
     <string name="placeholder_title">Sedang dibangun ulang</string>
     <string name="placeholder_body">Layar ini akan kembali dalam pembaruan aplikasi baru berikutnya.</string>
     <string name="offline">Anda sedang offline.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Jaringan seluler</string>
     <string name="overview_tap_reason">Ketuk alasan untuk melihat apa yang diblokirnya.</string>
     <string name="overview_reason_blocked">Domain yang diblokir karena alasan ini.</string>
-    <string name="overview_blocked_share">%1$s dari semua kueri</string>
     <string name="overview_chart_summary">%1$s kueri dalam periode ini, %2$s di antaranya diblokir. Interval tersibuk dimulai %3$s dengan %4$s kueri.</string>
     <string name="overview_others">Lainnya</string>
     <string name="overview_row">%1$s, %2$s kueri</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Perusahaan</string>
     <string name="logs_detail_category">Kategori</string>
     <string name="logs_privacy_policy">Kebijakan privasi</string>
-    <string name="logs_detail_title">Detail kueri</string>
-    <string name="logs_add_allowlist">Tambahkan ke daftar izin</string>
-    <string name="logs_add_denylist">Tambahkan ke daftar blokir</string>
-    <string name="logs_status_named">Status: %1$s</string>
     <string name="section_setup">Penyiapan</string>
     <string name="section_setup_body">Endpoint, IP tertaut, dan DNS Pribadi.</string>
     <string name="section_security">Keamanan</string>
@@ -328,7 +314,6 @@
     <string name="parental_recreation">Waktu rekreasi</string>
     <string name="parental_recreation_body">Item yang ditandai untuk ini diizinkan selama jam-jam tersebut.</string>
     <string name="parental_recreation_zone">Waktu dalam %1$s.</string>
-    <string name="parental_recreation_none">Belum diatur</string>
     <string name="parental_recreation_window">%1$s hingga %2$s</string>
     <string name="parental_recreation_unreadable">Beberapa hari diatur di tempat lain dengan waktu yang tidak dapat ditampilkan aplikasi ini. Menyimpan hari mana pun akan menggantinya.</string>
     <string name="parental_start">Mulai</string>
@@ -550,15 +535,11 @@
     <string name="overview_per_day">Rata-rata harian</string>
     <string name="overview_per_hour">Rata-rata per jam</string>
     <string name="overview_peak">Waktu tersibuk</string>
-    <string name="overview_top_reason">Alasan blokir teratas</string>
     <string name="overview_ip_versions">Versi IP</string>
     <string name="overview_map_fewer">Lebih sedikit</string>
     <string name="overview_map_more">Lebih banyak</string>
-    <string name="hub_protection">Perlindungan</string>
-    <string name="hub_general">Umum</string>
     <string name="settings_clear_data">Hapus data kueri</string>
     <string name="settings_clear_data_body">Menghapus kueri yang dicatat profil ini.</string>
-    <string name="settings_clear_data_action">Hapus</string>
     <string name="settings_data_cleared">Data kueri dihapus.</string>
     <string name="alerts">Peringatan</string>
     <string name="alerts_summary">Ringkasan</string>
@@ -684,7 +665,6 @@
     </plurals>
     <string name="logs_no_match">Tidak Ada Kueri yang Cocok</string>
     <string name="logs_clear_filters">Hapus Filter</string>
-    <string name="logs_raw_off">Berhenti menampilkan kueri mentah</string>
     <string name="logs_saved_applied">Filter tersimpan %1$s diterapkan</string>
     <string name="lists_empty_denylist">Daftar Blokir Anda Kosong</string>
     <string name="lists_empty_denylist_body">Tambahkan domain di atas untuk selalu memblokirnya, termasuk subdomainnya.</string>
@@ -709,7 +689,7 @@
     <string name="lists_add_to_allowlist">Tambah ke Daftar Izin</string>
     <string name="lists_domain">Domain</string>
     <string name="lists_domains">Domain</string>
-    <string name="lists_domain_hint">Mencakup semua subdomain, misalnya example.com</string>
+    <string name="lists_domain_hint">Juga mencakup subdomain: example.com termasuk mail.example.com</string>
     <string name="lists_paste_multiple">Tempel beberapa</string>
     <string name="lists_paste_hint">Satu domain per baris, atau dipisah koma atau spasi</string>
     <string name="section_profile_settings">Pengaturan Profil</string>

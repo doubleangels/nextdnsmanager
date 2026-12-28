@@ -19,11 +19,7 @@
     <string name="save">Salva</string>
     <string name="switch_profile">Cambia profilo</string>
     <string name="no_profiles">Questo account NextDNS non ha ancora profili. Creane uno su my.nextdns.io e riprova.</string>
-    <string name="tab_overview">Panoramica</string>
     <string name="tab_logs">Log</string>
-    <string name="tab_lists">Liste</string>
-    <string name="tab_filtering">Filtri</string>
-    <string name="tab_profile">Profilo</string>
     <string name="onboarding_title">Collega il tuo account NextDNS</string>
     <string name="onboarding_body">Incolla la tua chiave API di NextDNS per vedere statistiche, log delle query e impostazioni direttamente nell\'app.</string>
     <string name="onboarding_find_key">Trova la tua chiave API</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Dispositivi</string>
     <string name="overview_unidentified_device">Dispositivi non identificati</string>
     <string name="overview_protocols">Protocolli</string>
-    <string name="overview_health">Stato della connessione</string>
     <string name="overview_dnssec">Convalidate con DNSSEC</string>
     <string name="overview_query_types">Tipi di query</string>
     <string name="overview_countries">Paesi di destinazione</string>
     <string name="overview_companies">Big Tech</string>
-    <string name="overview_companies_subtitle">Query verso Google, Apple, Meta, Amazon e Microsoft.</string>
     <string name="overview_no_data">Nessun dato per questo periodo.</string>
     <string name="logs_search">Cerca domini</string>
-    <string name="logs_clear_search">Cancella ricerca</string>
     <string name="logs_filter_all">Tutte</string>
     <string name="logs_live">In diretta</string>
     <string name="logs_empty">Ancora nessuna query</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Lista consentiti</string>
     <string name="lists_denylist_help">Questi domini sono sempre bloccati, compresi i loro sottodomini.</string>
     <string name="lists_allowlist_help">Questi domini non sono mai bloccati, compresi i loro sottodomini.</string>
-    <string name="lists_add_or_search">Aggiungi o cerca un dominio</string>
     <string name="lists_search">Cerca domini</string>
     <string name="lists_add">Aggiungi</string>
     <string name="lists_no_match">Nessun dominio corrispondente.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Risposta (indirizzo IP o dominio)</string>
     <string name="settings_security_privacy">Sicurezza e privacy</string>
     <string name="settings_about">Informazioni</string>
-    <string name="nav_app_settings">Impostazioni app</string>
     <string name="placeholder_title">In ricostruzione</string>
     <string name="placeholder_body">Questa schermata tornerà in un prossimo aggiornamento della nuova app.</string>
     <string name="offline">Sei offline.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Rete mobile</string>
     <string name="overview_tap_reason">Tocca un motivo per vedere cosa ha bloccato.</string>
     <string name="overview_reason_blocked">Domini bloccati da questo motivo.</string>
-    <string name="overview_blocked_share">%1$s di tutte le query</string>
     <string name="overview_chart_summary">%1$s query in questo periodo, di cui %2$s bloccate. L\'intervallo più attivo è iniziato %3$s con %4$s query.</string>
     <string name="overview_others">Altri</string>
     <string name="overview_row">%1$s, %2$s query</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Azienda</string>
     <string name="logs_detail_category">Categoria</string>
     <string name="logs_privacy_policy">Informativa sulla privacy</string>
-    <string name="logs_detail_title">Dettagli della query</string>
-    <string name="logs_add_allowlist">Aggiungi alla lista consentiti</string>
-    <string name="logs_add_denylist">Aggiungi alla lista di blocco</string>
-    <string name="logs_status_named">Stato: %1$s</string>
     <string name="section_setup">Configurazione</string>
     <string name="section_setup_body">Endpoint, IP collegato e DNS privato.</string>
     <string name="section_security">Sicurezza</string>
@@ -332,7 +318,6 @@
     <string name="parental_recreation">Tempo libero</string>
     <string name="parental_recreation_body">Gli elementi contrassegnati sono consentiti in queste ore.</string>
     <string name="parental_recreation_zone">Orari in %1$s.</string>
-    <string name="parental_recreation_none">Non impostato</string>
     <string name="parental_recreation_window">Dalle %1$s alle %2$s</string>
     <string name="parental_recreation_unreadable">Alcuni giorni sono stati impostati altrove con orari che questa app non può mostrare. Salvare un giorno qualsiasi li sostituisce.</string>
     <string name="parental_start">Inizio</string>
@@ -556,15 +541,11 @@
     <string name="overview_per_day">Media giornaliera</string>
     <string name="overview_per_hour">Media oraria</string>
     <string name="overview_peak">Momento di picco</string>
-    <string name="overview_top_reason">Motivo di blocco principale</string>
     <string name="overview_ip_versions">Versioni IP</string>
     <string name="overview_map_fewer">Meno</string>
     <string name="overview_map_more">Più</string>
-    <string name="hub_protection">Protezione</string>
-    <string name="hub_general">Generale</string>
     <string name="settings_clear_data">Cancella dati delle query</string>
     <string name="settings_clear_data_body">Elimina le query registrate da questo profilo.</string>
-    <string name="settings_clear_data_action">Cancella</string>
     <string name="settings_data_cleared">Dati delle query cancellati.</string>
     <string name="alerts">Avvisi</string>
     <string name="alerts_summary">Riepilogo</string>
@@ -708,7 +689,6 @@
     </plurals>
     <string name="logs_no_match">Nessuna query corrispondente</string>
     <string name="logs_clear_filters">Cancella filtri</string>
-    <string name="logs_raw_off">Non mostrare più le query grezze</string>
     <string name="logs_saved_applied">Filtro salvato %1$s applicato</string>
     <string name="lists_empty_denylist">La tua lista di blocco è vuota</string>
     <string name="lists_empty_denylist_body">Aggiungi un dominio sopra per bloccarlo sempre, sottodomini compresi.</string>
@@ -733,7 +713,7 @@
     <string name="lists_add_to_allowlist">Aggiungi alla lista consentiti</string>
     <string name="lists_domain">Dominio</string>
     <string name="lists_domains">Domini</string>
-    <string name="lists_domain_hint">Include tutti i sottodomini, ad esempio example.com</string>
+    <string name="lists_domain_hint">Copre anche i sottodomini: example.com include mail.example.com</string>
     <string name="lists_paste_multiple">Incolla più domini</string>
     <string name="lists_paste_hint">Un dominio per riga, o separati da virgole o spazi</string>
     <string name="section_profile_settings">Impostazioni profilo</string>

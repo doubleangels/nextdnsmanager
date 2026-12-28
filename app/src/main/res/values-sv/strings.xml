@@ -19,11 +19,7 @@
     <string name="save">Spara</string>
     <string name="switch_profile">Byt profil</string>
     <string name="no_profiles">Det här NextDNS-kontot har inga profiler än. Skapa en på my.nextdns.io och försök sedan igen.</string>
-    <string name="tab_overview">Översikt</string>
     <string name="tab_logs">Loggar</string>
-    <string name="tab_lists">Listor</string>
-    <string name="tab_filtering">Filtrering</string>
-    <string name="tab_profile">Profil</string>
     <string name="onboarding_title">Anslut ditt NextDNS-konto</string>
     <string name="onboarding_body">Klistra in din NextDNS-API-nyckel för att se statistik, frågeloggar och inställningar direkt i appen.</string>
     <string name="onboarding_find_key">Hitta din API-nyckel</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Enheter</string>
     <string name="overview_unidentified_device">Oidentifierade enheter</string>
     <string name="overview_protocols">Protokoll</string>
-    <string name="overview_health">Anslutningens hälsa</string>
     <string name="overview_dnssec">Validerade med DNSSEC</string>
     <string name="overview_query_types">Frågetyper</string>
     <string name="overview_countries">Destinationsländer</string>
     <string name="overview_companies">Techjättar</string>
-    <string name="overview_companies_subtitle">Frågor till Google, Apple, Meta, Amazon och Microsoft.</string>
     <string name="overview_no_data">Inga data för den här perioden.</string>
     <string name="logs_search">Sök domäner</string>
-    <string name="logs_clear_search">Rensa sökning</string>
     <string name="logs_filter_all">Alla</string>
     <string name="logs_live">Live</string>
     <string name="logs_empty">Inga förfrågningar än</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Tillåtelselista</string>
     <string name="lists_denylist_help">Domänerna här blockeras alltid, inklusive underdomäner.</string>
     <string name="lists_allowlist_help">Domänerna här blockeras aldrig, inklusive underdomäner.</string>
-    <string name="lists_add_or_search">Lägg till eller sök efter en domän</string>
     <string name="lists_search">Sök domäner</string>
     <string name="lists_add">Lägg till</string>
     <string name="lists_no_match">Inga domäner matchar.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Svar (IP-adress eller domän)</string>
     <string name="settings_security_privacy">Säkerhet och integritet</string>
     <string name="settings_about">Om</string>
-    <string name="nav_app_settings">Appinställningar</string>
     <string name="placeholder_title">Byggs om</string>
     <string name="placeholder_body">Den här skärmen kommer tillbaka i en senare uppdatering av den nya appen.</string>
     <string name="offline">Du är offline.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Mobilnät</string>
     <string name="overview_tap_reason">Tryck på en orsak för att se vad den blockerade.</string>
     <string name="overview_reason_blocked">Domäner som blockerats av den här orsaken.</string>
-    <string name="overview_blocked_share">%1$s av alla frågor</string>
     <string name="overview_chart_summary">%1$s frågor under perioden, varav %2$s blockerade. Det mest aktiva intervallet började %3$s med %4$s frågor.</string>
     <string name="overview_others">Övriga</string>
     <string name="overview_row">%1$s, %2$s frågor</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Företag</string>
     <string name="logs_detail_category">Kategori</string>
     <string name="logs_privacy_policy">Integritetspolicy</string>
-    <string name="logs_detail_title">Frågedetaljer</string>
-    <string name="logs_add_allowlist">Lägg till i tillåtelselistan</string>
-    <string name="logs_add_denylist">Lägg till i blockeringslistan</string>
-    <string name="logs_status_named">Status: %1$s</string>
     <string name="section_setup">Konfiguration</string>
     <string name="section_setup_body">Slutpunkter, länkad IP och privat DNS.</string>
     <string name="section_security">Säkerhet</string>
@@ -330,7 +316,6 @@
     <string name="parental_recreation">Fritid</string>
     <string name="parental_recreation_body">Poster som markerats för det tillåts under de här timmarna.</string>
     <string name="parental_recreation_zone">Tiderna anges i %1$s.</string>
-    <string name="parental_recreation_none">Inte inställt</string>
     <string name="parental_recreation_window">%1$s till %2$s</string>
     <string name="parental_recreation_unreadable">Vissa dagar har ställts in någon annanstans med tider som appen inte kan visa. Om du sparar en dag ersätts de.</string>
     <string name="parental_start">Start</string>
@@ -553,15 +538,11 @@
     <string name="overview_per_day">Dagligt snitt</string>
     <string name="overview_per_hour">Snitt per timme</string>
     <string name="overview_peak">Mest trafik</string>
-    <string name="overview_top_reason">Vanligaste blockeringsorsak</string>
     <string name="overview_ip_versions">IP-versioner</string>
     <string name="overview_map_fewer">Färre</string>
     <string name="overview_map_more">Fler</string>
-    <string name="hub_protection">Skydd</string>
-    <string name="hub_general">Allmänt</string>
     <string name="settings_clear_data">Rensa frågedata</string>
     <string name="settings_clear_data_body">Raderar frågorna som profilen har loggat.</string>
-    <string name="settings_clear_data_action">Rensa</string>
     <string name="settings_data_cleared">Frågedata rensad.</string>
     <string name="alerts">Aviseringar</string>
     <string name="alerts_summary">Sammanfattning</string>
@@ -696,7 +677,6 @@
     </plurals>
     <string name="logs_no_match">Inga matchande förfrågningar</string>
     <string name="logs_clear_filters">Rensa filter</string>
-    <string name="logs_raw_off">Sluta visa råa förfrågningar</string>
     <string name="logs_saved_applied">Sparat filter %1$s används</string>
     <string name="lists_empty_denylist">Din blockeringslista är tom</string>
     <string name="lists_empty_denylist_body">Lägg till en domän ovan för att alltid blockera den, inklusive underdomäner.</string>
@@ -721,7 +701,7 @@
     <string name="lists_add_to_allowlist">Lägg till i tillåtlistan</string>
     <string name="lists_domain">Domän</string>
     <string name="lists_domains">Domäner</string>
-    <string name="lists_domain_hint">Gäller alla underdomäner, till exempel example.com</string>
+    <string name="lists_domain_hint">Gäller även underdomäner: example.com omfattar mail.example.com</string>
     <string name="lists_paste_multiple">Klistra in flera</string>
     <string name="lists_paste_hint">En domän per rad, eller åtskilda med kommatecken eller mellanslag</string>
     <string name="section_profile_settings">Profilinställningar</string>

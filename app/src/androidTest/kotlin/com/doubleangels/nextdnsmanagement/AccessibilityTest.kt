@@ -1,9 +1,9 @@
 package com.doubleangels.nextdnsmanagement
 
-import androidx.compose.ui.test.isSelected
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -90,20 +90,27 @@ class AccessibilityTest {
         waitForText(str(R.string.overview_queries_over_time))
         check()
         open(R.string.tab_logs, str(R.string.tab_logs))
-        open(R.string.tab_filtering, str(R.string.lists_denylist))
-        // The test API is unreachable, so wait for the tab to be selected rather than for its content.
-        rule.onNode(hasText(str(R.string.privacy_blocklists), substring = true) and hasClickAction()).performClick()
-        rule.waitUntil(TIMEOUT) {
-            rule.onAllNodes(hasText(str(R.string.privacy_blocklists), substring = true) and isSelected()).fetchSemanticsNodes().isNotEmpty()
-        }
-        check()
-        open(R.string.tab_profile, str(R.string.section_setup))
-        for (section in listOf(R.string.section_setup, R.string.section_security, R.string.section_privacy, R.string.section_parental, R.string.section_settings)) {
-            open(section, str(section))
+        open(R.string.tab_protection, str(R.string.hub_filters))
+        val hub = listOf(R.string.section_security, R.string.section_privacy, R.string.privacy_blocklists, R.string.section_parental, R.string.lists_denylist, R.string.lists_allowlist)
+        for (section in hub) {
+            val node = rule.onNode(hasText(str(section)) and hasClickAction())
+            runCatching { node.performScrollTo() }
+            node.performClick()
+            rule.waitUntil(TIMEOUT) { rule.onAllNodes(hasText(str(R.string.hub_filters))).fetchSemanticsNodes().isEmpty() }
+            check()
             scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            waitForText(str(R.string.section_settings_body))
+            waitForText(str(R.string.hub_filters))
         }
-        open(R.string.nav_app_settings, str(R.string.diagnostics))
+        open(R.string.tab_settings, str(R.string.diagnostics))
+        for (section in listOf(R.string.section_setup, R.string.section_profile_settings)) {
+            val node = rule.onNode(hasText(str(section)) and hasClickAction())
+            runCatching { node.performScrollTo() }
+            node.performClick()
+            rule.waitUntil(TIMEOUT) { rule.onAllNodes(hasText(str(R.string.diagnostics))).fetchSemanticsNodes().isEmpty() }
+            check()
+            scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitForText(str(R.string.diagnostics))
+        }
         open(R.string.accounts_manage, str(R.string.accounts_add))
     }
 

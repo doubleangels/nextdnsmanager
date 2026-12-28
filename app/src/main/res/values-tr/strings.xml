@@ -19,11 +19,7 @@
     <string name="save">Kaydet</string>
     <string name="switch_profile">Profil değiştir</string>
     <string name="no_profiles">Bu NextDNS hesabında henüz profil yok. my.nextdns.io adresinde bir profil oluşturup yeniden deneyin.</string>
-    <string name="tab_overview">Genel bakış</string>
     <string name="tab_logs">Günlükler</string>
-    <string name="tab_lists">Listeler</string>
-    <string name="tab_filtering">Filtreleme</string>
-    <string name="tab_profile">Profil</string>
     <string name="onboarding_title">NextDNS hesabınızı bağlayın</string>
     <string name="onboarding_body">İstatistikleri, sorgu günlüklerini ve ayarları doğrudan uygulamada görmek için NextDNS API anahtarınızı yapıştırın.</string>
     <string name="onboarding_find_key">API anahtarınızı bulun</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Cihazlar</string>
     <string name="overview_unidentified_device">Tanımlanmamış cihazlar</string>
     <string name="overview_protocols">Protokoller</string>
-    <string name="overview_health">Bağlantı durumu</string>
     <string name="overview_dnssec">DNSSEC ile doğrulandı</string>
     <string name="overview_query_types">Sorgu türleri</string>
     <string name="overview_countries">Hedef ülkeler</string>
     <string name="overview_companies">Büyük teknoloji şirketleri</string>
-    <string name="overview_companies_subtitle">Google, Apple, Meta, Amazon ve Microsoft\'a giden sorgular.</string>
     <string name="overview_no_data">Bu dönem için veri yok.</string>
     <string name="logs_search">Alan adı ara</string>
-    <string name="logs_clear_search">Aramayı temizle</string>
     <string name="logs_filter_all">Tümü</string>
     <string name="logs_live">Canlı</string>
     <string name="logs_empty">Henüz Sorgu Yok</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">İzin listesi</string>
     <string name="lists_denylist_help">Buradaki alan adları, alt alan adlarıyla birlikte her zaman engellenir.</string>
     <string name="lists_allowlist_help">Buradaki alan adları, alt alan adlarıyla birlikte hiçbir zaman engellenmez.</string>
-    <string name="lists_add_or_search">Alan adı ekleyin veya arayın</string>
     <string name="lists_search">Alan adı ara</string>
     <string name="lists_add">Ekle</string>
     <string name="lists_no_match">Eşleşen alan adı yok.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Yanıt (IP adresi veya alan adı)</string>
     <string name="settings_security_privacy">Güvenlik ve gizlilik</string>
     <string name="settings_about">Hakkında</string>
-    <string name="nav_app_settings">Uygulama ayarları</string>
     <string name="placeholder_title">Yeniden yapılıyor</string>
     <string name="placeholder_body">Bu ekran, yeni uygulamanın sonraki bir güncellemesinde geri gelecek.</string>
     <string name="offline">Çevrimdışısınız.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Mobil ağ</string>
     <string name="overview_tap_reason">Neyi engellediğini görmek için bir nedene dokunun.</string>
     <string name="overview_reason_blocked">Bu nedenle engellenen alan adları.</string>
-    <string name="overview_blocked_share">Tüm sorguların %1$s kadarı</string>
     <string name="overview_chart_summary">Bu dönemde %1$s sorgu, bunların %2$s tanesi engellendi. En yoğun aralık %3$s başladı ve %4$s sorgu içerdi.</string>
     <string name="overview_others">Diğer</string>
     <string name="overview_row">%1$s, %2$s sorgu</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Şirket</string>
     <string name="logs_detail_category">Kategori</string>
     <string name="logs_privacy_policy">Gizlilik politikası</string>
-    <string name="logs_detail_title">Sorgu ayrıntıları</string>
-    <string name="logs_add_allowlist">İzin listesine ekle</string>
-    <string name="logs_add_denylist">Engelleme listesine ekle</string>
-    <string name="logs_status_named">Durum: %1$s</string>
     <string name="section_setup">Kurulum</string>
     <string name="section_setup_body">Uç noktalar, bağlı IP ve Özel DNS.</string>
     <string name="section_security">Güvenlik</string>
@@ -330,7 +316,6 @@
     <string name="parental_recreation">Serbest zaman</string>
     <string name="parental_recreation_body">Bunun için işaretlenen öğelere bu saatlerde izin verilir.</string>
     <string name="parental_recreation_zone">Saatler şu saat diliminde: %1$s.</string>
-    <string name="parental_recreation_none">Ayarlanmadı</string>
     <string name="parental_recreation_window">%1$s–%2$s</string>
     <string name="parental_recreation_unreadable">Bazı günler başka bir yerde, bu uygulamanın gösteremediği saatlerle ayarlanmış. Herhangi bir günü kaydetmek bunların yerini alır.</string>
     <string name="parental_start">Başlangıç</string>
@@ -553,15 +538,11 @@
     <string name="overview_per_day">Günlük ortalama</string>
     <string name="overview_per_hour">Saatlik ortalama</string>
     <string name="overview_peak">En yoğun zaman</string>
-    <string name="overview_top_reason">En sık engelleme nedeni</string>
     <string name="overview_ip_versions">IP sürümleri</string>
     <string name="overview_map_fewer">Daha az</string>
     <string name="overview_map_more">Daha çok</string>
-    <string name="hub_protection">Koruma</string>
-    <string name="hub_general">Genel</string>
     <string name="settings_clear_data">Sorgu verilerini temizle</string>
     <string name="settings_clear_data_body">Bu profilin kaydettiği sorguları siler.</string>
-    <string name="settings_clear_data_action">Temizle</string>
     <string name="settings_data_cleared">Sorgu verileri temizlendi.</string>
     <string name="alerts">Uyarılar</string>
     <string name="alerts_summary">Özet</string>
@@ -696,7 +677,6 @@
     </plurals>
     <string name="logs_no_match">Eşleşen Sorgu Yok</string>
     <string name="logs_clear_filters">Filtreleri Temizle</string>
-    <string name="logs_raw_off">Ham sorguları göstermeyi durdur</string>
     <string name="logs_saved_applied">Kayıtlı filtre %1$s uygulandı</string>
     <string name="lists_empty_denylist">Engelleme Listeniz Boş</string>
     <string name="lists_empty_denylist_body">Bir alan adını alt alan adlarıyla birlikte her zaman engellemek için yukarıdan ekleyin.</string>
@@ -721,7 +701,7 @@
     <string name="lists_add_to_allowlist">İzin Listesine Ekle</string>
     <string name="lists_domain">Alan adı</string>
     <string name="lists_domains">Alan adları</string>
-    <string name="lists_domain_hint">Tüm alt alan adlarını kapsar, örneğin example.com</string>
+    <string name="lists_domain_hint">Alt alan adlarını da kapsar: example.com, mail.example.com\'u içerir</string>
     <string name="lists_paste_multiple">Birden fazla yapıştır</string>
     <string name="lists_paste_hint">Her satıra bir alan adı ya da virgül veya boşlukla ayrılmış</string>
     <string name="section_profile_settings">Profil Ayarları</string>

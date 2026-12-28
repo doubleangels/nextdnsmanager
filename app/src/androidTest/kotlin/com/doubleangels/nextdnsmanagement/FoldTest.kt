@@ -91,7 +91,7 @@ class FoldTest {
         var size by mutableStateOf(folded)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
-                // Security, opened from the Profile tab of Filtering.
+                // Security, opened from the Protection hub.
                 AppTheme {
                     MainShell(
                         state,

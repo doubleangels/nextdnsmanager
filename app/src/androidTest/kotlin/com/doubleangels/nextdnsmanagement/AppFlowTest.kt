@@ -109,7 +109,7 @@ class AppFlowTest {
     }
 
     private fun openManageAccounts() {
-        click(str(R.string.nav_app_settings))
+        click(str(R.string.tab_settings))
         click(str(R.string.accounts_manage))
         waitForText(str(R.string.accounts_add))
     }
@@ -168,7 +168,7 @@ class AppFlowTest {
         rule.onNode(hasText(str(R.string.tab_logs)) and hasClickAction()).assertIsSelected()
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
-        rule.onNode(hasText(str(R.string.tab_overview)) and hasClickAction()).assertIsSelected()
+        rule.onNode(hasText(str(R.string.tab_dashboard)) and hasClickAction()).assertIsSelected()
     }
 
     @Test
@@ -209,9 +209,8 @@ class AppFlowTest {
         // The test API is unreachable, so the first page fails as offline with a retry.
         waitForText(str(R.string.error_offline))
         assertTrue(rule.onAllNodesWithText(str(R.string.retry)).fetchSemanticsNodes().isNotEmpty())
-        click(str(R.string.logs_status_named, str(R.string.logs_filter_all)))
         click(str(R.string.status_blocked))
-        waitForText(str(R.string.logs_status_named, str(R.string.status_blocked)))
+        rule.onNode(hasText(str(R.string.status_blocked)) and hasClickAction()).assertIsSelected()
         click(str(R.string.retry))
         waitForText(str(R.string.error_offline))
         rule.onNodeWithContentDescription(str(R.string.logs_more_options)).performClick()
@@ -220,26 +219,27 @@ class AppFlowTest {
     }
 
     @Test
-    fun listsFailOfflineAndTheProfileHubOpensSections() {
+    fun theProtectionHubAndSettingsOpenTheirSections() {
         launch()
         signIn()
-        click(str(R.string.tab_filtering))
-        // Both lists fail as offline, so adding is not possible yet.
-        waitForText(str(R.string.error_offline))
-        // The profile's settings are the last tab of Filtering.
-        click(str(R.string.tab_profile))
+        click(str(R.string.tab_protection))
         click(str(R.string.section_security))
-        rule.onNode(hasText(str(R.string.tab_filtering)) and hasClickAction()).assertIsSelected()
+        rule.onNode(hasText(str(R.string.tab_protection)) and hasClickAction()).assertIsSelected()
         scenario?.recreate()
         waitForText(str(R.string.section_security))
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        waitForText(str(R.string.section_privacy_body))
-        // Setup fails offline like the others, with a retry.
+        waitForText(str(R.string.hub_lists))
+        // The lists fail as offline, so adding is not possible yet.
+        click(str(R.string.lists_denylist))
+        waitForText(str(R.string.error_offline))
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        // Setup and the profile's settings sit under Settings, and fail offline like the others.
+        click(str(R.string.tab_settings))
         click(str(R.string.section_setup))
         waitForText(str(R.string.error_offline))
         waitForText(str(R.string.retry))
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        click(str(R.string.section_settings))
+        click(str(R.string.section_profile_settings))
         waitForText(str(R.string.error_offline))
     }
 
@@ -271,7 +271,7 @@ class AppFlowTest {
         click(str(R.string.remove))
         waitForNoText("Work")
         // One account left: no account switcher in the top bar.
-        click(str(R.string.tab_overview))
+        click(str(R.string.tab_dashboard))
         rule.waitForIdle()
         assertTrue(rule.onAllNodesWithContentDescription(str(R.string.accounts_switch)).fetchSemanticsNodes().isEmpty())
     }
@@ -300,7 +300,7 @@ class AppFlowTest {
     fun signOutAndWipeReturnsToSignIn() {
         launch()
         signIn()
-        click(str(R.string.nav_app_settings))
+        click(str(R.string.tab_settings))
         click(str(R.string.sign_out_wipe))
         // The dialog's confirm button is the last clickable "Sign out and wipe".
         rule.onAllNodes(hasText(str(R.string.sign_out_wipe)) and hasClickAction()).let { nodes ->

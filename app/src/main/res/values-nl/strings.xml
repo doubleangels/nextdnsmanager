@@ -19,11 +19,7 @@
     <string name="save">Opslaan</string>
     <string name="switch_profile">Ander profiel</string>
     <string name="no_profiles">Dit NextDNS-account heeft nog geen profielen. Maak er een aan op my.nextdns.io en probeer het opnieuw.</string>
-    <string name="tab_overview">Overzicht</string>
     <string name="tab_logs">Logboeken</string>
-    <string name="tab_lists">Lijsten</string>
-    <string name="tab_filtering">Filteren</string>
-    <string name="tab_profile">Profiel</string>
     <string name="onboarding_title">Koppel je NextDNS-account</string>
     <string name="onboarding_body">Plak je NextDNS-API-sleutel om je statistieken, querylogboeken en instellingen direct in de app te zien.</string>
     <string name="onboarding_find_key">Je API-sleutel vinden</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Apparaten</string>
     <string name="overview_unidentified_device">Niet-herkende apparaten</string>
     <string name="overview_protocols">Protocollen</string>
-    <string name="overview_health">Verbindingsstatus</string>
     <string name="overview_dnssec">Gevalideerd met DNSSEC</string>
     <string name="overview_query_types">Querytypen</string>
     <string name="overview_countries">Bestemmingslanden</string>
     <string name="overview_companies">Big Tech</string>
-    <string name="overview_companies_subtitle">Queries naar Google, Apple, Meta, Amazon en Microsoft.</string>
     <string name="overview_no_data">Geen gegevens voor deze periode.</string>
     <string name="logs_search">Domeinen zoeken</string>
-    <string name="logs_clear_search">Zoekopdracht wissen</string>
     <string name="logs_filter_all">Alle</string>
     <string name="logs_live">Live</string>
     <string name="logs_empty">Nog geen verzoeken</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Toestaanlijst</string>
     <string name="lists_denylist_help">Deze domeinen worden altijd geblokkeerd, inclusief hun subdomeinen.</string>
     <string name="lists_allowlist_help">Deze domeinen worden nooit geblokkeerd, inclusief hun subdomeinen.</string>
-    <string name="lists_add_or_search">Domein toevoegen of zoeken</string>
     <string name="lists_search">Domeinen zoeken</string>
     <string name="lists_add">Toevoegen</string>
     <string name="lists_no_match">Geen domeinen gevonden.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Antwoord (IP-adres of domein)</string>
     <string name="settings_security_privacy">Beveiliging en privacy</string>
     <string name="settings_about">Over</string>
-    <string name="nav_app_settings">App-instellingen</string>
     <string name="placeholder_title">Wordt opnieuw gebouwd</string>
     <string name="placeholder_body">Dit scherm komt terug in een latere update van de nieuwe app.</string>
     <string name="offline">Je bent offline.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Mobiel netwerk</string>
     <string name="overview_tap_reason">Tik op een reden om te zien wat die heeft geblokkeerd.</string>
     <string name="overview_reason_blocked">Domeinen geblokkeerd om deze reden.</string>
-    <string name="overview_blocked_share">%1$s van alle queries</string>
     <string name="overview_chart_summary">%1$s queries in deze periode, waarvan %2$s geblokkeerd. Het drukste interval begon %3$s met %4$s queries.</string>
     <string name="overview_others">Overig</string>
     <string name="overview_row">%1$s, %2$s queries</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Bedrijf</string>
     <string name="logs_detail_category">Categorie</string>
     <string name="logs_privacy_policy">Privacybeleid</string>
-    <string name="logs_detail_title">Querydetails</string>
-    <string name="logs_add_allowlist">Toevoegen aan toestaanlijst</string>
-    <string name="logs_add_denylist">Toevoegen aan blokkeerlijst</string>
-    <string name="logs_status_named">Status: %1$s</string>
     <string name="section_setup">Instellen</string>
     <string name="section_setup_body">Endpoints, gekoppeld IP en privé-DNS.</string>
     <string name="section_security">Beveiliging</string>
@@ -330,7 +316,6 @@
     <string name="parental_recreation">Vrije tijd</string>
     <string name="parental_recreation_body">Items die hiervoor zijn gemarkeerd, zijn tijdens deze uren toegestaan.</string>
     <string name="parental_recreation_zone">Tijden in %1$s.</string>
-    <string name="parental_recreation_none">Niet ingesteld</string>
     <string name="parental_recreation_window">%1$s tot %2$s</string>
     <string name="parental_recreation_unreadable">Sommige dagen zijn elders ingesteld met tijden die deze app niet kan tonen. Als je een dag opslaat, worden ze vervangen.</string>
     <string name="parental_start">Begin</string>
@@ -553,15 +538,11 @@
     <string name="overview_per_day">Daggemiddelde</string>
     <string name="overview_per_hour">Uurgemiddelde</string>
     <string name="overview_peak">Drukste moment</string>
-    <string name="overview_top_reason">Belangrijkste blokkeerreden</string>
     <string name="overview_ip_versions">IP-versies</string>
     <string name="overview_map_fewer">Minder</string>
     <string name="overview_map_more">Meer</string>
-    <string name="hub_protection">Bescherming</string>
-    <string name="hub_general">Algemeen</string>
     <string name="settings_clear_data">Querygegevens wissen</string>
     <string name="settings_clear_data_body">Verwijdert de gelogde query\'s van dit profiel.</string>
-    <string name="settings_clear_data_action">Wissen</string>
     <string name="settings_data_cleared">Querygegevens gewist.</string>
     <string name="alerts">Meldingen</string>
     <string name="alerts_summary">Samenvatting</string>
@@ -696,7 +677,6 @@
     </plurals>
     <string name="logs_no_match">Geen overeenkomende verzoeken</string>
     <string name="logs_clear_filters">Filters wissen</string>
-    <string name="logs_raw_off">Ruwe verzoeken niet meer tonen</string>
     <string name="logs_saved_applied">Opgeslagen filter %1$s toegepast</string>
     <string name="lists_empty_denylist">Je blokkeerlijst is leeg</string>
     <string name="lists_empty_denylist_body">Voeg hierboven een domein toe om het altijd te blokkeren, inclusief subdomeinen.</string>
@@ -721,7 +701,7 @@
     <string name="lists_add_to_allowlist">Toevoegen aan toestaanlijst</string>
     <string name="lists_domain">Domein</string>
     <string name="lists_domains">Domeinen</string>
-    <string name="lists_domain_hint">Geldt voor alle subdomeinen, bijvoorbeeld example.com</string>
+    <string name="lists_domain_hint">Geldt ook voor subdomeinen: example.com omvat mail.example.com</string>
     <string name="lists_paste_multiple">Meerdere plakken</string>
     <string name="lists_paste_hint">Eén domein per regel, of gescheiden door komma\'s of spaties</string>
     <string name="section_profile_settings">Profielinstellingen</string>

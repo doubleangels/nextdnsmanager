@@ -19,11 +19,7 @@
     <string name="save">保存</string>
     <string name="switch_profile">プロファイルを切り替え</string>
     <string name="no_profiles">このNextDNSアカウントにはまだプロファイルがありません。my.nextdns.ioでプロファイルを作成してから、もう一度お試しください。</string>
-    <string name="tab_overview">概要</string>
     <string name="tab_logs">ログ</string>
-    <string name="tab_lists">リスト</string>
-    <string name="tab_filtering">フィルタリング</string>
-    <string name="tab_profile">プロファイル</string>
     <string name="onboarding_title">NextDNSアカウントを接続</string>
     <string name="onboarding_body">NextDNSのAPIキーを貼り付けると、統計、クエリログ、設定をアプリ内で直接確認できます。</string>
     <string name="onboarding_find_key">APIキーの確認方法</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">デバイス</string>
     <string name="overview_unidentified_device">識別されていないデバイス</string>
     <string name="overview_protocols">プロトコル</string>
-    <string name="overview_health">接続の状態</string>
     <string name="overview_dnssec">DNSSECで検証済み</string>
     <string name="overview_query_types">クエリの種類</string>
     <string name="overview_countries">接続先の国</string>
     <string name="overview_companies">ビッグテック</string>
-    <string name="overview_companies_subtitle">Google、Apple、Meta、Amazon、Microsoftへのクエリ。</string>
     <string name="overview_no_data">この期間のデータはありません。</string>
     <string name="logs_search">ドメインを検索</string>
-    <string name="logs_clear_search">検索をクリア</string>
     <string name="logs_filter_all">すべて</string>
     <string name="logs_live">ライブ</string>
     <string name="logs_empty">まだクエリはありません</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">許可リスト</string>
     <string name="lists_denylist_help">ここにあるドメインは、サブドメインも含めて常にブロックされます。</string>
     <string name="lists_allowlist_help">ここにあるドメインは、サブドメインも含めてブロックされることはありません。</string>
-    <string name="lists_add_or_search">ドメインを追加または検索</string>
     <string name="lists_search">ドメインを検索</string>
     <string name="lists_add">追加</string>
     <string name="lists_no_match">一致するドメインはありません。</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">応答（IPアドレスまたはドメイン）</string>
     <string name="settings_security_privacy">セキュリティとプライバシー</string>
     <string name="settings_about">このアプリについて</string>
-    <string name="nav_app_settings">アプリの設定</string>
     <string name="placeholder_title">再構築中</string>
     <string name="placeholder_body">この画面は、新しいアプリの今後のアップデートで復活します。</string>
     <string name="offline">オフラインです。</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">モバイルネットワーク</string>
     <string name="overview_tap_reason">理由をタップすると、ブロックされたものを確認できます。</string>
     <string name="overview_reason_blocked">この理由でブロックされたドメイン。</string>
-    <string name="overview_blocked_share">全クエリの%1$s</string>
     <string name="overview_chart_summary">この期間のクエリは%1$s件で、そのうち%2$s件がブロックされました。最も多かった区間は%3$sに始まり、クエリは%4$s件でした。</string>
     <string name="overview_others">その他</string>
     <string name="overview_row">%1$s、%2$s件のクエリ</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">会社</string>
     <string name="logs_detail_category">カテゴリ</string>
     <string name="logs_privacy_policy">プライバシーポリシー</string>
-    <string name="logs_detail_title">クエリの詳細</string>
-    <string name="logs_add_allowlist">許可リストに追加</string>
-    <string name="logs_add_denylist">拒否リストに追加</string>
-    <string name="logs_status_named">ステータス: %1$s</string>
     <string name="section_setup">セットアップ</string>
     <string name="section_setup_body">エンドポイント、リンクされたIP、プライベートDNS。</string>
     <string name="section_security">セキュリティ</string>
@@ -328,7 +314,6 @@
     <string name="parental_recreation">自由時間</string>
     <string name="parental_recreation_body">自由時間用に指定した項目は、この時間帯に許可されます。</string>
     <string name="parental_recreation_zone">時刻は%1$sです。</string>
-    <string name="parental_recreation_none">未設定</string>
     <string name="parental_recreation_window">%1$s〜%2$s</string>
     <string name="parental_recreation_unreadable">一部の曜日は、このアプリでは表示できない時刻で他の場所から設定されています。いずれかの曜日を保存すると、それらは置き換えられます。</string>
     <string name="parental_start">開始</string>
@@ -550,15 +535,11 @@
     <string name="overview_per_day">1 日の平均</string>
     <string name="overview_per_hour">1 時間の平均</string>
     <string name="overview_peak">ピーク時間</string>
-    <string name="overview_top_reason">主なブロック理由</string>
     <string name="overview_ip_versions">IP バージョン</string>
     <string name="overview_map_fewer">少ない</string>
     <string name="overview_map_more">多い</string>
-    <string name="hub_protection">保護</string>
-    <string name="hub_general">一般</string>
     <string name="settings_clear_data">クエリデータを消去</string>
     <string name="settings_clear_data_body">このプロファイルで記録されたクエリを削除します。</string>
-    <string name="settings_clear_data_action">消去</string>
     <string name="settings_data_cleared">クエリデータを消去しました。</string>
     <string name="alerts">アラート</string>
     <string name="alerts_summary">サマリー</string>
@@ -684,7 +665,6 @@
     </plurals>
     <string name="logs_no_match">一致するクエリはありません</string>
     <string name="logs_clear_filters">フィルタをクリア</string>
-    <string name="logs_raw_off">生のクエリを表示しない</string>
     <string name="logs_saved_applied">保存したフィルタ「%1$s」を適用中</string>
     <string name="lists_empty_denylist">拒否リストは空です</string>
     <string name="lists_empty_denylist_body">上でドメインを追加すると、サブドメインも含めて常にブロックされます。</string>
@@ -709,7 +689,7 @@
     <string name="lists_add_to_allowlist">許可リストに追加</string>
     <string name="lists_domain">ドメイン</string>
     <string name="lists_domains">ドメイン</string>
-    <string name="lists_domain_hint">すべてのサブドメインが対象です（例: example.com）</string>
+    <string name="lists_domain_hint">サブドメインも対象です。example.com には mail.example.com も含まれます</string>
     <string name="lists_paste_multiple">まとめて貼り付け</string>
     <string name="lists_paste_hint">1 行に 1 ドメイン、またはカンマかスペースで区切ります</string>
     <string name="section_profile_settings">プロファイルの設定</string>

@@ -19,11 +19,7 @@
     <string name="save">Speichern</string>
     <string name="switch_profile">Profil wechseln</string>
     <string name="no_profiles">Dieses NextDNS-Konto hat noch keine Profile. Erstellen Sie eines auf my.nextdns.io und versuchen Sie es dann erneut.</string>
-    <string name="tab_overview">Übersicht</string>
     <string name="tab_logs">Protokolle</string>
-    <string name="tab_lists">Listen</string>
-    <string name="tab_filtering">Filter</string>
-    <string name="tab_profile">Profil</string>
     <string name="onboarding_title">NextDNS-Konto verbinden</string>
     <string name="onboarding_body">Fügen Sie Ihren NextDNS-API-Schlüssel ein, um Statistiken, Anfrageprotokolle und Einstellungen direkt in der App zu sehen.</string>
     <string name="onboarding_find_key">API-Schlüssel finden</string>
@@ -48,15 +44,12 @@
     <string name="overview_devices">Geräte</string>
     <string name="overview_unidentified_device">Nicht erkannte Geräte</string>
     <string name="overview_protocols">Protokolle</string>
-    <string name="overview_health">Verbindungsqualität</string>
     <string name="overview_dnssec">DNSSEC-validiert</string>
     <string name="overview_query_types">Anfragetypen</string>
     <string name="overview_countries">Zielländer</string>
     <string name="overview_companies">Big Tech</string>
-    <string name="overview_companies_subtitle">Anfragen an Google, Apple, Meta, Amazon und Microsoft.</string>
     <string name="overview_no_data">Keine Daten für diesen Zeitraum.</string>
     <string name="logs_search">Domains suchen</string>
-    <string name="logs_clear_search">Suche löschen</string>
     <string name="logs_filter_all">Alle</string>
     <string name="logs_live">Live</string>
     <string name="logs_empty">Noch keine Anfragen</string>
@@ -75,7 +68,6 @@
     <string name="lists_allowlist">Zulassungsliste</string>
     <string name="lists_denylist_help">Diese Domains werden immer blockiert, samt ihrer Subdomains.</string>
     <string name="lists_allowlist_help">Diese Domains werden nie blockiert, samt ihrer Subdomains.</string>
-    <string name="lists_add_or_search">Domain hinzufügen oder suchen</string>
     <string name="lists_search">Domains suchen</string>
     <string name="lists_add">Hinzufügen</string>
     <string name="lists_no_match">Keine passenden Domains.</string>
@@ -97,7 +89,6 @@
     <string name="profile_rewrite_answer">Antwort (IP-Adresse oder Domain)</string>
     <string name="settings_security_privacy">Sicherheit und Datenschutz</string>
     <string name="settings_about">Über</string>
-    <string name="nav_app_settings">App-Einstellungen</string>
     <string name="placeholder_title">Wird neu gebaut</string>
     <string name="placeholder_body">Dieser Bildschirm kommt in einem späteren Update der neuen App zurück.</string>
     <string name="offline">Sie sind offline.</string>
@@ -179,7 +170,6 @@
     <string name="overview_cellular">Mobilfunk</string>
     <string name="overview_tap_reason">Tippen Sie auf einen Grund, um zu sehen, was er blockiert hat.</string>
     <string name="overview_reason_blocked">Durch diesen Grund blockierte Domains.</string>
-    <string name="overview_blocked_share">%1$s aller Anfragen</string>
     <string name="overview_chart_summary">%1$s Anfragen in diesem Zeitraum, davon %2$s blockiert. Das aktivste Intervall begann %3$s mit %4$s Anfragen.</string>
     <string name="overview_others">Andere</string>
     <string name="overview_row">%1$s, %2$s Anfragen</string>
@@ -207,10 +197,6 @@
     <string name="logs_detail_company">Unternehmen</string>
     <string name="logs_detail_category">Kategorie</string>
     <string name="logs_privacy_policy">Datenschutzerklärung</string>
-    <string name="logs_detail_title">Anfragedetails</string>
-    <string name="logs_add_allowlist">Zur Zulassungsliste hinzufügen</string>
-    <string name="logs_add_denylist">Zur Sperrliste hinzufügen</string>
-    <string name="logs_status_named">Status: %1$s</string>
     <string name="section_setup">Einrichtung</string>
     <string name="section_setup_body">Endpunkte, verknüpfte IP und privates DNS.</string>
     <string name="section_security">Sicherheit</string>
@@ -330,7 +316,6 @@
     <string name="parental_recreation">Freizeit</string>
     <string name="parental_recreation_body">Dafür markierte Einträge sind in diesen Stunden erlaubt.</string>
     <string name="parental_recreation_zone">Zeiten in %1$s.</string>
-    <string name="parental_recreation_none">Nicht festgelegt</string>
     <string name="parental_recreation_window">%1$s bis %2$s</string>
     <string name="parental_recreation_unreadable">Einige Tage wurden anderswo mit Zeiten festgelegt, die diese App nicht anzeigen kann. Wenn Sie einen Tag speichern, werden sie ersetzt.</string>
     <string name="parental_start">Beginn</string>
@@ -553,15 +538,11 @@
     <string name="overview_per_day">Tagesdurchschnitt</string>
     <string name="overview_per_hour">Stundendurchschnitt</string>
     <string name="overview_peak">Spitzenzeit</string>
-    <string name="overview_top_reason">Häufigster Sperrgrund</string>
     <string name="overview_ip_versions">IP-Versionen</string>
     <string name="overview_map_fewer">Weniger</string>
     <string name="overview_map_more">Mehr</string>
-    <string name="hub_protection">Schutz</string>
-    <string name="hub_general">Allgemein</string>
     <string name="settings_clear_data">Anfragedaten löschen</string>
     <string name="settings_clear_data_body">Löscht die protokollierten Anfragen dieses Profils.</string>
-    <string name="settings_clear_data_action">Löschen</string>
     <string name="settings_data_cleared">Anfragedaten gelöscht.</string>
     <string name="alerts">Warnungen</string>
     <string name="alerts_summary">Zusammenfassung</string>
@@ -696,7 +677,6 @@
     </plurals>
     <string name="logs_no_match">Keine passenden Anfragen</string>
     <string name="logs_clear_filters">Filter löschen</string>
-    <string name="logs_raw_off">Rohe Anfragen nicht mehr zeigen</string>
     <string name="logs_saved_applied">Gespeicherter Filter %1$s aktiv</string>
     <string name="lists_empty_denylist">Deine Sperrliste ist leer</string>
     <string name="lists_empty_denylist_body">Füge oben eine Domain hinzu, um sie samt Subdomains immer zu blockieren.</string>
@@ -721,7 +701,7 @@
     <string name="lists_add_to_allowlist">Zur Zulassungsliste hinzufügen</string>
     <string name="lists_domain">Domain</string>
     <string name="lists_domains">Domains</string>
-    <string name="lists_domain_hint">Gilt für alle Subdomains, zum Beispiel example.com</string>
+    <string name="lists_domain_hint">Gilt auch für Subdomains: example.com umfasst mail.example.com</string>
     <string name="lists_paste_multiple">Mehrere einfügen</string>
     <string name="lists_paste_hint">Eine Domain pro Zeile oder durch Kommas oder Leerzeichen getrennt</string>
     <string name="section_profile_settings">Profileinstellungen</string>
