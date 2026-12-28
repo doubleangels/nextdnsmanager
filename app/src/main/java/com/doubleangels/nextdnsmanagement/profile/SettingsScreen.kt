@@ -1,5 +1,11 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.annotation.StringRes
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -381,6 +387,7 @@ fun SettingsScreen(
             RewritesGroup(data.rewrites, canEdit, actions)
             data.members?.let { MembersGroup(it, actions) }
             ProfileGroup(profile, canEdit, ops, actions, targets)
+            if (canEdit) DangerZone(profile, ops.busy, actions)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -446,33 +453,6 @@ private fun LogsGroup(settings: Settings, canEdit: Boolean, actions: SettingsAct
     ListGroup {
         ToggleRow(stringResource(R.string.profile_logs_enabled), stringResource(R.string.settings_logs_body), logs.enabled, canEdit, Icons.Outlined.History, actions::setLogsEnabled)
         if (logs.enabled) LogsOptions(logs, canEdit, actions)
-        if (canEdit) ClearDataRow(actions)
-    }
-}
-
-/** Deletes the logged queries, behind a confirmation and the device lock. */
-@Composable
-private fun ClearDataRow(actions: SettingsActions) {
-    var confirm by rememberSaveable { mutableStateOf(false) }
-    ListItem(
-        leadingContent = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-        supportingContent = { Text(stringResource(R.string.settings_clear_data_body)) },
-        modifier = Modifier.clickable { confirm = true },
-    ) { Text(stringResource(R.string.settings_clear_data), color = MaterialTheme.colorScheme.error) }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
-            title = { Text(stringResource(R.string.settings_clear_data)) },
-            text = { Text(stringResource(R.string.logs_clear_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirm = false
-                    actions.clearData()
-                }) { Text(stringResource(R.string.settings_clear_data_action), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
-        )
     }
 }
 
@@ -683,7 +663,6 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
     val busy = ops.busy
     val uri = LocalUriHandler.current
     var dialog by rememberSaveable { mutableStateOf<NameDialog?>(null) }
-    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var copying by rememberSaveable { mutableStateOf(false) }
     val owner = profile.role == Role.Owner
     GroupHeading(stringResource(R.string.settings_profile), icon = Icons.Outlined.Badge)
@@ -728,12 +707,7 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
             Icon(Icons.Outlined.Upload, contentDescription = null)
             Text(stringResource(R.string.settings_restore), Modifier.padding(start = 8.dp))
         }
-        if (owner) {
-            OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                Text(stringResource(R.string.settings_delete), Modifier.padding(start = 8.dp), color = MaterialTheme.colorScheme.error)
-            }
-        } else {
+        if (!owner) {
             // Leaving needs a second account to verify (API_VERIFICATION.md), so it stays on the website.
             OutlinedButton(onClick = { uri.openUri("https://my.nextdns.io/${profile.id.value}/settings") }, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
@@ -768,20 +742,92 @@ private fun ProfileGroup(profile: ProfileSummary, canEdit: Boolean, ops: OpsStat
             onDismiss = actions::cancelRestore,
         )
     }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.settings_delete_title)) },
-            text = { Text(stringResource(R.string.settings_delete_body, profile.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    actions.delete()
-                }) { Text(stringResource(R.string.settings_delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-        )
+}
+
+/**
+ * Actions that cannot be undone sit apart, in their own error-tinted card at the end, each
+ * behind a dialog whose button names exactly what it does.
+ */
+@Composable
+private fun DangerZone(profile: ProfileSummary, busy: Boolean, actions: SettingsActions) {
+    var confirm by rememberSaveable { mutableStateOf<Danger?>(null) }
+    val owner = profile.role == Role.Owner
+    GroupHeading(stringResource(R.string.settings_danger_zone), icon = Icons.Outlined.WarningAmber, color = MaterialTheme.colorScheme.error)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            DangerRow(Icons.Outlined.DeleteSweep, stringResource(R.string.settings_clear_data), stringResource(R.string.settings_clear_data_body), stringResource(R.string.settings_clear_logs_action), busy) {
+                confirm = Danger.ClearLogs
+            }
+            if (owner) {
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.12f))
+                DangerRow(Icons.Outlined.Delete, stringResource(R.string.settings_delete_profile), stringResource(R.string.settings_delete_profile_body), stringResource(R.string.settings_delete_profile), busy) {
+                    confirm = Danger.DeleteProfile
+                }
+            }
+        }
     }
+    when (confirm) {
+        Danger.ClearLogs -> DangerDialog(
+            icon = Icons.Outlined.DeleteSweep,
+            title = stringResource(R.string.settings_clear_data),
+            body = stringResource(R.string.logs_clear_confirm),
+            action = stringResource(R.string.settings_clear_logs_action),
+            onConfirm = { confirm = null; actions.clearData() },
+            onDismiss = { confirm = null },
+        )
+        Danger.DeleteProfile -> DangerDialog(
+            icon = Icons.Outlined.Delete,
+            title = stringResource(R.string.settings_delete_title),
+            body = stringResource(R.string.settings_delete_body, profile.name),
+            action = stringResource(R.string.settings_delete_profile),
+            onConfirm = { confirm = null; actions.delete() },
+            onDismiss = { confirm = null },
+        )
+        null -> Unit
+    }
+}
+
+private enum class Danger { ClearLogs, DeleteProfile }
+
+@Composable
+private fun DangerRow(icon: ImageVector, title: String, body: String, action: String, busy: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Icon(icon, contentDescription = null)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(body, style = MaterialTheme.typography.bodySmall)
+        }
+        Button(
+            onClick = onClick,
+            enabled = !busy,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+        ) { Text(action) }
+    }
+}
+
+@Composable
+private fun DangerDialog(icon: ImageVector, title: String, body: String, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text(title) },
+        text = { Text(body) },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+            ) { Text(action) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

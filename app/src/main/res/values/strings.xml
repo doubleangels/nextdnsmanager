@@ -829,4 +829,11 @@
         <item quantity="one">%d new query</item>
         <item quantity="other">%d new queries</item>
     </plurals>
+    <string name="parental_day_on">recreation time set</string>
+    <string name="parental_day_off">no recreation time</string>
+    <string name="parental_recreation_empty">No days have recreation time. Tap a day to add one.</string>
+    <string name="settings_danger_zone">Danger Zone</string>
+    <string name="settings_clear_logs_action">Clear Logs</string>
+    <string name="settings_delete_profile">Delete Profile</string>
+    <string name="settings_delete_profile_body">Deletes this profile and its logs for everyone.</string>
 </resources>

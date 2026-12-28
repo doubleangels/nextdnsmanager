@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material.icons.filled.Check
@@ -288,20 +291,48 @@ private fun Schedule(control: ParentalControl, canEdit: Boolean, onEdit: (Weekda
         }
     }
     val locale = LocalConfiguration.current.locales[0]
-    ListGroup {
+    // A pill per day shows the week at a glance. Filled days have a window. Tap one to set it.
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
         Weekday.entries.forEach { day ->
-            val window = schedule.days[day]
-            val text = when {
-                window != null -> stringResource(R.string.parental_recreation_window, timeText(window.start, false), timeText(window.end, true))
-                day in schedule.unreadable -> stringResource(R.string.parental_recreation_elsewhere)
-                else -> stringResource(R.string.parental_recreation_none)
+            val on = schedule.days[day] != null
+            val name = day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+            val state = stringResource(if (on) R.string.parental_day_on else R.string.parental_day_off)
+            Surface(
+                shape = CircleShape,
+                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = { onEdit(day) },
+                enabled = canEdit,
+                modifier = Modifier.size(44.dp).semantics { contentDescription = "$name, $state" },
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.titleSmall)
+                }
             }
-            ListItem(
-                leadingContent = { Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                supportingContent = { Text(text) },
-                modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
-            ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
         }
+    }
+    // Days with a window list their hours below, so the times stay readable.
+    val set = Weekday.entries.filter { schedule.days[it] != null || it in schedule.unreadable }
+    if (set.isNotEmpty()) {
+        ListGroup {
+            set.forEach { day ->
+                val window = schedule.days[day]
+                val text = when {
+                    window != null -> stringResource(R.string.parental_recreation_window, timeText(window.start, false), timeText(window.end, true))
+                    else -> stringResource(R.string.parental_recreation_elsewhere)
+                }
+                ListItem(
+                    leadingContent = { Icon(Icons.Outlined.Event, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    supportingContent = { Text(text) },
+                    modifier = if (canEdit) Modifier.clickable(role = Role.Button) { onEdit(day) } else Modifier,
+                ) { Text(day.dayOfWeek.getDisplayName(TextStyle.FULL, locale)) }
+            }
+        }
+    } else {
+        Explanation(stringResource(R.string.parental_recreation_empty))
     }
     schedule.timezone?.let { Explanation(stringResource(R.string.parental_recreation_zone, it)) }
 }

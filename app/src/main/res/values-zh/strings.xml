@@ -752,4 +752,11 @@
     <plurals name="logs_new_queries">
         <item quantity="other">%d 条新查询</item>
     </plurals>
+    <string name="parental_day_on">已设置休闲时间</string>
+    <string name="parental_day_off">无休闲时间</string>
+    <string name="parental_recreation_empty">没有设置休闲时间的日子。点按某一天进行添加。</string>
+    <string name="settings_danger_zone">危险操作</string>
+    <string name="settings_clear_logs_action">清除日志</string>
+    <string name="settings_delete_profile">删除配置文件</string>
+    <string name="settings_delete_profile_body">为所有人删除此配置文件及其日志。</string>
 </resources>

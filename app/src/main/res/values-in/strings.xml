@@ -752,4 +752,11 @@
     <plurals name="logs_new_queries">
         <item quantity="other">%d kueri baru</item>
     </plurals>
+    <string name="parental_day_on">waktu rekreasi diatur</string>
+    <string name="parental_day_off">tanpa waktu rekreasi</string>
+    <string name="parental_recreation_empty">Tidak ada hari dengan waktu rekreasi. Ketuk hari untuk menambahkan.</string>
+    <string name="settings_danger_zone">Zona Berbahaya</string>
+    <string name="settings_clear_logs_action">Hapus Log</string>
+    <string name="settings_delete_profile">Hapus Profil</string>
+    <string name="settings_delete_profile_body">Menghapus profil ini dan log-nya untuk semua orang.</string>
 </resources>

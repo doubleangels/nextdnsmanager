@@ -768,4 +768,11 @@
         <item quantity="one">%d nieuwe query</item>
         <item quantity="other">%d nieuwe query\'s</item>
     </plurals>
+    <string name="parental_day_on">vrije tijd ingesteld</string>
+    <string name="parental_day_off">geen vrije tijd</string>
+    <string name="parental_recreation_empty">Geen enkele dag heeft vrije tijd. Tik op een dag om die toe te voegen.</string>
+    <string name="settings_danger_zone">Gevarenzone</string>
+    <string name="settings_clear_logs_action">Logs wissen</string>
+    <string name="settings_delete_profile">Profiel verwijderen</string>
+    <string name="settings_delete_profile_body">Verwijdert dit profiel en de logs voor iedereen.</string>
 </resources>

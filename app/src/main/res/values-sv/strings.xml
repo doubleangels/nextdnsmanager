@@ -768,4 +768,11 @@
         <item quantity="one">%d ny fråga</item>
         <item quantity="other">%d nya frågor</item>
     </plurals>
+    <string name="parental_day_on">fritid inställd</string>
+    <string name="parental_day_off">ingen fritid</string>
+    <string name="parental_recreation_empty">Ingen dag har fritid. Tryck på en dag för att lägga till.</string>
+    <string name="settings_danger_zone">Farozon</string>
+    <string name="settings_clear_logs_action">Rensa loggar</string>
+    <string name="settings_delete_profile">Radera profil</string>
+    <string name="settings_delete_profile_body">Raderar profilen och dess loggar för alla.</string>
 </resources>

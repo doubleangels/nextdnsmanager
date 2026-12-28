@@ -167,7 +167,7 @@ private val profileSettings = ProfileSettings(
 
 /** An owner sees sharing and delete. Tall enough for every group. */
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=2300dp")
+@Preview(device = "spec:width=411dp,height=2600dp")
 @Composable
 fun SettingsOwnerPhone() = Themed {
     SettingsScreen(
@@ -215,7 +215,7 @@ fun SecurityPhoneGerman() = Themed { SecurityScreen(EditState(base = Section.Rea
 
 /** German settings (M23). */
 @PreviewTest
-@Preview(device = "spec:width=411dp,height=2400dp", locale = "de")
+@Preview(device = "spec:width=411dp,height=2750dp", locale = "de")
 @Composable
 fun SettingsOwnerPhoneGerman() = Themed {
     SettingsScreen(

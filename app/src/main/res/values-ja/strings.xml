@@ -752,4 +752,11 @@
     <plurals name="logs_new_queries">
         <item quantity="other">%d 件の新しいクエリ</item>
     </plurals>
+    <string name="parental_day_on">自由時間あり</string>
+    <string name="parental_day_off">自由時間なし</string>
+    <string name="parental_recreation_empty">自由時間のある曜日はありません。曜日をタップして追加します。</string>
+    <string name="settings_danger_zone">危険な操作</string>
+    <string name="settings_clear_logs_action">ログを消去</string>
+    <string name="settings_delete_profile">プロファイルを削除</string>
+    <string name="settings_delete_profile_body">このプロファイルとそのログを全員から削除します。</string>
 </resources>

@@ -784,4 +784,11 @@
         <item quantity="many">%d nuove query</item>
         <item quantity="other">%d nuove query</item>
     </plurals>
+    <string name="parental_day_on">tempo libero impostato</string>
+    <string name="parental_day_off">nessun tempo libero</string>
+    <string name="parental_recreation_empty">Nessun giorno ha tempo libero. Tocca un giorno per aggiungerlo.</string>
+    <string name="settings_danger_zone">Zona pericolosa</string>
+    <string name="settings_clear_logs_action">Cancella log</string>
+    <string name="settings_delete_profile">Elimina profilo</string>
+    <string name="settings_delete_profile_body">Elimina questo profilo e i suoi log per tutti.</string>
 </resources>

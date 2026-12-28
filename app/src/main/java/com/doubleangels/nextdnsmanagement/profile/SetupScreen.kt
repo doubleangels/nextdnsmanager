@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.design.AppTheme
 import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Language
@@ -157,10 +158,14 @@ fun SetupScreen(
 
         GroupHeading(stringResource(R.string.setup_endpoints), icon = Icons.Outlined.Dns)
         Explanation(stringResource(R.string.setup_endpoints_body))
+        // The profile ID is hidden until asked for, so a screenshot or a glance over the
+        // shoulder does not give it away. Copy always copies the real value.
+        var reveal by rememberSaveable { mutableStateOf(false) }
+        val mask: (String) -> String = { if (reveal) it else it.replace(endpoints.id, "••••••") }
         ListGroup {
-            CopyRow(stringResource(R.string.setup_id), endpoints.id, icon = Icons.Outlined.Badge)
-            endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it, icon = Icons.Outlined.Lock) }
-            CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl, icon = Icons.Outlined.Https)
+            CopyRow(stringResource(R.string.setup_id), endpoints.id, icon = Icons.Outlined.Badge, shown = mask(endpoints.id), reveal = reveal) { reveal = it }
+            endpoints.dotHostname?.let { CopyRow(stringResource(R.string.setup_dot), it, icon = Icons.Outlined.Lock, shown = mask(it)) }
+            CopyRow(stringResource(R.string.setup_doh), endpoints.dohUrl, icon = Icons.Outlined.Https, shown = mask(endpoints.dohUrl))
             setup.ipv4.forEach { CopyRow(stringResource(R.string.setup_ipv4), it, icon = Icons.Outlined.Lan) }
             setup.ipv6.forEach { CopyRow(stringResource(R.string.setup_ipv6), it, icon = Icons.Outlined.Lan) }
             setup.dnscrypt?.let { CopyRow(stringResource(R.string.setup_dnscrypt), it, icon = Icons.Outlined.Key) }
@@ -278,15 +283,33 @@ private fun PrivateDnsButtons(hostname: String?) {
 }
 
 @Composable
-private fun CopyRow(title: String, value: String, sensitive: Boolean = true, icon: ImageVector? = null) {
+private fun CopyRow(
+    title: String,
+    value: String,
+    sensitive: Boolean = true,
+    icon: ImageVector? = null,
+    shown: String = value,
+    reveal: Boolean? = null,
+    onReveal: (Boolean) -> Unit = {},
+) {
     val context = LocalContext.current
     val copy = stringResource(R.string.setup_copy, title)
     ListItem(
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
-        supportingContent = { Text(value) },
+        supportingContent = { Text(shown, style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize)) },
         trailingContent = {
-            IconButton(onClick = { context.copyText(title, value, sensitive) }) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = copy)
+            Row {
+                if (reveal != null) {
+                    IconButton(onClick = { onReveal(!reveal) }) {
+                        Icon(
+                            if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = stringResource(if (reveal) R.string.setup_hide else R.string.setup_show),
+                        )
+                    }
+                }
+                IconButton(onClick = { context.copyText(title, value, sensitive) }) {
+                    Icon(Icons.Outlined.ContentCopy, contentDescription = copy)
+                }
             }
         },
     ) { Text(title) }

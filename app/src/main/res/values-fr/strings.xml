@@ -784,4 +784,11 @@
         <item quantity="many">%d nouvelles requêtes</item>
         <item quantity="other">%d nouvelles requêtes</item>
     </plurals>
+    <string name="parental_day_on">temps libre défini</string>
+    <string name="parental_day_off">pas de temps libre</string>
+    <string name="parental_recreation_empty">Aucun jour n\'a de temps libre. Touchez un jour pour en ajouter.</string>
+    <string name="settings_danger_zone">Zone de danger</string>
+    <string name="settings_clear_logs_action">Effacer les journaux</string>
+    <string name="settings_delete_profile">Supprimer le profil</string>
+    <string name="settings_delete_profile_body">Supprime ce profil et ses journaux pour tout le monde.</string>
 </resources>

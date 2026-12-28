@@ -800,4 +800,11 @@
         <item quantity="many">%d nowych zapytań</item>
         <item quantity="other">%d nowego zapytania</item>
     </plurals>
+    <string name="parental_day_on">czas wolny ustawiony</string>
+    <string name="parental_day_off">brak czasu wolnego</string>
+    <string name="parental_recreation_empty">Żaden dzień nie ma czasu wolnego. Dotknij dnia, aby go dodać.</string>
+    <string name="settings_danger_zone">Strefa zagrożenia</string>
+    <string name="settings_clear_logs_action">Wyczyść logi</string>
+    <string name="settings_delete_profile">Usuń profil</string>
+    <string name="settings_delete_profile_body">Usuwa ten profil i jego logi dla wszystkich.</string>
 </resources>

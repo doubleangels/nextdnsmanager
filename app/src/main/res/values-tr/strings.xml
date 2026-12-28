@@ -768,4 +768,11 @@
         <item quantity="one">%d yeni sorgu</item>
         <item quantity="other">%d yeni sorgu</item>
     </plurals>
+    <string name="parental_day_on">serbest zaman ayarlı</string>
+    <string name="parental_day_off">serbest zaman yok</string>
+    <string name="parental_recreation_empty">Hiçbir günde serbest zaman yok. Eklemek için bir güne dokunun.</string>
+    <string name="settings_danger_zone">Tehlikeli Bölge</string>
+    <string name="settings_clear_logs_action">Kayıtları temizle</string>
+    <string name="settings_delete_profile">Profili sil</string>
+    <string name="settings_delete_profile_body">Bu profili ve kayıtlarını herkes için siler.</string>
 </resources>

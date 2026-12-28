@@ -768,4 +768,11 @@
         <item quantity="one">%d neue Anfrage</item>
         <item quantity="other">%d neue Anfragen</item>
     </plurals>
+    <string name="parental_day_on">Freizeit festgelegt</string>
+    <string name="parental_day_off">keine Freizeit</string>
+    <string name="parental_recreation_empty">Kein Tag hat Freizeit. Tippe auf einen Tag, um sie hinzuzufügen.</string>
+    <string name="settings_danger_zone">Gefahrenbereich</string>
+    <string name="settings_clear_logs_action">Logs löschen</string>
+    <string name="settings_delete_profile">Profil löschen</string>
+    <string name="settings_delete_profile_body">Löscht dieses Profil und seine Logs für alle.</string>
 </resources>

@@ -768,4 +768,11 @@
         <item quantity="one">%d uusi kysely</item>
         <item quantity="other">%d uutta kyselyä</item>
     </plurals>
+    <string name="parental_day_on">vapaa-aika asetettu</string>
+    <string name="parental_day_off">ei vapaa-aikaa</string>
+    <string name="parental_recreation_empty">Millään päivällä ei ole vapaa-aikaa. Lisää napauttamalla päivää.</string>
+    <string name="settings_danger_zone">Vaara-alue</string>
+    <string name="settings_clear_logs_action">Tyhjennä lokit</string>
+    <string name="settings_delete_profile">Poista profiili</string>
+    <string name="settings_delete_profile_body">Poistaa tämän profiilin ja sen lokit kaikilta.</string>
 </resources>

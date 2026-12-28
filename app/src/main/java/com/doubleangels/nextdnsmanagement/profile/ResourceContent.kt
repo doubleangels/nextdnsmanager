@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarDuration
@@ -122,14 +123,14 @@ fun <T> ResourceContent(
 val LocalUndo = staticCompositionLocalOf<(String, () -> Unit) -> Unit> { { _, _ -> } }
 
 @Composable
-fun GroupHeading(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun GroupHeading(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, color: Color = MaterialTheme.colorScheme.primary) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
     ) {
-        if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-        Text(text, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
+        if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.titleSmallEmphasized, color = color)
     }
 }
 

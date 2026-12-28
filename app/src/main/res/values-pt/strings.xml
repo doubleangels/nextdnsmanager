@@ -784,4 +784,11 @@
         <item quantity="many">%d consultas novas</item>
         <item quantity="other">%d consultas novas</item>
     </plurals>
+    <string name="parental_day_on">tempo livre definido</string>
+    <string name="parental_day_off">sem tempo livre</string>
+    <string name="parental_recreation_empty">Nenhum dia tem tempo livre. Toque em um dia para adicionar.</string>
+    <string name="settings_danger_zone">Zona de perigo</string>
+    <string name="settings_clear_logs_action">Limpar registros</string>
+    <string name="settings_delete_profile">Excluir perfil</string>
+    <string name="settings_delete_profile_body">Exclui este perfil e seus registros para todos.</string>
 </resources>
