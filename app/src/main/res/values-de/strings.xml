@@ -755,4 +755,17 @@
     <string name="overview_not_protected">Hier nicht geschützt</string>
     <string name="overview_dns_failing">Privates DNS funktioniert nicht</string>
     <string name="overview_other_profile">Anderes Profil</string>
+    <string name="domain_block">Domain blockieren</string>
+    <string name="domain_allow">Domain zulassen</string>
+    <string name="domain_block_root">Ganz %1$s blockieren</string>
+    <string name="domain_allow_root">Ganz %1$s zulassen</string>
+    <string name="logs_status_more">Mehr</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">von %1$s</string>
+    <string name="logs_row_by">durch %1$s</string>
+    <string name="logs_inspect">Details ansehen</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d neue Anfrage</item>
+        <item quantity="other">%d neue Anfragen</item>
+    </plurals>
 </resources>

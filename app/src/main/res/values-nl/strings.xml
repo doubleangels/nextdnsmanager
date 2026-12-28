@@ -755,4 +755,17 @@
     <string name="overview_not_protected">Hier niet beschermd</string>
     <string name="overview_dns_failing">Privé-DNS werkt niet</string>
     <string name="overview_other_profile">Ander profiel</string>
+    <string name="domain_block">Domein blokkeren</string>
+    <string name="domain_allow">Domein toestaan</string>
+    <string name="domain_block_root">Heel %1$s blokkeren</string>
+    <string name="domain_allow_root">Heel %1$s toestaan</string>
+    <string name="logs_status_more">Meer</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">van %1$s</string>
+    <string name="logs_row_by">door %1$s</string>
+    <string name="logs_inspect">Bekijken</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d nieuwe query</item>
+        <item quantity="other">%d nieuwe query\'s</item>
+    </plurals>
 </resources>

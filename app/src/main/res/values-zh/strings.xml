@@ -740,4 +740,16 @@
     <string name="overview_not_protected">此设备未受保护</string>
     <string name="overview_dns_failing">私人 DNS 出现故障</string>
     <string name="overview_other_profile">其他配置文件</string>
+    <string name="domain_block">屏蔽域名</string>
+    <string name="domain_allow">允许域名</string>
+    <string name="domain_block_root">屏蔽整个 %1$s</string>
+    <string name="domain_allow_root">允许整个 %1$s</string>
+    <string name="logs_status_more">更多</string>
+    <string name="logs_row_description">%1$s，%2$s，%3$s。%4$s</string>
+    <string name="logs_row_from">来自 %1$s</string>
+    <string name="logs_row_by">由 %1$s</string>
+    <string name="logs_inspect">查看详情</string>
+    <plurals name="logs_new_queries">
+        <item quantity="other">%d 条新查询</item>
+    </plurals>
 </resources>

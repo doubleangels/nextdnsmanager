@@ -816,4 +816,17 @@
     <string name="overview_not_protected">Not Protected Here</string>
     <string name="overview_dns_failing">Private DNS Failing</string>
     <string name="overview_other_profile">Another Profile</string>
+    <string name="domain_block">Block Domain</string>
+    <string name="domain_allow">Allow Domain</string>
+    <string name="domain_block_root">Block all of %1$s</string>
+    <string name="domain_allow_root">Allow all of %1$s</string>
+    <string name="logs_status_more">More</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">from %1$s</string>
+    <string name="logs_row_by">by %1$s</string>
+    <string name="logs_inspect">Inspect</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d new query</item>
+        <item quantity="other">%d new queries</item>
+    </plurals>
 </resources>

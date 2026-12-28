@@ -2,6 +2,37 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import com.doubleangels.nextdnsmanagement.design.components.bidiIsolate
+import androidx.compose.ui.graphics.Color
+import com.doubleangels.nextdnsmanagement.design.components.ListGroup
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material3.FilterChipDefaults
+import com.doubleangels.nextdnsmanagement.design.components.SearchField
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -251,13 +282,23 @@ fun LogsScreen(
     val selectedKey = navigator.currentDestination?.contentKey
     val selected = state.feed.items.firstOrNull { it.key == selectedKey }
     val detailOnly = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
+    // Phones inspect a query in a sheet over the list, so the scroll position stays.
+    // Wide windows keep the inspector beside the list.
+    val twoPane = navigator.scaffoldDirective.maxHorizontalPartitions > 1
+    var sheetKey by rememberSaveable { mutableStateOf<Long?>(null) }
+    val sheetItem = state.feed.items.firstOrNull { it.key == sheetKey }
     Box(modifier.fillMaxSize()) {
         NavigableListDetailPaneScaffold(
             navigator = navigator,
             listPane = {
-                AnimatedPane {
-                    LogList(state, actions, selectedKey, clock) { item ->
-                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, item.key) }
+                // The guide's split: list 45%, inspector 55%.
+                AnimatedPane(Modifier.preferredWidth(0.45f)) {
+                    LogList(state, actions, if (twoPane) selectedKey else sheetKey, clock) { item ->
+                        if (twoPane) {
+                            scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, item.key) }
+                        } else {
+                            sheetKey = item.key
+                        }
                     }
                 }
             },
@@ -279,6 +320,11 @@ fun LogsScreen(
             },
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+    if (!twoPane && sheetItem != null) {
+        ModalBottomSheet(onDismissRequest = { sheetKey = null }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            LogDetail(sheetItem, state, actions, onBack = null, sheet = true)
+        }
     }
 }
 
@@ -362,14 +408,43 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
                         MessageState(icon = Icons.Outlined.Inbox, title = stringResource(R.string.logs_empty), body = stringResource(R.string.logs_empty_body))
                     }
                 }
-                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                    items(feed.items, key = { it.key }) { item ->
-                        // Live queries slide in at the top instead of jumping the list.
-                        Box(Modifier.animateItem()) {
-                            LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices) { onOpen(item) }
+                else -> Box(Modifier.fillMaxSize()) {
+                    // At the top, new live queries slide in. Scrolled down, the list holds still
+                    // and a pill counts what arrived, so reading older queries never jumps.
+                    val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
+                    val topKey = feed.items.first().key
+                    var seenKey by remember { mutableStateOf(topKey) }
+                    LaunchedEffect(topKey, atTop) {
+                        if (atTop) {
+                            seenKey = topKey
+                            listState.requestScrollToItem(0)
                         }
                     }
-                    item(key = "footer") { Footer(state, actions) }
+                    val fresh = if (atTop) 0 else feed.items.indexOfFirst { it.key == seenKey }.coerceAtLeast(0)
+                    LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                        items(feed.items, key = { it.key }) { item ->
+                            Box(Modifier.animateItem()) {
+                                LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices, actions = actions) { onOpen(item) }
+                            }
+                        }
+                        item(key = "footer") { Footer(state, actions) }
+                    }
+                    val scope = rememberCoroutineScope()
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = fresh > 0,
+                        enter = fadeIn() + slideInVertically { -it },
+                        exit = fadeOut() + slideOutVertically { -it },
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+                    ) {
+                        ExtendedFloatingActionButton(
+                            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                            icon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
+                            text = { Text(pluralStringResource(R.plurals.logs_new_queries, fresh, fresh)) },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            shape = CircleShape,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
                 }
             }
         }
@@ -395,57 +470,74 @@ private fun Footer(state: LogsUiState, actions: LogsActions) {
 @Composable
 private fun Filters(state: LogsUiState, actions: LogsActions) {
     val filter = state.feed.filter
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
+    Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
+            SearchField(
                 value = state.search,
                 onValueChange = actions::setSearch,
-                placeholder = { Text(stringResource(R.string.logs_search)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (state.search.isNotEmpty()) {
-                        IconButton(onClick = { actions.setSearch("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.logs_clear_search))
-                        }
-                    }
-                },
-                singleLine = true,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
-                shape = MaterialTheme.shapes.extraLarge,
+                placeholder = stringResource(R.string.logs_search),
                 modifier = Modifier.weight(1f),
             )
             SavedFiltersButton(state, actions)
             Overflow(state, actions)
         }
-        // Three chips that fit a phone. Saved filters sit by the search, raw queries in the menu.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val live = state.feed.live
-            val liveOn = live != LiveState.Off && live !is LiveState.Stopped
-            FilterChip(
-                selected = liveOn,
-                onClick = { actions.setLive(!liveOn) },
-                label = { Text(stringResource(R.string.logs_live)) },
-                leadingIcon = {
-                    Icon(
-                        Icons.Filled.FiberManualRecord,
-                        contentDescription = null,
-                        tint = if (live == LiveState.Connected) AppTheme.status.blocked.color else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(12.dp),
-                    )
-                },
-            )
-            StatusFilterChip(filter.status) { status -> actions.setFilter { it.copy(status = status) } }
-            DeviceFilterChip(filter.device, state.devices) { device -> actions.setFilter { it.copy(device = device) } }
-            if (filter.raw) {
-                InputChip(
-                    selected = true,
-                    onClick = { actions.setFilter { it.copy(raw = false) } },
-                    label = { Text(stringResource(R.string.logs_raw)) },
-                    trailingIcon = { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.logs_raw_off), Modifier.size(18.dp)) },
+        // One scrolling row: the live stream, the status, the device, and raw queries.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        ) {
+            LiveChip(state.feed.live) { actions.setLive(it) }
+            listOf(StatusFilter.All, StatusFilter.Blocked, StatusFilter.Allowed).forEach { status ->
+                FilterChip(
+                    selected = filter.status == status,
+                    onClick = { actions.setFilter { it.copy(status = status) } },
+                    label = { Text(statusLabel(status)) },
+                    leadingIcon = if (filter.status == status) ({ Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }) else null,
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
+            // Resolved and errors are rarer, so they sit behind one chip.
+            StatusFilterChip(filter.status) { status -> actions.setFilter { it.copy(status = status) } }
+            DeviceFilterChip(filter.device, state.devices) { device -> actions.setFilter { it.copy(device = device) } }
+            FilterChip(
+                selected = filter.raw,
+                onClick = { actions.setFilter { it.copy(raw = !it.raw) } },
+                label = { Text(stringResource(R.string.logs_raw)) },
+                leadingIcon = { Icon(Icons.Filled.Code, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+            )
         }
     }
+}
+
+/** The live stream as a pill: a dot that pulses while connected. Tap to pause or resume. */
+@Composable
+private fun LiveChip(live: LiveState, onLive: (Boolean) -> Unit) {
+    val on = live != LiveState.Off && live !is LiveState.Stopped
+    val connected = live == LiveState.Connected
+    val dot = AppTheme.status.blocked.color
+    val still = AppTheme.reducedMotion || !connected
+    val pulse = if (still) {
+        1f
+    } else {
+        val transition = rememberInfiniteTransition(label = "live")
+        val value by transition.animateFloat(1f, 0.3f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "dot")
+        value
+    }
+    FilterChip(
+        selected = on,
+        onClick = { onLive(!on) },
+        label = { Text(stringResource(R.string.logs_live)) },
+        leadingIcon = {
+            Icon(
+                Icons.Filled.FiberManualRecord,
+                contentDescription = null,
+                tint = if (connected) dot else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(12.dp).graphicsLayer { alpha = pulse },
+            )
+        },
+        shape = CircleShape,
+    )
 }
 
 /** Named filters: apply one, save the one on screen, or delete one. */
@@ -518,14 +610,15 @@ private fun statusLabel(status: StatusFilter): String = when (status) {
 private fun StatusFilterChip(selected: StatusFilter, onSelect: (StatusFilter) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
+        val rare = selected == StatusFilter.Default || selected == StatusFilter.Error
         FilterChip(
-            selected = selected != StatusFilter.All,
+            selected = rare,
             onClick = { open = true },
-            label = { Text(stringResource(R.string.logs_status_named, statusLabel(selected))) },
+            label = { Text(if (rare) statusLabel(selected) else stringResource(R.string.logs_status_more)) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, Modifier.size(18.dp)) },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            StatusFilter.entries.forEach { status ->
+            listOf(StatusFilter.Default, StatusFilter.Error).forEach { status ->
                 DropdownMenuItem(
                     text = { Text(statusLabel(status)) },
                     onClick = { open = false; onSelect(status) },
@@ -591,12 +684,6 @@ private fun Overflow(state: LogsUiState, actions: LogsActions) {
                 text = { Text(stringResource(if (state.absoluteTime) R.string.logs_time_relative else R.string.logs_time_absolute)) },
                 leadingIcon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
                 onClick = { open = false; actions.setAbsoluteTime(!state.absoluteTime) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.logs_raw)) },
-                leadingIcon = { Icon(Icons.Outlined.Code, contentDescription = null) },
-                trailingIcon = { if (state.feed.filter.raw) Icon(Icons.Filled.Check, contentDescription = null) },
-                onClick = { open = false; actions.setFilter { it.copy(raw = !it.raw) } },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(if (state.downloading) R.string.logs_downloading else R.string.logs_download)) },
@@ -679,94 +766,172 @@ private fun formatTime(time: Instant, absolute: Boolean, now: Instant): String {
     return formatter.format(time)
 }
 
+/**
+ * One query on two lines. A 32dp tonal circle carries the status icon. The first line is
+ * the domain, with the root domain in full contrast and its subdomain dimmer and cut from
+ * the start, so the root always shows, then the time. The second line is the device and
+ * protocol, with the reason as a pill when a list decided the answer. TalkBack reads it as
+ * one sentence, with Block and Allow as actions.
+ */
 @Composable
-private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: Boolean, devices: List<AnalyticsRow>, onClick: () -> Unit) {
+private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: Boolean, devices: List<AnalyticsRow>, actions: LogsActions, onClick: () -> Unit) {
     val look = look(entry.status)
     val role = role(look.status)
     val statusText = stringResource(look.label)
     val deviceLabel = entry.device?.let { d -> d.name ?: devices.firstOrNull { it.key == d.id }?.label ?: d.id }
     val time = formatTime(entry.timestamp, absolute, now)
-    // The reason takes the status colour, so why a query was blocked or allowed reads at a glance.
     val reason = entry.reasons.firstOrNull()?.name
-    val meta = listOfNotNull(time, deviceLabel).joinToString(" · ")
-    val reasonColor = if (look.status == QueryStatus.Default) MaterialTheme.colorScheme.onSurfaceVariant else role.color
-    val supporting = buildAnnotatedString {
-        append(meta)
-        if (reason != null) {
-            if (meta.isNotEmpty()) append(" · ")
-            withStyle(SpanStyle(color = reasonColor)) { append(reason) }
+    val meta = listOfNotNull(deviceLabel, entry.protocol).joinToString(" · ")
+    val root = entry.root?.takeIf { entry.domain.endsWith(it) } ?: entry.domain
+    val sub = entry.domain.removeSuffix(root)
+    val canEdit = LocalCanEdit.current
+    val description = stringResource(
+        R.string.logs_row_description,
+        statusText,
+        entry.domain,
+        time,
+        listOfNotNull(deviceLabel?.let { stringResource(R.string.logs_row_from, it) }, reason?.let { stringResource(R.string.logs_row_by, it) }).joinToString(", "),
+    )
+    val blockLabel = stringResource(R.string.domain_block)
+    val allowLabel = stringResource(R.string.domain_allow)
+    val inspect = stringResource(R.string.logs_inspect)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .clickable(onClickLabel = inspect, onClick = onClick)
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clearAndSetSemantics {
+                contentDescription = description
+                if (canEdit) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(blockLabel) { actions.addTo(ListKind.Denylist, entry.domain); true },
+                        CustomAccessibilityAction(allowLabel) { actions.addTo(ListKind.Allowlist, entry.domain); true },
+                    )
+                }
+            },
+    ) {
+        Box(Modifier.size(32.dp).clip(CircleShape).background(role.container), contentAlignment = Alignment.Center) {
+            Icon(look.icon, contentDescription = null, tint = role.onContainer, modifier = Modifier.size(18.dp))
         }
-    }
-    ListItem(
-        leadingContent = {
-            // The favicon, with the status as a badge so blocked rows still stand out (D7).
-            Box(Modifier.size(32.dp)) {
-                DomainIcon(entry.domain, Modifier.align(Alignment.TopStart), size = 26.dp)
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, modifier = Modifier.align(Alignment.BottomEnd)) {
-                    Icon(look.icon, contentDescription = statusText, tint = role.color, modifier = Modifier.padding(1.dp).size(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f)) {
+                    // The root is measured first, so only the subdomain is ever cut.
+                    if (sub.isNotEmpty()) {
+                        Text(
+                            sub,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.StartEllipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                    Text(root, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(
+                    time,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (reason != null) {
+                    val pill = if (look.status == QueryStatus.Default) null else role
+                    Surface(
+                        color = pill?.container ?: MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = pill?.onContainer ?: MaterialTheme.colorScheme.onTertiaryContainer,
+                        shape = MaterialTheme.shapes.small,
+                    ) {
+                        Text(reason, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp).widthIn(max = 160.dp))
+                    }
                 }
             }
-        },
-        supportingContent = { Text(supporting, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        colors = if (selected) {
-            androidx.compose.material3.ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        } else {
-            androidx.compose.material3.ListItemDefaults.colors()
-        },
-        modifier = Modifier.clickable(onClick = onClick),
-    ) { MonoText(entry.domain, selectable = false, maxLines = 1) }
+        }
+    }
 }
 
 // ---- Detail pane ----
 
+/**
+ * The query inspector: the full domain (tap to copy) with its status, the quick actions,
+ * then the technical details as one grouped card. In a sheet on phones, a pane on tablets.
+ */
 @Composable
-private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, onBack: (() -> Unit)?) {
+private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, onBack: (() -> Unit)?, sheet: Boolean = false) {
     val entry = item.entry
     val look = look(entry.status)
-    val canEdit = LocalCanEdit.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     LaunchedEffect(entry.tracker) { entry.tracker?.let(actions::loadTracker) }
     Column(
         Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .let { if (sheet) it else it.fillMaxSize() }
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp, top = if (sheet) 0.dp else 16.dp)
             .widthIn(max = 640.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
-                }
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
             }
-            Text(stringResource(R.string.logs_detail_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         }
-        MonoText(entry.domain)
-        StatusLabel(look.status, stringResource(look.label))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                DomainIcon(entry.domain, size = 32.dp)
+                StatusLabel(look.status, stringResource(look.label))
+            }
+            Text(
+                bidiIsolate(entry.domain),
+                style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize, lineHeight = MaterialTheme.typography.titleLarge.lineHeight),
+                modifier = Modifier
+                    .clickable(onClickLabel = stringResource(R.string.domain_copy)) {
+                        scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText(entry.domain, entry.domain))) }
+                    }
+                    .semantics { heading() },
+            )
+        }
+        DomainActionButtons(entry.domain, actions, root = entry.root, blocked = look.status == QueryStatus.Blocked)
         val zone = ZoneId.systemDefault()
         val timeText = remember(entry.timestamp) {
             DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(zone).format(entry.timestamp)
         }
-        Field(R.string.logs_detail_time, timeText)
-        if (entry.reasons.isNotEmpty()) Field(R.string.logs_detail_reasons, entry.reasons.joinToString("\n") { it.name })
-        entry.root?.takeIf { it != entry.domain }?.let { Field(R.string.logs_detail_root, it, mono = true) }
-        entry.device?.let { device ->
-            Field(R.string.logs_detail_device, listOfNotNull(device.name ?: device.id, device.model).joinToString(" · "))
+        ListGroup(inset = 0.dp) {
+            Field(R.string.logs_detail_time, timeText)
+            if (entry.reasons.isNotEmpty()) Field(R.string.logs_detail_reasons, entry.reasons.joinToString("\n") { it.name })
+            entry.root?.takeIf { it != entry.domain }?.let { Field(R.string.logs_detail_root, it, mono = true) }
+            entry.device?.let { device ->
+                Field(R.string.logs_detail_device, listOfNotNull(device.name ?: device.id, device.model).joinToString(" · "))
+            }
+            entry.clientIp?.let { Field(R.string.logs_detail_ip, it, mono = true) }
+            entry.protocol?.let { Field(R.string.logs_detail_protocol, it) }
+            Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
         }
-        entry.clientIp?.let { Field(R.string.logs_detail_ip, it, mono = true) }
-        entry.protocol?.let { Field(R.string.logs_detail_protocol, it) }
-        Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
         entry.tracker?.let { id -> TrackerCard(id, state.trackers[id] ?: Section.Loading, actions) }
-        HorizontalDivider()
-        // Block and Allow need edit rights. Watch and Copy stay on this device, so viewers get them too.
-        DomainActionButtons(entry.domain, actions)
     }
 }
 
 @Composable
-private fun Field(label: Int, value: String, mono: Boolean = false) {
+private fun Field(label: Int, value: String, mono: Boolean = false, tile: Boolean = true) {
     val labelText = stringResource(label)
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$labelText, $value" }) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (tile) 16.dp else 0.dp, vertical = if (tile) 12.dp else 0.dp).semantics(mergeDescendants = true) { contentDescription = "$labelText, $value" }) {
         Text(labelText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (mono) MonoText(value, small = true) else Text(value, style = MaterialTheme.typography.bodyMedium)
     }
@@ -774,7 +939,7 @@ private fun Field(label: Int, value: String, mono: Boolean = false) {
 
 @Composable
 private fun TrackerCard(id: String, section: Section<Tracker>, actions: LogsActions) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.fillMaxWidth()) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.logs_detail_tracker), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             when (section) {
@@ -786,9 +951,9 @@ private fun TrackerCard(id: String, section: Section<Tracker>, actions: LogsActi
                 is Section.Ready -> {
                     val tracker = section.value
                     Text(tracker.name, style = MaterialTheme.typography.bodyLarge)
-                    tracker.category?.let { Field(R.string.logs_detail_category, it) }
+                    tracker.category?.let { Field(R.string.logs_detail_category, it, tile = false) }
                     tracker.company?.let { company ->
-                        Field(R.string.logs_detail_company, company.name)
+                        Field(R.string.logs_detail_company, company.name, tile = false)
                         company.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         company.privacyUrl?.takeIf { it.startsWith("https://") }?.let { url ->
                             TextButton(onClick = { actions.openUrl(url) }) { Text(stringResource(R.string.logs_privacy_policy)) }

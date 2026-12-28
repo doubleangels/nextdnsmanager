@@ -770,4 +770,18 @@
     <string name="overview_not_protected">Sem proteção aqui</string>
     <string name="overview_dns_failing">O DNS privado está a falhar</string>
     <string name="overview_other_profile">Outro perfil</string>
+    <string name="domain_block">Bloquear domínio</string>
+    <string name="domain_allow">Permitir domínio</string>
+    <string name="domain_block_root">Bloquear todo %1$s</string>
+    <string name="domain_allow_root">Permitir todo %1$s</string>
+    <string name="logs_status_more">Mais</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">de %1$s</string>
+    <string name="logs_row_by">por %1$s</string>
+    <string name="logs_inspect">Inspecionar</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d consulta nova</item>
+        <item quantity="many">%d consultas novas</item>
+        <item quantity="other">%d consultas novas</item>
+    </plurals>
 </resources>

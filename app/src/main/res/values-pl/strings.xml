@@ -785,4 +785,19 @@
     <string name="overview_not_protected">Brak ochrony tutaj</string>
     <string name="overview_dns_failing">Prywatny DNS nie działa</string>
     <string name="overview_other_profile">Inny profil</string>
+    <string name="domain_block">Zablokuj domenę</string>
+    <string name="domain_allow">Zezwól na domenę</string>
+    <string name="domain_block_root">Zablokuj całe %1$s</string>
+    <string name="domain_allow_root">Zezwól na całe %1$s</string>
+    <string name="logs_status_more">Więcej</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">z %1$s</string>
+    <string name="logs_row_by">przez %1$s</string>
+    <string name="logs_inspect">Sprawdź</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d nowe zapytanie</item>
+        <item quantity="few">%d nowe zapytania</item>
+        <item quantity="many">%d nowych zapytań</item>
+        <item quantity="other">%d nowego zapytania</item>
+    </plurals>
 </resources>

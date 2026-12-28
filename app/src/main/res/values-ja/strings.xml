@@ -740,4 +740,16 @@
     <string name="overview_not_protected">この端末は保護されていません</string>
     <string name="overview_dns_failing">プライベート DNS が失敗しています</string>
     <string name="overview_other_profile">別のプロファイル</string>
+    <string name="domain_block">ドメインをブロック</string>
+    <string name="domain_allow">ドメインを許可</string>
+    <string name="domain_block_root">%1$s 全体をブロック</string>
+    <string name="domain_allow_root">%1$s 全体を許可</string>
+    <string name="logs_status_more">その他</string>
+    <string name="logs_row_description">%1$s、%2$s、%3$s。%4$s</string>
+    <string name="logs_row_from">%1$s から</string>
+    <string name="logs_row_by">%1$s による</string>
+    <string name="logs_inspect">詳細を表示</string>
+    <plurals name="logs_new_queries">
+        <item quantity="other">%d 件の新しいクエリ</item>
+    </plurals>
 </resources>

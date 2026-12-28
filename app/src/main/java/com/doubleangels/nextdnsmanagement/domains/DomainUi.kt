@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement.domains
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -55,29 +60,43 @@ interface DomainActions {
 }
 
 /**
- * Block and Allow for editors, then "Allow for 15 minutes", Watch and Copy. Viewers get
+ * Two equal buttons for editors: Block Domain (Allow Domain when it was blocked) and the
+ * same for the whole root domain, then "Allow for 15 minutes", Watch and Copy. Viewers get
  * Watch and Copy only, since those stay on this device.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DomainActionButtons(domain: String, actions: DomainActions, modifier: Modifier = Modifier) {
+fun DomainActionButtons(domain: String, actions: DomainActions, modifier: Modifier = Modifier, root: String? = null, blocked: Boolean = false) {
     val canEdit = LocalCanEdit.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var watched by remember(domain) { mutableStateOf(actions.isWatched(domain)) }
+    // A blocked query is most often a mistake to allow, anything else something to block.
+    val kind = if (blocked) ListKind.Allowlist else ListKind.Denylist
+    val role = if (blocked) AppTheme.status.allowed else AppTheme.status.blocked
+    val icon = if (blocked) Icons.Outlined.CheckCircle else Icons.Outlined.Block
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (canEdit) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { actions.addTo(ListKind.Allowlist, domain) }) {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = AppTheme.status.allowed.color, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text(stringResource(R.string.logs_add_allowlist), Modifier.padding(start = ButtonDefaults.IconSpacing))
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 FilledTonalButton(
-                    onClick = { actions.addTo(ListKind.Denylist, domain) },
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = AppTheme.status.blocked.container, contentColor = AppTheme.status.blocked.onContainer),
+                    onClick = { actions.addTo(kind, domain) },
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = role.container, contentColor = role.onContainer),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) {
-                    Icon(Icons.Outlined.Block, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text(stringResource(R.string.logs_add_denylist), Modifier.padding(start = ButtonDefaults.IconSpacing))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Text(stringResource(if (blocked) R.string.domain_allow else R.string.domain_block), Modifier.padding(start = ButtonDefaults.IconSpacing), textAlign = TextAlign.Center)
+                }
+                val wider = root?.takeIf { it != domain }
+                if (wider != null) {
+                    OutlinedButton(onClick = { actions.addTo(kind, wider) }, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        Text(stringResource(if (blocked) R.string.domain_allow_root else R.string.domain_block_root, wider), textAlign = TextAlign.Center, maxLines = 2)
+                    }
+                } else {
+                    // The other list, for a domain with no wider root.
+                    val other = if (blocked) ListKind.Denylist else ListKind.Allowlist
+                    OutlinedButton(onClick = { actions.addTo(other, domain) }, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        Text(stringResource(if (blocked) R.string.domain_block else R.string.domain_allow), textAlign = TextAlign.Center)
+                    }
                 }
             }
         }

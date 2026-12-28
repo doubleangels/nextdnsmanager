@@ -300,7 +300,7 @@ fun AccountAvatar(label: String, modifier: Modifier = Modifier) {
  * Rows inside draw on the tile colour, because the group lends them its colour as `surface`.
  */
 @Composable
-fun ListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun ListGroup(modifier: Modifier = Modifier, inset: Dp = 16.dp, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val color = scheme.surfaceContainerLow
     var tiles by remember { mutableStateOf(emptyList<IntRect>()) }
@@ -308,7 +308,7 @@ fun ListGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         content = { MaterialTheme(colorScheme = scheme.copy(surface = color), content = content) },
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = inset, vertical = 4.dp)
             // Rows that appear or go, such as the log options, grow the group smoothly.
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
             .drawBehind {

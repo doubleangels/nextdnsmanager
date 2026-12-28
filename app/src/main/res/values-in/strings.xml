@@ -740,4 +740,16 @@
     <string name="overview_not_protected">Tidak Terlindungi di Sini</string>
     <string name="overview_dns_failing">DNS Pribadi Gagal</string>
     <string name="overview_other_profile">Profil Lain</string>
+    <string name="domain_block">Blokir Domain</string>
+    <string name="domain_allow">Izinkan Domain</string>
+    <string name="domain_block_root">Blokir semua %1$s</string>
+    <string name="domain_allow_root">Izinkan semua %1$s</string>
+    <string name="logs_status_more">Lainnya</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">dari %1$s</string>
+    <string name="logs_row_by">oleh %1$s</string>
+    <string name="logs_inspect">Periksa</string>
+    <plurals name="logs_new_queries">
+        <item quantity="other">%d kueri baru</item>
+    </plurals>
 </resources>

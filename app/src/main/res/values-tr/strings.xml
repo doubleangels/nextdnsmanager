@@ -755,4 +755,17 @@
     <string name="overview_not_protected">Burada korunmuyor</string>
     <string name="overview_dns_failing">Özel DNS çalışmıyor</string>
     <string name="overview_other_profile">Başka bir profil</string>
+    <string name="domain_block">Alan adını engelle</string>
+    <string name="domain_allow">Alan adına izin ver</string>
+    <string name="domain_block_root">Tüm %1$s alanını engelle</string>
+    <string name="domain_allow_root">Tüm %1$s alanına izin ver</string>
+    <string name="logs_status_more">Diğer</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">%1$s cihazından</string>
+    <string name="logs_row_by">%1$s tarafından</string>
+    <string name="logs_inspect">İncele</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d yeni sorgu</item>
+        <item quantity="other">%d yeni sorgu</item>
+    </plurals>
 </resources>

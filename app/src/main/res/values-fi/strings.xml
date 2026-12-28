@@ -755,4 +755,17 @@
     <string name="overview_not_protected">Ei suojattu tässä</string>
     <string name="overview_dns_failing">Yksityinen DNS ei toimi</string>
     <string name="overview_other_profile">Toinen profiili</string>
+    <string name="domain_block">Estä verkkotunnus</string>
+    <string name="domain_allow">Salli verkkotunnus</string>
+    <string name="domain_block_root">Estä koko %1$s</string>
+    <string name="domain_allow_root">Salli koko %1$s</string>
+    <string name="logs_status_more">Lisää</string>
+    <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
+    <string name="logs_row_from">laitteelta %1$s</string>
+    <string name="logs_row_by">syy %1$s</string>
+    <string name="logs_inspect">Tarkastele</string>
+    <plurals name="logs_new_queries">
+        <item quantity="one">%d uusi kysely</item>
+        <item quantity="other">%d uutta kyselyä</item>
+    </plurals>
 </resources>
