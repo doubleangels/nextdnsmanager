@@ -679,9 +679,9 @@
     <string name="logs_clear_filters">Filter löschen</string>
     <string name="logs_saved_applied">Gespeicherter Filter %1$s aktiv</string>
     <string name="lists_empty_denylist">Deine Sperrliste ist leer</string>
-    <string name="lists_empty_denylist_body">Füge oben eine Domain hinzu, um sie samt Subdomains immer zu blockieren.</string>
+    <string name="lists_empty_denylist_body">Füge eine Domain hinzu, um sie immer zu blockieren, samt Subdomains.</string>
     <string name="lists_empty_allowlist">Deine Erlaubnisliste ist leer</string>
-    <string name="lists_empty_allowlist_body">Füge oben eine Domain hinzu, um sie immer zu erlauben, auch wenn eine Sperrliste sie enthält.</string>
+    <string name="lists_empty_allowlist_body">Füge eine Domain hinzu, um sie immer zuzulassen, auch wenn eine Blockliste sie enthält.</string>
     <string name="lists_show_named">Zeigen: %1$s</string>
     <string name="removed_item">%1$s entfernt</string>
     <string name="appearance">Darstellung</string>

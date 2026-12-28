@@ -739,9 +739,9 @@
     <string name="logs_clear_filters">Clear Filters</string>
     <string name="logs_saved_applied">Saved filter %1$s applied</string>
     <string name="lists_empty_denylist">Your Denylist Is Empty</string>
-    <string name="lists_empty_denylist_body">Add a domain above to always block it, including its subdomains.</string>
+    <string name="lists_empty_denylist_body">Add a domain to always block it, including its subdomains.</string>
     <string name="lists_empty_allowlist">Your Allowlist Is Empty</string>
-    <string name="lists_empty_allowlist_body">Add a domain above to always allow it, even when a blocklist has it.</string>
+    <string name="lists_empty_allowlist_body">Add a domain to always allow it, even when a blocklist has it.</string>
     <string name="lists_show_named">Show: %1$s</string>
     <string name="removed_item">Removed %1$s</string>
     <string name="appearance">Appearance</string>

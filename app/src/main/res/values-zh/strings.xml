@@ -667,9 +667,9 @@
     <string name="logs_clear_filters">清除筛选</string>
     <string name="logs_saved_applied">已应用保存的筛选条件 %1$s</string>
     <string name="lists_empty_denylist">你的拒绝列表为空</string>
-    <string name="lists_empty_denylist_body">在上方添加域名，即可始终拦截它及其子域名。</string>
+    <string name="lists_empty_denylist_body">添加域名即可始终屏蔽它，包括其子域名。</string>
     <string name="lists_empty_allowlist">你的允许列表为空</string>
-    <string name="lists_empty_allowlist_body">在上方添加域名，即可始终允许它，即使它在拦截列表中。</string>
+    <string name="lists_empty_allowlist_body">添加域名即可始终允许它，即使屏蔽列表中有它。</string>
     <string name="lists_show_named">显示：%1$s</string>
     <string name="removed_item">已移除 %1$s</string>
     <string name="appearance">外观</string>

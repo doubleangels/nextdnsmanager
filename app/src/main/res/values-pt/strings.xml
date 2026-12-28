@@ -691,9 +691,9 @@
     <string name="logs_clear_filters">Limpar filtros</string>
     <string name="logs_saved_applied">Filtro salvo %1$s aplicado</string>
     <string name="lists_empty_denylist">Sua lista de bloqueio está vazia</string>
-    <string name="lists_empty_denylist_body">Adicione um domínio acima para sempre bloqueá-lo, incluindo subdomínios.</string>
+    <string name="lists_empty_denylist_body">Adicione um domínio para bloqueá-lo sempre, incluindo subdomínios.</string>
     <string name="lists_empty_allowlist">Sua lista de permissões está vazia</string>
-    <string name="lists_empty_allowlist_body">Adicione um domínio acima para sempre permiti-lo, mesmo que esteja em uma lista de bloqueio.</string>
+    <string name="lists_empty_allowlist_body">Adicione um domínio para permiti-lo sempre, mesmo que esteja em uma lista de bloqueio.</string>
     <string name="lists_show_named">Mostrar: %1$s</string>
     <string name="removed_item">%1$s removido</string>
     <string name="appearance">Aspeto</string>

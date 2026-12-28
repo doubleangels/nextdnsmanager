@@ -703,9 +703,9 @@
     <string name="logs_clear_filters">Wyczyść filtry</string>
     <string name="logs_saved_applied">Zastosowano zapisany filtr %1$s</string>
     <string name="lists_empty_denylist">Twoja lista blokowanych jest pusta</string>
-    <string name="lists_empty_denylist_body">Dodaj domenę powyżej, aby zawsze ją blokować, łącznie z subdomenami.</string>
+    <string name="lists_empty_denylist_body">Dodaj domenę, aby zawsze ją blokować, razem z subdomenami.</string>
     <string name="lists_empty_allowlist">Twoja lista dozwolonych jest pusta</string>
-    <string name="lists_empty_allowlist_body">Dodaj domenę powyżej, aby zawsze na nią zezwalać, nawet jeśli jest na liście blokowania.</string>
+    <string name="lists_empty_allowlist_body">Dodaj domenę, aby zawsze ją dopuszczać, nawet gdy jest na liście blokowanych.</string>
     <string name="lists_show_named">Pokaż: %1$s</string>
     <string name="removed_item">Usunięto %1$s</string>
     <string name="appearance">Wygląd</string>

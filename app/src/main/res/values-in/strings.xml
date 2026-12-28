@@ -667,9 +667,9 @@
     <string name="logs_clear_filters">Hapus Filter</string>
     <string name="logs_saved_applied">Filter tersimpan %1$s diterapkan</string>
     <string name="lists_empty_denylist">Daftar Blokir Anda Kosong</string>
-    <string name="lists_empty_denylist_body">Tambahkan domain di atas untuk selalu memblokirnya, termasuk subdomainnya.</string>
+    <string name="lists_empty_denylist_body">Tambahkan domain agar selalu diblokir, termasuk subdomainnya.</string>
     <string name="lists_empty_allowlist">Daftar Izin Anda Kosong</string>
-    <string name="lists_empty_allowlist_body">Tambahkan domain di atas untuk selalu mengizinkannya, meskipun ada di daftar blokir.</string>
+    <string name="lists_empty_allowlist_body">Tambahkan domain agar selalu diizinkan, meski ada di daftar blokir.</string>
     <string name="lists_show_named">Tampilkan: %1$s</string>
     <string name="removed_item">%1$s dihapus</string>
     <string name="appearance">Tampilan</string>

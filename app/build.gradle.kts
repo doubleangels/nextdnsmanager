@@ -123,3 +123,9 @@ dependencies {
     screenshotTestImplementation(libs.screenshot.validation.api)
     screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
+
+// Shadows can differ by a pixel between machines. A tolerance of 0.01% of the image
+// absorbs that and still fails on any real change.
+tasks.withType<com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask>().configureEach {
+    testEngineInput.threshold.set(0.0001f)
+}

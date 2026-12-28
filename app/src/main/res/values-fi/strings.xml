@@ -679,9 +679,9 @@
     <string name="logs_clear_filters">Tyhjennä suodattimet</string>
     <string name="logs_saved_applied">Tallennettu suodatin %1$s käytössä</string>
     <string name="lists_empty_denylist">Estolistasi on tyhjä</string>
-    <string name="lists_empty_denylist_body">Lisää verkkotunnus yllä, niin se ja sen aliverkkotunnukset estetään aina.</string>
+    <string name="lists_empty_denylist_body">Lisää verkkotunnus, niin se estetään aina aliverkkotunnuksineen.</string>
     <string name="lists_empty_allowlist">Sallittujen listasi on tyhjä</string>
-    <string name="lists_empty_allowlist_body">Lisää verkkotunnus yllä, niin se sallitaan aina, vaikka se olisi estolistalla.</string>
+    <string name="lists_empty_allowlist_body">Lisää verkkotunnus, niin se sallitaan aina, vaikka estolista sisältäisi sen.</string>
     <string name="lists_show_named">Näytä: %1$s</string>
     <string name="removed_item">%1$s poistettu</string>
     <string name="appearance">Ulkoasu</string>

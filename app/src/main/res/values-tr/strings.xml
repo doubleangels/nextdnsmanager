@@ -679,9 +679,9 @@
     <string name="logs_clear_filters">Filtreleri Temizle</string>
     <string name="logs_saved_applied">Kayıtlı filtre %1$s uygulandı</string>
     <string name="lists_empty_denylist">Engelleme Listeniz Boş</string>
-    <string name="lists_empty_denylist_body">Bir alan adını alt alan adlarıyla birlikte her zaman engellemek için yukarıdan ekleyin.</string>
+    <string name="lists_empty_denylist_body">Bir alan adını her zaman engellemek için ekleyin, alt alan adları dahil.</string>
     <string name="lists_empty_allowlist">İzin Listeniz Boş</string>
-    <string name="lists_empty_allowlist_body">Bir alan adına engelleme listesinde olsa bile her zaman izin vermek için yukarıdan ekleyin.</string>
+    <string name="lists_empty_allowlist_body">Bir alan adını, engel listesinde olsa bile her zaman izin vermek için ekleyin.</string>
     <string name="lists_show_named">Göster: %1$s</string>
     <string name="removed_item">%1$s kaldırıldı</string>
     <string name="appearance">Görünüm</string>

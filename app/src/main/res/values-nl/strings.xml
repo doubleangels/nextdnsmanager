@@ -679,9 +679,9 @@
     <string name="logs_clear_filters">Filters wissen</string>
     <string name="logs_saved_applied">Opgeslagen filter %1$s toegepast</string>
     <string name="lists_empty_denylist">Je blokkeerlijst is leeg</string>
-    <string name="lists_empty_denylist_body">Voeg hierboven een domein toe om het altijd te blokkeren, inclusief subdomeinen.</string>
+    <string name="lists_empty_denylist_body">Voeg een domein toe om het altijd te blokkeren, inclusief subdomeinen.</string>
     <string name="lists_empty_allowlist">Je toestaanlijst is leeg</string>
-    <string name="lists_empty_allowlist_body">Voeg hierboven een domein toe om het altijd toe te staan, ook als een blokkeerlijst het bevat.</string>
+    <string name="lists_empty_allowlist_body">Voeg een domein toe om het altijd toe te staan, ook als een blokkeerlijst het bevat.</string>
     <string name="lists_show_named">Tonen: %1$s</string>
     <string name="removed_item">%1$s verwijderd</string>
     <string name="appearance">Weergave</string>

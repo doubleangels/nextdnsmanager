@@ -679,9 +679,9 @@
     <string name="logs_clear_filters">Rensa filter</string>
     <string name="logs_saved_applied">Sparat filter %1$s används</string>
     <string name="lists_empty_denylist">Din blockeringslista är tom</string>
-    <string name="lists_empty_denylist_body">Lägg till en domän ovan för att alltid blockera den, inklusive underdomäner.</string>
+    <string name="lists_empty_denylist_body">Lägg till en domän för att alltid blockera den, även underdomäner.</string>
     <string name="lists_empty_allowlist">Din tillåtelselista är tom</string>
-    <string name="lists_empty_allowlist_body">Lägg till en domän ovan för att alltid tillåta den, även om en blockeringslista har den.</string>
+    <string name="lists_empty_allowlist_body">Lägg till en domän för att alltid tillåta den, även om en blocklista har den.</string>
     <string name="lists_show_named">Visa: %1$s</string>
     <string name="removed_item">%1$s togs bort</string>
     <string name="appearance">Utseende</string>

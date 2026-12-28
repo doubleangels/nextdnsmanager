@@ -667,9 +667,9 @@
     <string name="logs_clear_filters">フィルタをクリア</string>
     <string name="logs_saved_applied">保存したフィルタ「%1$s」を適用中</string>
     <string name="lists_empty_denylist">拒否リストは空です</string>
-    <string name="lists_empty_denylist_body">上でドメインを追加すると、サブドメインも含めて常にブロックされます。</string>
+    <string name="lists_empty_denylist_body">ドメインを追加すると、サブドメインも含めて常にブロックされます。</string>
     <string name="lists_empty_allowlist">許可リストは空です</string>
-    <string name="lists_empty_allowlist_body">上でドメインを追加すると、ブロックリストにあっても常に許可されます。</string>
+    <string name="lists_empty_allowlist_body">ドメインを追加すると、ブロックリストにあっても常に許可されます。</string>
     <string name="lists_show_named">表示: %1$s</string>
     <string name="removed_item">%1$s を削除しました</string>
     <string name="appearance">外観</string>

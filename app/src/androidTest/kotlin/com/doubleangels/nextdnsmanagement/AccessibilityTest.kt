@@ -66,7 +66,10 @@ class AccessibilityTest {
     }
 
     private fun open(@StringRes label: Int, expect: String) {
-        rule.onNode(hasText(str(label)) and hasClickAction()).performClick()
+        val node = rule.onNode(hasText(str(label)) and hasClickAction())
+        // Settings is taller than the screen, so bring the row into view before tapping it.
+        runCatching { node.performScrollTo() }
+        node.performClick()
         waitForText(expect)
         check()
     }

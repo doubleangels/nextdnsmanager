@@ -691,9 +691,9 @@
     <string name="logs_clear_filters">Effacer les filtres</string>
     <string name="logs_saved_applied">Filtre enregistré %1$s appliqué</string>
     <string name="lists_empty_denylist">Votre liste de blocage est vide</string>
-    <string name="lists_empty_denylist_body">Ajoutez un domaine ci-dessus pour toujours le bloquer, sous-domaines compris.</string>
+    <string name="lists_empty_denylist_body">Ajoutez un domaine pour toujours le bloquer, sous-domaines compris.</string>
     <string name="lists_empty_allowlist">Votre liste d\'autorisation est vide</string>
-    <string name="lists_empty_allowlist_body">Ajoutez un domaine ci-dessus pour toujours l\'autoriser, même s\'il figure dans une liste de blocage.</string>
+    <string name="lists_empty_allowlist_body">Ajoutez un domaine pour toujours l\'autoriser, même s\'il figure dans une liste de blocage.</string>
     <string name="lists_show_named">Afficher : %1$s</string>
     <string name="removed_item">%1$s supprimé</string>
     <string name="appearance">Apparence</string>
