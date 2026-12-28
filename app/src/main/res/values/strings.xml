@@ -156,7 +156,7 @@
     <string name="upgrade_storage_title">Stored Safely</string>
     <string name="upgrade_storage_body">The key is encrypted with a key that never leaves your device\'s secure hardware, and it is only sent to api.nextdns.io.</string>
     <string name="upgrade_reset_title">Settings Start Fresh</string>
-    <string name="upgrade_reset_body">Theme, app lock and error reporting from the old version are reset. Turn app lock on again in App settings.</string>
+    <string name="upgrade_reset_body">Theme, app lock and error reporting from the old version are reset. Turn app lock on again in Settings.</string>
     <string name="upgrade_continue">Get Started</string>
     <string name="session_only">This device has no working secure storage, so your API key is kept in memory only. You\'ll need to enter it again after the app closes.</string>
     <string name="key_already_added">This API key is already added as another account.</string>
@@ -820,4 +820,5 @@
         <item quantity="one">%d added</item>
         <item quantity="other">%d added</item>
     </plurals>
+    <string name="hub_pick">Pick a section to see its settings</string>
 </resources>

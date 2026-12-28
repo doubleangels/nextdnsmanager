@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">安全保存</string>
     <string name="upgrade_storage_body">密钥使用一把永远不会离开设备安全硬件的密钥加密，并且只会发送到 api.nextdns.io。</string>
     <string name="upgrade_reset_title">设置重新开始</string>
-    <string name="upgrade_reset_body">旧版本中的主题、应用锁和错误报告设置已重置。请在应用设置中重新开启应用锁。</string>
+    <string name="upgrade_reset_body">旧版本的主题、应用锁和错误报告会被重置。请在设置中重新开启应用锁。</string>
     <string name="upgrade_continue">开始使用</string>
     <string name="session_only">此设备没有可用的安全存储，因此您的 API 密钥只保存在内存中。应用关闭后需要重新输入。</string>
     <string name="key_already_added">此 API 密钥已作为另一个账号添加。</string>
@@ -743,4 +743,5 @@
     <plurals name="catalog_added_count">
         <item quantity="other">已添加 %d 个</item>
     </plurals>
+    <string name="hub_pick">选择一个部分以查看其设置</string>
 </resources>

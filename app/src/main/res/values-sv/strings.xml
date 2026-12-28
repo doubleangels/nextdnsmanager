@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Säkert sparad</string>
     <string name="upgrade_storage_body">Nyckeln krypteras med en nyckel som aldrig lämnar enhetens säkra hårdvara, och den skickas bara till api.nextdns.io.</string>
     <string name="upgrade_reset_title">Inställningarna börjar om</string>
-    <string name="upgrade_reset_body">Tema, applås och felrapportering från den gamla versionen återställs. Slå på applåset igen i appinställningarna.</string>
+    <string name="upgrade_reset_body">Tema, applås och felrapporter från den gamla versionen återställs. Slå på applåset igen i Inställningar.</string>
     <string name="upgrade_continue">Kom igång</string>
     <string name="session_only">Den här enheten har ingen fungerande säker lagring, så din API-nyckel finns bara i minnet. Du måste ange den igen när appen har stängts.</string>
     <string name="key_already_added">Den här API-nyckeln har redan lagts till som ett annat konto.</string>
@@ -760,4 +760,5 @@
         <item quantity="one">%d tillagd</item>
         <item quantity="other">%d tillagda</item>
     </plurals>
+    <string name="hub_pick">Välj ett avsnitt för att se dess inställningar</string>
 </resources>

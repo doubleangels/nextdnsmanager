@@ -110,8 +110,10 @@ class FoldTest {
             size = next
             rule.waitForIdle()
             assertEquals("Still on Security at $next", security, shown.last())
-            // The section's title is in the top bar, and the hub's other sections are not shown.
-            assertEquals(0, rule.onAllNodesWithText(context.getString(R.string.section_privacy)).fetchSemanticsNodes().size)
+            // Folded, the section fills the screen. Unfolded, the hub sits beside it.
+            // Previews draw each destination as a placeholder, so two of them means two panes.
+            val panes = rule.onAllNodesWithText(context.getString(R.string.placeholder_title)).fetchSemanticsNodes().size
+            assertEquals("Panes at $next", if (next == unfolded) 2 else 1, panes)
         }
     }
 }

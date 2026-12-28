@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Veilig opgeslagen</string>
     <string name="upgrade_storage_body">De sleutel wordt versleuteld met een sleutel die de beveiligde hardware van je apparaat nooit verlaat, en alleen naar api.nextdns.io verstuurd.</string>
     <string name="upgrade_reset_title">Instellingen beginnen opnieuw</string>
-    <string name="upgrade_reset_body">Thema, app-vergrendeling en foutrapportage van de oude versie worden teruggezet. Zet de app-vergrendeling weer aan in de app-instellingen.</string>
+    <string name="upgrade_reset_body">Thema, app-vergrendeling en foutrapportage van de oude versie worden gereset. Zet de app-vergrendeling weer aan in Instellingen.</string>
     <string name="upgrade_continue">Aan de slag</string>
     <string name="session_only">Dit apparaat heeft geen werkende beveiligde opslag, dus je API-sleutel blijft alleen in het geheugen. Je moet hem opnieuw invoeren nadat de app is gesloten.</string>
     <string name="key_already_added">Deze API-sleutel is al als ander account toegevoegd.</string>
@@ -760,4 +760,5 @@
         <item quantity="one">%d toegevoegd</item>
         <item quantity="other">%d toegevoegd</item>
     </plurals>
+    <string name="hub_pick">Kies een onderdeel om de instellingen te zien</string>
 </resources>

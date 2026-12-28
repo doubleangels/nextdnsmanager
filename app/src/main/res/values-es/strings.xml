@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Guardada de forma segura</string>
     <string name="upgrade_storage_body">La clave se cifra con una clave que nunca sale del hardware seguro de tu dispositivo, y solo se envía a api.nextdns.io.</string>
     <string name="upgrade_reset_title">Los ajustes empiezan de cero</string>
-    <string name="upgrade_reset_body">El tema, el bloqueo de la app y los informes de errores de la versión anterior se restablecen. Vuelve a activar el bloqueo en los ajustes de la app.</string>
+    <string name="upgrade_reset_body">El tema, el bloqueo de la app y los informes de errores de la versión anterior se restablecen. Vuelve a activar el bloqueo en Ajustes.</string>
     <string name="upgrade_continue">Empezar</string>
     <string name="session_only">Este dispositivo no tiene un almacenamiento seguro que funcione, así que tu clave de API solo se guarda en memoria. Tendrás que volver a introducirla cuando se cierre la app.</string>
     <string name="key_already_added">Esta clave de API ya está añadida como otra cuenta.</string>
@@ -777,4 +777,5 @@
         <item quantity="many">%d añadidos</item>
         <item quantity="other">%d añadidos</item>
     </plurals>
+    <string name="hub_pick">Elige una sección para ver sus ajustes</string>
 </resources>

@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Stockée en sécurité</string>
     <string name="upgrade_storage_body">La clé est chiffrée avec une clé qui ne quitte jamais le matériel sécurisé de votre appareil, et elle n\'est envoyée qu\'à api.nextdns.io.</string>
     <string name="upgrade_reset_title">Les paramètres repartent de zéro</string>
-    <string name="upgrade_reset_body">Le thème, le verrouillage de l\'application et les rapports d\'erreurs de l\'ancienne version sont réinitialisés. Réactivez le verrouillage dans les paramètres de l\'application.</string>
+    <string name="upgrade_reset_body">Le thème, le verrouillage et les rapports d\'erreurs de l\'ancienne version sont réinitialisés. Réactivez le verrouillage dans Réglages.</string>
     <string name="upgrade_continue">Commencer</string>
     <string name="session_only">Cet appareil n\'a pas de stockage sécurisé fonctionnel, votre clé API est donc gardée en mémoire uniquement. Vous devrez la saisir à nouveau après la fermeture de l\'application.</string>
     <string name="key_already_added">Cette clé API est déjà ajoutée sous un autre compte.</string>
@@ -777,4 +777,5 @@
         <item quantity="many">%d ajoutés</item>
         <item quantity="other">%d ajoutés</item>
     </plurals>
+    <string name="hub_pick">Choisissez une section pour voir ses réglages</string>
 </resources>

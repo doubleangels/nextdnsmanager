@@ -1,5 +1,11 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.window.core.layout.WindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -102,6 +108,9 @@ import com.doubleangels.nextdnsmanagement.onboarding.UpgradeScreen
  * the app does not know. Editing controls in M11 to M15 read it and stay disabled.
  */
 val LocalCanEdit = compositionLocalOf { true }
+
+/** The section open beside the Protection hub on wide screens, so the hub can mark it. */
+val LocalSelectedSection = staticCompositionLocalOf<ProfileSection?> { null }
 
 /** Opens a profile section from inside a destination, such as the Profile tab of Filtering. */
 val LocalOpenSection = staticCompositionLocalOf<(ProfileSection) -> Unit> { {} }
@@ -312,9 +321,9 @@ private fun ScreenContent(
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            AnimatedVisibility(visible = !online) { Banner(stringResource(R.string.offline), MaterialTheme.colorScheme.secondaryContainer) }
+            AnimatedVisibility(visible = !online) { Banner(stringResource(R.string.offline), Icons.Outlined.CloudOff, AppTheme.status.warning.container, AppTheme.status.warning.onContainer) }
             if (settings.sessionOnly) SessionOnlyNotice(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), MaterialTheme.colorScheme.surfaceContainerHighest)
+            if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), Icons.Outlined.Visibility, MaterialTheme.colorScheme.surfaceContainerHighest)
             val modifier = Modifier.fillMaxWidth().weight(1f)
             CompositionLocalProvider(
                 LocalCanEdit provides canEdit,
@@ -334,9 +343,14 @@ private fun ScreenContent(
                             profileName = (state.profiles as? Profiles.Ready)?.selected?.name,
                             onOpenSection = { open(Screen.Section(it)) },
                         )
+                        TopLevel.Lists -> ProtectionPanes(null, state, actions, destination, modifier, open = open, back = back)
                         else -> ProfileContent(screen, state, actions, destination, modifier)
                     }
-                    is Screen.Section -> ProfileContent(screen, state, actions, destination, modifier)
+                    is Screen.Section -> if (screen.section.top == TopLevel.Lists) {
+                        ProtectionPanes(screen.section, state, actions, destination, modifier, open = open, back = back)
+                    } else {
+                        ProfileContent(screen, state, actions, destination, modifier)
+                    }
                     Screen.ManageAccounts -> ManageAccountsScreen(
                         state,
                         actions,
@@ -381,15 +395,68 @@ private fun OverflowMenu(onPin: () -> Unit) {
 }
 
 @Composable
-private fun Banner(text: String, color: Color) {
-    Surface(color = color, shape = CircleShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
+private fun Banner(text: String, icon: ImageVector, color: Color, contentColor: Color = contentColorFor(color)) {
+    Surface(color = color, contentColor = contentColor, shape = CircleShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        // An icon with the text, so the state never rests on the colour alone.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 10.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        )
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/**
+ * Protection on wide screens: the hub at 35% beside the open section at 65%, so moving
+ * between sections is one tap. Opening another section replaces the one beside the hub.
+ * Narrow screens show one or the other, as before.
+ */
+@Composable
+private fun ProtectionPanes(
+    section: ProfileSection?,
+    state: SessionState.Active,
+    actions: ShellActions,
+    destination: ProfileDestination,
+    modifier: Modifier,
+    open: (Screen) -> Unit,
+    back: () -> Unit,
+) {
+    val hub = Screen.Top(TopLevel.Lists)
+    // The guide's expanded breakpoint is the window's width, not the pane's, the same
+    // signal that turns the navigation bar into a rail.
+    val wide = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+    Box(modifier) {
+        when {
+            !wide && section == null -> ProfileContent(hub, state, actions, destination, Modifier.fillMaxSize())
+            !wide -> ProfileContent(Screen.Section(section!!), state, actions, destination, Modifier.fillMaxSize())
+            else -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CompositionLocalProvider(
+                    LocalSelectedSection provides section,
+                    LocalOpenSection provides { next ->
+                        if (next.top != TopLevel.Lists) {
+                            open(Screen.Section(next))
+                        } else if (next != section) {
+                            if (section != null) back()
+                            open(Screen.Section(next))
+                        }
+                    },
+                ) {
+                    ProfileContent(hub, state, actions, destination, Modifier.weight(0.35f).fillMaxHeight())
+                }
+                Box(Modifier.weight(0.65f).fillMaxHeight()) {
+                    if (section == null) {
+                        MessageState(icon = Icons.Outlined.TouchApp, title = stringResource(R.string.hub_pick), body = "")
+                    } else {
+                        ProfileContent(Screen.Section(section), state, actions, destination, Modifier.fillMaxSize())
+                    }
+                }
+            }
+        }
     }
 }
 

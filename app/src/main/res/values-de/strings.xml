@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Sicher gespeichert</string>
     <string name="upgrade_storage_body">Der Schlüssel wird mit einem Schlüssel verschlüsselt, der die sichere Hardware Ihres Geräts nie verlässt, und nur an api.nextdns.io gesendet.</string>
     <string name="upgrade_reset_title">Einstellungen beginnen neu</string>
-    <string name="upgrade_reset_body">Design, App-Sperre und Fehlerberichte der alten Version werden zurückgesetzt. Schalten Sie die App-Sperre in den App-Einstellungen wieder ein.</string>
+    <string name="upgrade_reset_body">Design, App-Sperre und Fehlerberichte der alten Version werden zurückgesetzt. Schalte die App-Sperre in den Einstellungen wieder ein.</string>
     <string name="upgrade_continue">Los geht\'s</string>
     <string name="session_only">Dieses Gerät hat keinen funktionierenden sicheren Speicher, daher bleibt Ihr API-Schlüssel nur im Arbeitsspeicher. Nach dem Schließen der App müssen Sie ihn erneut eingeben.</string>
     <string name="key_already_added">Dieser API-Schlüssel ist bereits als anderes Konto hinzugefügt.</string>
@@ -760,4 +760,5 @@
         <item quantity="one">%d hinzugefügt</item>
         <item quantity="other">%d hinzugefügt</item>
     </plurals>
+    <string name="hub_pick">Wähle einen Bereich, um seine Einstellungen zu sehen</string>
 </resources>

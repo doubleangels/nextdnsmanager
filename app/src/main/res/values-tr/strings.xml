@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Güvenle saklanır</string>
     <string name="upgrade_storage_body">Anahtar, cihazınızın güvenli donanımından hiç çıkmayan bir anahtarla şifrelenir ve yalnızca api.nextdns.io adresine gönderilir.</string>
     <string name="upgrade_reset_title">Ayarlar sıfırdan başlar</string>
-    <string name="upgrade_reset_body">Eski sürümdeki tema, uygulama kilidi ve hata raporlama sıfırlanır. Uygulama kilidini uygulama ayarlarından yeniden açın.</string>
+    <string name="upgrade_reset_body">Eski sürümün teması, uygulama kilidi ve hata raporları sıfırlanır. Uygulama kilidini Ayarlar\'dan yeniden açın.</string>
     <string name="upgrade_continue">Başlayın</string>
     <string name="session_only">Bu cihazda çalışan güvenli depolama yok, bu yüzden API anahtarınız yalnızca bellekte tutulur. Uygulama kapandıktan sonra anahtarı yeniden girmeniz gerekir.</string>
     <string name="key_already_added">Bu API anahtarı zaten başka bir hesap olarak eklendi.</string>
@@ -760,4 +760,5 @@
         <item quantity="one">%d eklendi</item>
         <item quantity="other">%d eklendi</item>
     </plurals>
+    <string name="hub_pick">Ayarlarını görmek için bir bölüm seçin</string>
 </resources>

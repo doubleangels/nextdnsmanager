@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.material3.ButtonDefaults
 import com.doubleangels.nextdnsmanagement.design.components.ShapedIcon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.layout.Arrangement
@@ -153,7 +154,7 @@ fun KeyRejectedScreen(state: SessionState.KeyRejected, actions: ShellActions) {
                 Text(stringResource(R.string.accounts_switch_to_named, other.label))
             }
         }
-        TextButton(onClick = { confirmRemove = true }) { Text(stringResource(R.string.accounts_remove)) }
+        TextButton(onClick = { confirmRemove = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.accounts_remove)) }
     }
     if (confirmRemove) {
         ConfirmDialog(

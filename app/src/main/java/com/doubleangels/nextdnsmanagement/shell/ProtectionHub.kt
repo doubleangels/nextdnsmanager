@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,11 +115,14 @@ fun ProtectionHub(
 @Composable
 fun SectionCard(section: ProfileSection, summary: SectionSummary?, onOpen: (ProfileSection) -> Unit) {
     val (container, content) = section.colors()
+    // Beside an open section on wide screens, its card shows as selected.
+    val selected = LocalSelectedSection.current == section
     ListItem(
+        colors = if (selected) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
         supportingContent = { Text(summary?.let { summaryText(section, it) } ?: stringResource(section.description)) },
         leadingContent = { ShapedIcon(section.icon, section.shape, size = 40.dp, container = container, content = content) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        modifier = Modifier.clickable { onOpen(section) },
+        modifier = Modifier.selectable(selected = selected, role = Role.Tab) { onOpen(section) },
     ) { Text(stringResource(section.label), style = MaterialTheme.typography.titleMedium) }
 }
 

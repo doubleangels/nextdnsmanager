@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Tallennettu turvallisesti</string>
     <string name="upgrade_storage_body">Avain salataan avaimella, joka ei koskaan poistu laitteesi suojatusta laitteistosta, ja se lähetetään vain osoitteeseen api.nextdns.io.</string>
     <string name="upgrade_reset_title">Asetukset alkavat alusta</string>
-    <string name="upgrade_reset_body">Vanhan version teema, sovelluslukko ja virheraportointi nollataan. Ota sovelluslukko uudelleen käyttöön sovelluksen asetuksista.</string>
+    <string name="upgrade_reset_body">Vanhan version teema, sovelluslukko ja virheraportit nollataan. Ota sovelluslukko uudelleen käyttöön Asetuksissa.</string>
     <string name="upgrade_continue">Aloita</string>
     <string name="session_only">Tässä laitteessa ei ole toimivaa suojattua tallennustilaa, joten API-avaimesi säilytetään vain muistissa. Sinun täytyy syöttää se uudelleen, kun sovellus on suljettu.</string>
     <string name="key_already_added">Tämä API-avain on jo lisätty toisena tilinä.</string>
@@ -760,4 +760,5 @@
         <item quantity="one">%d lisätty</item>
         <item quantity="other">%d lisätty</item>
     </plurals>
+    <string name="hub_pick">Valitse osio nähdäksesi sen asetukset</string>
 </resources>

@@ -124,7 +124,7 @@
     <string name="upgrade_storage_title">Bezpiecznie zapisany</string>
     <string name="upgrade_storage_body">Klucz jest szyfrowany kluczem, który nigdy nie opuszcza bezpiecznego sprzętu urządzenia, i wysyłany tylko do api.nextdns.io.</string>
     <string name="upgrade_reset_title">Ustawienia zaczynają się od nowa</string>
-    <string name="upgrade_reset_body">Motyw, blokada aplikacji i raportowanie błędów ze starej wersji zostają zresetowane. Włącz blokadę ponownie w ustawieniach aplikacji.</string>
+    <string name="upgrade_reset_body">Motyw, blokada aplikacji i raporty błędów ze starej wersji zostają zresetowane. Włącz blokadę ponownie w Ustawieniach.</string>
     <string name="upgrade_continue">Zaczynamy</string>
     <string name="session_only">To urządzenie nie ma działającego bezpiecznego magazynu, więc klucz API jest przechowywany tylko w pamięci. Po zamknięciu aplikacji trzeba będzie go wpisać ponownie.</string>
     <string name="key_already_added">Ten klucz API został już dodany jako inne konto.</string>
@@ -794,4 +794,5 @@
         <item quantity="many">%d dodanych</item>
         <item quantity="other">%d dodanego</item>
     </plurals>
+    <string name="hub_pick">Wybierz sekcję, aby zobaczyć jej ustawienia</string>
 </resources>
