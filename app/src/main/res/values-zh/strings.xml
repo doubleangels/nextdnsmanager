@@ -677,7 +677,7 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="dynamic_color">动态取色</string>
-    <string name="dynamic_color_summary">使用壁纸的颜色。关闭后使用应用的蓝色。</string>
+    <string name="dynamic_color_summary">使用壁纸的颜色。关闭后可选择固定调色板。</string>
     <string name="pure_black">纯黑</string>
     <string name="pure_black_summary">深色主题使用黑色背景，适合 OLED 屏幕</string>
     <string name="tab_dashboard">仪表板</string>
@@ -744,4 +744,31 @@
         <item quantity="other">已添加 %d 个</item>
     </plurals>
     <string name="hub_pick">选择一个部分以查看其设置</string>
+    <string name="seed_title">调色板</string>
+    <string name="seed_network_blue">网络蓝</string>
+    <string name="seed_terminal_slate">终端石板</string>
+    <string name="seed_shield_emerald">盾牌翠绿</string>
+    <string name="range_hour">1 小时</string>
+    <string name="report_range_hour">过去 1 小时</string>
+    <string name="overview_open_logs">在日志中显示</string>
+    <string name="overview_open_blocked">显示已拦截的查询</string>
+    <string name="overview_show_protocols">显示协议</string>
+    <string name="overview_show_devices">显示设备</string>
+    <string name="overview_fix_setup">修复设置</string>
+    <string name="behavior">行为</string>
+    <string name="launch_tab">启动时打开</string>
+    <string name="swipe_triage">滑动以允许或拦截</string>
+    <string name="swipe_triage_summary">在日志中，向右滑动查询可允许其域名，向左滑动可拦截。</string>
+    <string name="logs_open_rule">在%1$s中打开</string>
+    <string name="lists_conflict_allowlist">此域名在允许列表中，允许列表优先于拒绝列表，因此在此拦截无效。</string>
+    <string name="lists_conflict_denylist">此域名在拒绝列表中。在此允许将覆盖该拦截。</string>
+    <string name="lists_move_from_allowlist">从允许列表移过来</string>
+    <string name="lists_move_from_denylist">从拒绝列表移过来</string>
+    <string name="tile_label">NextDNS 日志</string>
+    <string name="tile_protected">已保护</string>
+    <string name="tile_failing">私人 DNS 失败</string>
+    <string name="tile_not_protected">未使用 NextDNS</string>
+    <string name="tile_offline">离线</string>
+    <string name="profile_copy_id">复制 %1$s 的 ID</string>
+    <string name="profile_new">新建配置文件</string>
 </resources>

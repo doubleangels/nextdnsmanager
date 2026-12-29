@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.tile.LogsTile
+import com.doubleangels.nextdnsmanagement.shell.LocalBehavior
+import com.doubleangels.nextdnsmanagement.shell.BehaviorSettings
 import com.doubleangels.nextdnsmanagement.alerts.Alerts
 import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
 import com.doubleangels.nextdnsmanagement.core.setup.HostnameMatch
@@ -58,6 +61,7 @@ import com.doubleangels.nextdnsmanagement.lists.BlocklistsPane
 import com.doubleangels.nextdnsmanagement.lists.rememberBlocklists
 import com.doubleangels.nextdnsmanagement.core.api.ListKind
 import com.doubleangels.nextdnsmanagement.design.ThemeMode
+import com.doubleangels.nextdnsmanagement.design.ThemeSeed
 import com.doubleangels.nextdnsmanagement.design.ThemeSettings
 import androidx.activity.SystemBarStyle
 import android.graphics.Color
@@ -117,6 +121,7 @@ class MainActivity : ComponentActivity(), ShellActions {
     private var widgetNames by mutableStateOf(false)
 
     private var look by mutableStateOf(ThemeSettings())
+    private var behaviorState by mutableStateOf(BehaviorSettings())
 
     private var crashReportsOn by mutableStateOf(false)
     private var alertsVersion by mutableIntStateOf(0)
@@ -137,12 +142,21 @@ class MainActivity : ComponentActivity(), ShellActions {
         enableEdgeToEdge()
         keepSplashWhileInitializing()
         // A recreated activity has already handled its intent.
+        behaviorState = BehaviorSettings(
+            launchTab = TopLevel.entries.firstOrNull { it.name == graph.preferences.launchTab } ?: TopLevel.Overview,
+            swipeTriage = graph.preferences.swipeTriage,
+        )
         if (savedInstanceState == null) readIntent(intent)
+        // A fresh start opens on the chosen tab, unless a link or shortcut asked for a screen.
+        if (savedInstanceState == null && navRequest == null && behaviorState.launchTab != TopLevel.Overview) {
+            navRequest = Screen.Top(behaviorState.launchTab)
+        }
         widgetNames = graph.preferences.widgetShowsNames
         look = ThemeSettings(
             mode = ThemeMode.fromName(graph.preferences.themeMode),
             dynamicColor = graph.preferences.dynamicColor,
             pureBlack = graph.preferences.pureBlack,
+            seed = ThemeSeed.fromName(graph.preferences.themeSeed),
         )
         crashReportsOn = graph.telemetry.enabled
         checkWhatsNew()
@@ -211,6 +225,7 @@ class MainActivity : ComponentActivity(), ShellActions {
                     crashReports = crashReportsOn,
                     notifications = graph.notifier.allowed,
                     theme = look,
+                    behavior = behaviorState,
                     alerts = AlertSettings(
                         summary = SummaryFrequency.fromName(graph.preferences.summaryFrequency),
                         privateDns = graph.preferences.privateDnsAlert,
@@ -241,8 +256,8 @@ class MainActivity : ComponentActivity(), ShellActions {
                     }
                 }
             }
-            AppTheme(darkTheme = dark, dynamicColor = look.dynamicColor, pureBlack = look.pureBlack) {
-                CompositionLocalProvider(LocalFavicons provides graph.favicons, LocalDeviceUse provides deviceUse) {
+            AppTheme(darkTheme = dark, dynamicColor = look.dynamicColor, pureBlack = look.pureBlack, seed = look.seed) {
+                CompositionLocalProvider(LocalFavicons provides graph.favicons, LocalDeviceUse provides deviceUse, LocalBehavior provides behaviorState) {
                     AppRoot(
                         state, online, settings, this,
                         request = navRequest,
@@ -305,6 +320,8 @@ class MainActivity : ComponentActivity(), ShellActions {
                 val profile = intent.getStringExtra(ProfileWidget.EXTRA_PROFILE) ?: return
                 linkTarget = LinkTarget(account.take(64), profile.take(64), screen = null)
             }
+            // The Quick Settings tile: the selected profile's Logs.
+            LogsTile.ACTION_OPEN_LOGS -> navRequest = Screen.Top(TopLevel.Logs)
             AppShortcuts.ACTION_OPEN -> {
                 val route = ShortcutRoutes.parse(
                     intent.getStringExtra(AppShortcuts.EXTRA_ACCOUNT),
@@ -551,7 +568,14 @@ class MainActivity : ComponentActivity(), ShellActions {
         graph.preferences.themeMode = theme.mode.name
         graph.preferences.dynamicColor = theme.dynamicColor
         graph.preferences.pureBlack = theme.pureBlack
+        graph.preferences.themeSeed = theme.seed.name
         look = theme
+    }
+
+    override fun setBehavior(behavior: BehaviorSettings) {
+        graph.preferences.launchTab = behavior.launchTab.name
+        graph.preferences.swipeTriage = behavior.swipeTriage
+        behaviorState = behavior
     }
 
     override fun setCrashReports(enabled: Boolean) {

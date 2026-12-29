@@ -701,7 +701,7 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="dynamic_color">Colori dinamici</string>
-    <string name="dynamic_color_summary">Usa i colori dello sfondo. Disattivato usa il blu dell\'app.</string>
+    <string name="dynamic_color_summary">Usa i colori dello sfondo. Se disattivato, scegli una tavolozza fissa.</string>
     <string name="pure_black">Nero puro</string>
     <string name="pure_black_summary">Sfondo nero nel tema scuro, per schermi OLED</string>
     <string name="tab_dashboard">Dashboard</string>
@@ -778,4 +778,31 @@
         <item quantity="other">%d aggiunti</item>
     </plurals>
     <string name="hub_pick">Scegli una sezione per vederne le impostazioni</string>
+    <string name="seed_title">Tavolozza</string>
+    <string name="seed_network_blue">Blu rete</string>
+    <string name="seed_terminal_slate">Ardesia</string>
+    <string name="seed_shield_emerald">Scudo smeraldo</string>
+    <string name="range_hour">1 h</string>
+    <string name="report_range_hour">Ultima ora</string>
+    <string name="overview_open_logs">Mostra nei log</string>
+    <string name="overview_open_blocked">Mostra le query bloccate</string>
+    <string name="overview_show_protocols">Mostra i protocolli</string>
+    <string name="overview_show_devices">Mostra i dispositivi</string>
+    <string name="overview_fix_setup">Correggi</string>
+    <string name="behavior">Comportamento</string>
+    <string name="launch_tab">Apri su</string>
+    <string name="swipe_triage">Scorri per consentire o bloccare</string>
+    <string name="swipe_triage_summary">Nei log, scorri una query a destra per consentire il dominio o a sinistra per bloccarlo.</string>
+    <string name="logs_open_rule">Apri in %1$s</string>
+    <string name="lists_conflict_allowlist">Questo dominio è nella lista consentiti, che prevale sulla lista bloccati, quindi bloccarlo qui non ha effetto.</string>
+    <string name="lists_conflict_denylist">Questo dominio è nella lista bloccati. Consentirlo qui annulla il blocco.</string>
+    <string name="lists_move_from_allowlist">Sposta dalla lista consentiti</string>
+    <string name="lists_move_from_denylist">Sposta dalla lista bloccati</string>
+    <string name="tile_label">Log di NextDNS</string>
+    <string name="tile_protected">Protetto</string>
+    <string name="tile_failing">DNS privato non funziona</string>
+    <string name="tile_not_protected">NextDNS non in uso</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Copia l\'ID di %1$s</string>
+    <string name="profile_new">Nuovo profilo</string>
 </resources>

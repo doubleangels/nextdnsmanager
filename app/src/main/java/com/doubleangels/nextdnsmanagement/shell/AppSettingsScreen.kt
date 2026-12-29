@@ -1,5 +1,18 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.outlined.Swipe
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.AnimatedVisibility
 import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.outlined.Close
@@ -72,6 +85,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.doubleangels.nextdnsmanagement.design.ThemeMode
+import com.doubleangels.nextdnsmanagement.design.ThemeSeed
 import com.doubleangels.nextdnsmanagement.design.ThemeSettings
 import com.doubleangels.nextdnsmanagement.core.session.LockTimeout
 import com.doubleangels.nextdnsmanagement.design.components.ConfirmDialog
@@ -103,6 +117,9 @@ fun AppSettingsScreen(
 
             SectionHeader(stringResource(R.string.appearance))
             AppearanceGroup(state.theme, actions::setAppearance)
+
+            SectionHeader(stringResource(R.string.behavior))
+            BehaviorGroup(state.behavior, actions::setBehavior)
 
             SectionHeader(stringResource(R.string.settings_security_privacy))
             ListGroup {
@@ -353,6 +370,8 @@ private fun AppearanceGroup(theme: ThemeSettings, onChange: (ThemeSettings) -> U
             summary = stringResource(R.string.dynamic_color_summary),
             icon = Icons.Outlined.Palette,
         )
+        // Fixed palettes, for when the wallpaper's colours are not wanted.
+        AnimatedVisibility(visible = !theme.dynamicColor) { SeedPicker(theme.seed) { onChange(theme.copy(seed = it)) } }
         SwitchRow(
             title = stringResource(R.string.pure_black),
             checked = theme.pureBlack,
@@ -361,6 +380,83 @@ private fun AppearanceGroup(theme: ThemeSettings, onChange: (ThemeSettings) -> U
             enabled = theme.mode != ThemeMode.Light,
             icon = Icons.Outlined.Contrast,
         )
+    }
+}
+
+/** The tab the app opens on, and swipe-to-triage in Logs. */
+@Composable
+private fun BehaviorGroup(behavior: BehaviorSettings, onChange: (BehaviorSettings) -> Unit) {
+    ListGroup {
+        var open by remember { mutableStateOf(false) }
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.launch_tab)) },
+            supportingContent = { Text(stringResource(behavior.launchTab.label)) },
+            leadingContent = { RowIcon(Icons.Outlined.Home) },
+            trailingContent = {
+                Box {
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        TopLevel.entries.forEach { tab ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(tab.label)) },
+                                leadingIcon = { Icon(tab.icon, contentDescription = null) },
+                                trailingIcon = { if (tab == behavior.launchTab) Icon(Icons.Filled.Check, contentDescription = null) },
+                                onClick = { open = false; onChange(behavior.copy(launchTab = tab)) },
+                            )
+                        }
+                    }
+                }
+            },
+            modifier = Modifier.clickable { open = true },
+        )
+        SwitchRow(
+            title = stringResource(R.string.swipe_triage),
+            checked = behavior.swipeTriage,
+            onCheckedChange = { onChange(behavior.copy(swipeTriage = it)) },
+            summary = stringResource(R.string.swipe_triage_summary),
+            icon = Icons.Outlined.Swipe,
+        )
+    }
+}
+
+/** Three swatches, each a filled circle with its name under it, and a check on the one in use. */
+@Composable
+private fun SeedPicker(selected: ThemeSeed, onSelect: (ThemeSeed) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(stringResource(R.string.seed_title), style = MaterialTheme.typography.bodyLarge)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).selectableGroup(),
+        ) {
+            ThemeSeed.entries.forEach { seed ->
+                val on = seed == selected
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.medium)
+                        .selectable(selected = on, role = Role.RadioButton) { onSelect(seed) }
+                        .padding(vertical = 8.dp),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(seed.seed)
+                            .then(if (on) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
+                    ) {
+                        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White)
+                    }
+                    Text(
+                        stringResource(seed.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

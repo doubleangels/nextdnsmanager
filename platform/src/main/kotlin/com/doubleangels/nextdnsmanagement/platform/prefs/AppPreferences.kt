@@ -146,6 +146,21 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getBoolean(DYNAMIC_COLOR, true)
         set(value) = prefs.edit().putBoolean(DYNAMIC_COLOR, value).apply()
 
+    /** The fixed palette used while dynamic colour is off, by name. */
+    public var themeSeed: String?
+        get() = prefs.getString(THEME_SEED, null)
+        set(value) = prefs.edit().putString(THEME_SEED, value).apply()
+
+    /** The tab the app opens on, by name. */
+    public var launchTab: String?
+        get() = prefs.getString(LAUNCH_TAB, null)
+        set(value) = prefs.edit().putString(LAUNCH_TAB, value).apply()
+
+    /** Log rows swipe right to allow and left to block. */
+    public var swipeTriage: Boolean
+        get() = prefs.getBoolean(SWIPE_TRIAGE, false)
+        set(value) = prefs.edit().putBoolean(SWIPE_TRIAGE, value).apply()
+
     /** Dark theme uses a pure black canvas, for OLED screens. */
     public var pureBlack: Boolean
         get() = prefs.getBoolean(PURE_BLACK, false)
@@ -176,6 +191,9 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val THEME_MODE = "themeMode"
         private const val DYNAMIC_COLOR = "dynamicColor"
         private const val PURE_BLACK = "pureBlack"
+        private const val THEME_SEED = "themeSeed"
+        private const val LAUNCH_TAB = "launchTab"
+        private const val SWIPE_TRIAGE = "swipeTriage"
         private const val NOTIFICATIONS_ASKED = "notificationsAsked"
         private const val OVERVIEW_TOP_BLOCKED = "overviewTopBlocked"
         private const val SUMMARY_FREQUENCY = "summaryFrequency"

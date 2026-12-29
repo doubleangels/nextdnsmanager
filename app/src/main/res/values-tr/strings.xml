@@ -689,7 +689,7 @@
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
     <string name="dynamic_color">Dinamik Renk</string>
-    <string name="dynamic_color_summary">Duvar kağıdınızın renklerini kullanır. Kapalıyken uygulamanın mavisi kullanılır.</string>
+    <string name="dynamic_color_summary">Duvar kâğıdındaki renkleri kullanır. Kapalıyken sabit bir palet seçin.</string>
     <string name="pure_black">Saf Siyah</string>
     <string name="pure_black_summary">Koyu temada siyah arka plan, OLED ekranlar için</string>
     <string name="tab_dashboard">Pano</string>
@@ -761,4 +761,31 @@
         <item quantity="other">%d eklendi</item>
     </plurals>
     <string name="hub_pick">Ayarlarını görmek için bir bölüm seçin</string>
+    <string name="seed_title">Palet</string>
+    <string name="seed_network_blue">Ağ Mavisi</string>
+    <string name="seed_terminal_slate">Terminal Arduvazı</string>
+    <string name="seed_shield_emerald">Kalkan Zümrüdü</string>
+    <string name="range_hour">1 sa</string>
+    <string name="report_range_hour">Son bir saat</string>
+    <string name="overview_open_logs">Kayıtlarda göster</string>
+    <string name="overview_open_blocked">Engellenen sorguları göster</string>
+    <string name="overview_show_protocols">Protokolleri göster</string>
+    <string name="overview_show_devices">Cihazları göster</string>
+    <string name="overview_fix_setup">Düzelt</string>
+    <string name="behavior">Davranış</string>
+    <string name="launch_tab">Açılış sekmesi</string>
+    <string name="swipe_triage">İzin vermek veya engellemek için kaydır</string>
+    <string name="swipe_triage_summary">Kayıtlarda bir sorguyu sağa kaydırarak alan adına izin verin, sola kaydırarak engelleyin.</string>
+    <string name="logs_open_rule">%1$s içinde aç</string>
+    <string name="lists_conflict_allowlist">Bu alan adı izin listesinde ve izin listesi engel listesinden önce gelir, bu yüzden burada engellemek işe yaramaz.</string>
+    <string name="lists_conflict_denylist">Bu alan adı engel listesinde. Burada izin vermek bu engeli geçersiz kılar.</string>
+    <string name="lists_move_from_allowlist">İzin listesinden taşı</string>
+    <string name="lists_move_from_denylist">Engel listesinden taşı</string>
+    <string name="tile_label">NextDNS Kayıtları</string>
+    <string name="tile_protected">Korunuyor</string>
+    <string name="tile_failing">Özel DNS çalışmıyor</string>
+    <string name="tile_not_protected">NextDNS kullanılmıyor</string>
+    <string name="tile_offline">Çevrimdışı</string>
+    <string name="profile_copy_id">%1$s kimliğini kopyala</string>
+    <string name="profile_new">Yeni Profil</string>
 </resources>

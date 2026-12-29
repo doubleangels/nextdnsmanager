@@ -1,5 +1,14 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.ContentCopy
+import com.doubleangels.nextdnsmanagement.design.components.copyTick
+import com.doubleangels.nextdnsmanagement.design.components.copyText
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
+import com.doubleangels.nextdnsmanagement.core.logs.LogFilter
 import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -117,6 +126,9 @@ val LocalOpenSection = staticCompositionLocalOf<(ProfileSection) -> Unit> { {} }
 
 /** Opens Logs searched for a domain. */
 val LocalOpenLogs = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** Opens Logs with a whole filter, such as Blocked queries of one device. */
+val LocalOpenLogsFiltered = staticCompositionLocalOf<(LogFilter) -> Unit> { {} }
 
 /** Whether this device's Private DNS points at a profile, and works. Null when unknown. */
 enum class DeviceUse { Working, Failing }
@@ -311,7 +323,7 @@ private fun ScreenContent(
                 actions = {
                     if (profileScreen || screen == Screen.Top(TopLevel.AppSettings)) {
                         AccountSwitcher(state, actions, onAdd = { open(Screen.AddAccount) }, onManage = { open(Screen.ManageAccounts) })
-                        ProfilePill(state.profiles, actions)
+                        ProfilePill(state.profiles, actions, onNew = { open(Screen.Section(ProfileSection.Settings)) })
                         if (settings.canPinShortcuts && (state.profiles as? Profiles.Ready)?.selected != null) {
                             OverflowMenu(onPin = { actions.pinShortcut(screen) })
                         }
@@ -330,6 +342,10 @@ private fun ScreenContent(
                 LocalOpenSection provides { open(Screen.Section(it)) },
                 LocalOpenLogs provides { query ->
                     LogsRequest.search.value = query
+                    open(Screen.Top(TopLevel.Logs))
+                },
+                LocalOpenLogsFiltered provides { filter ->
+                    LogsRequest.filter.value = filter
                     open(Screen.Top(TopLevel.Logs))
                 },
             ) {
@@ -412,7 +428,7 @@ private fun Banner(text: String, icon: ImageVector, color: Color, contentColor: 
 }
 
 /**
- * Protection on wide screens: the hub at 35% beside the open section at 65%, so moving
+ * Protection on wide screens: the hub at 36% beside the open section at 64%, so moving
  * between sections is one tap. Opening another section replaces the one beside the hub.
  * Narrow screens show one or the other, as before.
  */
@@ -446,9 +462,9 @@ private fun ProtectionPanes(
                         }
                     },
                 ) {
-                    ProfileContent(hub, state, actions, destination, Modifier.weight(0.35f).fillMaxHeight())
+                    ProfileContent(hub, state, actions, destination, Modifier.weight(0.36f).fillMaxHeight())
                 }
-                Box(Modifier.weight(0.65f).fillMaxHeight()) {
+                Box(Modifier.weight(0.64f).fillMaxHeight()) {
                     if (section == null) {
                         MessageState(icon = Icons.Outlined.TouchApp, title = stringResource(R.string.hub_pick), body = "")
                     } else {
@@ -494,7 +510,9 @@ private fun ProfileContent(screen: Screen, state: SessionState.Active, actions: 
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProfilePill(profiles: Profiles, actions: ShellActions) {
+private fun ProfilePill(profiles: Profiles, actions: ShellActions, onNew: () -> Unit = {}) {
+    val context = LocalContext.current
+    val view = LocalView.current
     when (profiles) {
         Profiles.Loading -> CircularProgressIndicator(Modifier.padding(horizontal = 16.dp).size(24.dp))
         is Profiles.Failed -> Unit
@@ -544,13 +562,33 @@ private fun ProfilePill(profiles: Profiles, actions: ShellActions) {
                                         !profile.role.canEdit -> ({ Text(stringResource(R.string.view_only)) })
                                         else -> null
                                     },
-                                    trailingContent = { if (profile.id == selected.id) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.profile_selected)) },
+                                    trailingContent = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            // The ID, for support and for other devices, one tap to copy.
+                                            IconButton(onClick = { view.copyTick(); context.copyText(profile.name, profile.id.value, sensitive = true) }) {
+                                                Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.profile_copy_id, profile.name))
+                                            }
+                                            if (profile.id == selected.id) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.profile_selected))
+                                        }
+                                    },
                                     modifier = Modifier.clickable {
                                         open = false
                                         actions.selectProfile(profile.id)
                                     },
-                                ) { Text(profile.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                ) {
+                                    Column {
+                                        Text(profile.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(profile.id.value, style = AppTheme.text.monoSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    }
+                                }
                             }
+                        }
+                        FilledTonalButton(
+                            onClick = { open = false; onNew() },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Text(stringResource(R.string.profile_new), Modifier.padding(start = ButtonDefaults.IconSpacing))
                         }
                     }
                 }

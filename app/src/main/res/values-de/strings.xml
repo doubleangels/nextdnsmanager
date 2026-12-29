@@ -689,7 +689,7 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="dynamic_color">Dynamische Farben</string>
-    <string name="dynamic_color_summary">Farben aus dem Hintergrundbild verwenden. Aus nutzt das Blau der App.</string>
+    <string name="dynamic_color_summary">Farben vom Hintergrundbild verwenden. Aus: feste Palette wählen.</string>
     <string name="pure_black">Reines Schwarz</string>
     <string name="pure_black_summary">Schwarzer Hintergrund im dunklen Design, für OLED-Displays</string>
     <string name="tab_dashboard">Dashboard</string>
@@ -761,4 +761,31 @@
         <item quantity="other">%d hinzugefügt</item>
     </plurals>
     <string name="hub_pick">Wähle einen Bereich, um seine Einstellungen zu sehen</string>
+    <string name="seed_title">Farbpalette</string>
+    <string name="seed_network_blue">Netzwerkblau</string>
+    <string name="seed_terminal_slate">Terminalschiefer</string>
+    <string name="seed_shield_emerald">Schildsmaragd</string>
+    <string name="range_hour">1 Std.</string>
+    <string name="report_range_hour">Letzte Stunde</string>
+    <string name="overview_open_logs">In Protokollen zeigen</string>
+    <string name="overview_open_blocked">Blockierte Anfragen zeigen</string>
+    <string name="overview_show_protocols">Protokolle zeigen</string>
+    <string name="overview_show_devices">Geräte zeigen</string>
+    <string name="overview_fix_setup">Einrichtung prüfen</string>
+    <string name="behavior">Verhalten</string>
+    <string name="launch_tab">Starten mit</string>
+    <string name="swipe_triage">Wischen zum Zulassen oder Blockieren</string>
+    <string name="swipe_triage_summary">Wische in den Protokollen eine Anfrage nach rechts, um ihre Domain zuzulassen, oder nach links, um sie zu blockieren.</string>
+    <string name="logs_open_rule">In %1$s öffnen</string>
+    <string name="lists_conflict_allowlist">Diese Domain steht auf der Zulassungsliste, die Vorrang vor der Sperrliste hat. Hier zu blockieren bewirkt nichts.</string>
+    <string name="lists_conflict_denylist">Diese Domain steht auf der Sperrliste. Wird sie hier zugelassen, hebt das die Sperre auf.</string>
+    <string name="lists_move_from_allowlist">Von Zulassungsliste verschieben</string>
+    <string name="lists_move_from_denylist">Von Sperrliste verschieben</string>
+    <string name="tile_label">NextDNS-Protokolle</string>
+    <string name="tile_protected">Geschützt</string>
+    <string name="tile_failing">Privates DNS gestört</string>
+    <string name="tile_not_protected">NextDNS nicht aktiv</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">ID von %1$s kopieren</string>
+    <string name="profile_new">Neues Profil</string>
 </resources>

@@ -59,10 +59,10 @@ class ColorTest {
 
     @Test
     fun fallbackSchemesMeetTheirContrastLevel() {
-        for (level in ContrastLevel.entries) {
+        for (seed in ThemeSeed.entries) for (level in ContrastLevel.entries) {
             for (dark in listOf(false, true)) {
-                val s = fallbackScheme(dark, level)
-                val what = "${if (dark) "dark" else "light"} $level"
+                val s = fallbackScheme(dark, level, seed)
+                val what = "$seed ${if (dark) "dark" else "light"} $level"
                 // Material guarantees 4.5:1 for standard and medium schemes and 7:1 for high.
                 val min = if (level == ContrastLevel.High) 7.0 else 4.5
                 schemePairs(s).forEach { (name, pair) -> assertContrast("$what $name", pair.first, pair.second, min) }
@@ -72,11 +72,13 @@ class ColorTest {
     }
 
     @Test
-    fun brandBlueIsTheLightPrimaryContainerFamily() {
-        val brand = ColorMath.toOklch(0xFF007BFF.toInt())
-        for (dark in listOf(false, true)) {
-            val primary = ColorMath.toOklch(fallbackScheme(dark, ContrastLevel.Standard).primary.toArgb())
-            assertTrue("primary hue stays on the brand", ColorMath.hueNear(primary.h, brand.h, 10.0))
+    fun eachPaletteKeepsItsSeedHue() {
+        for (seed in ThemeSeed.entries) {
+            val wanted = ColorMath.toOklch(seed.seed.toArgb())
+            for (dark in listOf(false, true)) {
+                val primary = ColorMath.toOklch(fallbackScheme(dark, ContrastLevel.Standard, seed).primary.toArgb())
+                assertTrue("$seed primary hue stays on its seed", ColorMath.hueNear(primary.h, wanted.h, 10.0))
+            }
         }
     }
 

@@ -185,6 +185,16 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
     /** Allows [domain] for a while. The background check takes it off again. */
     fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
 
+    /** Takes back a Block or Allow from the snackbar. */
+    fun undo(domain: String, kind: ListKind) {
+        val profile = key?.profile ?: return
+        val api = api ?: return
+        graph.session.current?.scope?.launch {
+            val result = api.removeEntry(profile, kind, domain)
+            if (result is ApiResult.Failure) post { LogsMessage.Failed(it, result.error) }
+        }
+    }
+
     fun toggleWatch(domain: String) {
         val outcome = graph.domainOps.toggleWatch(domain)
         post { LogsMessage.Domain(it, outcome) }

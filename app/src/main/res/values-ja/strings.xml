@@ -677,7 +677,7 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="dynamic_color">ダイナミックカラー</string>
-    <string name="dynamic_color_summary">壁紙の色を使います。オフにするとアプリの青になります。</string>
+    <string name="dynamic_color_summary">壁紙の色を使います。オフにすると固定パレットを選べます。</string>
     <string name="pure_black">ピュアブラック</string>
     <string name="pure_black_summary">ダークテーマで黒い背景を使います（有機ELディスプレイ向け）</string>
     <string name="tab_dashboard">ダッシュボード</string>
@@ -744,4 +744,31 @@
         <item quantity="other">%d 件追加済み</item>
     </plurals>
     <string name="hub_pick">セクションを選ぶと設定が表示されます</string>
+    <string name="seed_title">パレット</string>
+    <string name="seed_network_blue">ネットワークブルー</string>
+    <string name="seed_terminal_slate">ターミナルスレート</string>
+    <string name="seed_shield_emerald">シールドエメラルド</string>
+    <string name="range_hour">1時間</string>
+    <string name="report_range_hour">過去1時間</string>
+    <string name="overview_open_logs">ログに表示</string>
+    <string name="overview_open_blocked">ブロックしたクエリを表示</string>
+    <string name="overview_show_protocols">プロトコルを表示</string>
+    <string name="overview_show_devices">デバイスを表示</string>
+    <string name="overview_fix_setup">設定を修正</string>
+    <string name="behavior">動作</string>
+    <string name="launch_tab">起動時のタブ</string>
+    <string name="swipe_triage">スワイプで許可またはブロック</string>
+    <string name="swipe_triage_summary">ログでクエリを右にスワイプするとドメインを許可、左にスワイプするとブロックします。</string>
+    <string name="logs_open_rule">%1$sで開く</string>
+    <string name="lists_conflict_allowlist">このドメインは許可リストにあり、拒否リストより優先されるため、ここでブロックしても効果はありません。</string>
+    <string name="lists_conflict_denylist">このドメインは拒否リストにあります。ここで許可するとそのブロックより優先されます。</string>
+    <string name="lists_move_from_allowlist">許可リストから移動</string>
+    <string name="lists_move_from_denylist">拒否リストから移動</string>
+    <string name="tile_label">NextDNS ログ</string>
+    <string name="tile_protected">保護中</string>
+    <string name="tile_failing">プライベート DNS 失敗</string>
+    <string name="tile_not_protected">NextDNS 未使用</string>
+    <string name="tile_offline">オフライン</string>
+    <string name="profile_copy_id">%1$s の ID をコピー</string>
+    <string name="profile_new">新しいプロファイル</string>
 </resources>

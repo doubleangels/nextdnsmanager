@@ -37,6 +37,7 @@ public sealed interface TimeRange {
 
 /** The ranges offered as segmented buttons, with the bucket sizes the old app used. */
 public enum class PresetRange(override val from: String, override val intervalSeconds: Long, private val earlier: String) : TimeRange {
+    Hour("-1h", 300, "-2h"),
     Day("-24h", 3_600, "-48h"),
     Week("-7d", 21_600, "-14d"),
     Month("-30d", 86_400, "-60d"),

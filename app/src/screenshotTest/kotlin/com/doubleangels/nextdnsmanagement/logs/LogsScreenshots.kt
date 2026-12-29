@@ -55,7 +55,7 @@ private fun entry(
     device = device,
 )
 
-private val blocklist = LogReason("nextdns-recommended", "NextDNS Ads & Trackers Blocklist")
+private val blocklist = LogReason("blocklist:nextdns-recommended", "NextDNS Ads & Trackers Blocklist")
 
 private val items = listOf(
     entry(4, "app-measurement.com", "blocked", listOf(blocklist), tracker = "google_analytics"),

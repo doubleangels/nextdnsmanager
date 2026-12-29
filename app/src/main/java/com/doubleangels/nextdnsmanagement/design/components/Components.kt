@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -162,6 +163,7 @@ fun SwitchRow(
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
+    val haptics = rememberHaptics()
     ListItem(
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
         supportingContent = summary?.let { { Text(it) } },
@@ -175,7 +177,7 @@ fun SwitchRow(
         },
         modifier = modifier
             .sizeIn(minHeight = 56.dp)
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch) { haptics.confirm(); onCheckedChange(it) },
     ) { Text(title) }
 }
 
@@ -317,6 +319,7 @@ fun AccountAvatar(label: String, modifier: Modifier = Modifier) {
 fun ListGroup(modifier: Modifier = Modifier, inset: Dp = 16.dp, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val color = scheme.surfaceContainerLow
+    val outline = AppTheme.cardOutline
     var tiles by remember { mutableStateOf(emptyList<IntRect>()) }
     Layout(
         content = { MaterialTheme(colorScheme = scheme.copy(surface = color), content = content) },
@@ -327,8 +330,12 @@ fun ListGroup(modifier: Modifier = Modifier, inset: Dp = 16.dp, content: @Compos
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
             .drawBehind {
                 tiles.forEachIndexed { i, tile ->
-                    val outline = segmentShape(i, tiles.size).createOutline(tile.size.toSize(), layoutDirection, this)
-                    translate(tile.left.toFloat(), tile.top.toFloat()) { drawOutline(outline, color) }
+                    val shape = segmentShape(i, tiles.size).createOutline(tile.size.toSize(), layoutDirection, this)
+                    translate(tile.left.toFloat(), tile.top.toFloat()) {
+                        drawOutline(shape, color)
+                        // A hairline keeps tile edges crisp on a pure black canvas.
+                        outline?.let { drawOutline(shape, it.brush, style = Stroke(it.width.toPx())) }
+                    }
                 }
             },
     ) { measurables, constraints ->

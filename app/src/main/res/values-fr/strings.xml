@@ -701,7 +701,7 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="dynamic_color">Couleurs dynamiques</string>
-    <string name="dynamic_color_summary">Utilise les couleurs de votre fond d\'écran. Désactivé utilise le bleu de l\'application.</string>
+    <string name="dynamic_color_summary">Utilise les couleurs du fond d\'écran. Désactivé, choisissez une palette fixe.</string>
     <string name="pure_black">Noir pur</string>
     <string name="pure_black_summary">Fond noir en thème sombre, pour les écrans OLED</string>
     <string name="tab_dashboard">Tableau de bord</string>
@@ -778,4 +778,31 @@
         <item quantity="other">%d ajoutés</item>
     </plurals>
     <string name="hub_pick">Choisissez une section pour voir ses réglages</string>
+    <string name="seed_title">Palette</string>
+    <string name="seed_network_blue">Bleu réseau</string>
+    <string name="seed_terminal_slate">Ardoise terminal</string>
+    <string name="seed_shield_emerald">Bouclier émeraude</string>
+    <string name="range_hour">1 h</string>
+    <string name="report_range_hour">Dernière heure</string>
+    <string name="overview_open_logs">Afficher dans les journaux</string>
+    <string name="overview_open_blocked">Afficher les requêtes bloquées</string>
+    <string name="overview_show_protocols">Afficher les protocoles</string>
+    <string name="overview_show_devices">Afficher les appareils</string>
+    <string name="overview_fix_setup">Corriger</string>
+    <string name="behavior">Comportement</string>
+    <string name="launch_tab">Ouvrir sur</string>
+    <string name="swipe_triage">Balayer pour autoriser ou bloquer</string>
+    <string name="swipe_triage_summary">Dans les journaux, balayez une requête vers la droite pour autoriser son domaine ou vers la gauche pour le bloquer.</string>
+    <string name="logs_open_rule">Ouvrir dans %1$s</string>
+    <string name="lists_conflict_allowlist">Ce domaine est dans la liste d\'autorisation, qui l\'emporte sur la liste de blocage : le bloquer ici n\'a aucun effet.</string>
+    <string name="lists_conflict_denylist">Ce domaine est dans la liste de blocage. L\'autoriser ici annule ce blocage.</string>
+    <string name="lists_move_from_allowlist">Déplacer depuis la liste d\'autorisation</string>
+    <string name="lists_move_from_denylist">Déplacer depuis la liste de blocage</string>
+    <string name="tile_label">Journaux NextDNS</string>
+    <string name="tile_protected">Protégé</string>
+    <string name="tile_failing">DNS privé en échec</string>
+    <string name="tile_not_protected">NextDNS non utilisé</string>
+    <string name="tile_offline">Hors ligne</string>
+    <string name="profile_copy_id">Copier l\'ID de %1$s</string>
+    <string name="profile_new">Nouveau profil</string>
 </resources>

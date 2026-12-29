@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.doubleangels.nextdnsmanagement.design.ThemeSettings
 import com.doubleangels.nextdnsmanagement.core.alerts.SummaryFrequency
 import androidx.annotation.StringRes
@@ -137,7 +138,19 @@ data class AppSettingsState(
     val notifications: Boolean = false,
     val alerts: AlertSettings = AlertSettings(),
     val theme: ThemeSettings = ThemeSettings(),
+    val behavior: BehaviorSettings = BehaviorSettings(),
 )
+
+/** How the app behaves: the tab it opens on and whether log rows swipe to Allow or Block. */
+@Immutable
+data class BehaviorSettings(
+    val launchTab: TopLevel = TopLevel.Overview,
+    /** Swipe a log row right to allow its domain, left to block it. Off by default. */
+    val swipeTriage: Boolean = false,
+)
+
+/** The behavior settings, for screens that read them without the whole settings state. */
+val LocalBehavior = staticCompositionLocalOf { BehaviorSettings() }
 
 /** The background alerts. They read the API only while app lock is off, since the key stays sealed until unlock. */
 data class AlertSettings(
@@ -176,6 +189,8 @@ interface ShellActions {
     fun setCrashReports(enabled: Boolean)
 
     fun setAppearance(theme: ThemeSettings) {}
+
+    fun setBehavior(behavior: BehaviorSettings) {}
 
     /** Builds the scrubbed diagnostics text and opens the share sheet. */
     fun shareDiagnostics()

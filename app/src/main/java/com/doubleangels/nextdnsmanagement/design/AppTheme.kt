@@ -12,6 +12,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -32,20 +33,62 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import com.doubleangels.nextdnsmanagement.design.color.ContrastLevel
-import com.doubleangels.nextdnsmanagement.design.color.DarkHigh
-import com.doubleangels.nextdnsmanagement.design.color.DarkMedium
-import com.doubleangels.nextdnsmanagement.design.color.DarkStandard
-import com.doubleangels.nextdnsmanagement.design.color.LightHigh
-import com.doubleangels.nextdnsmanagement.design.color.LightMedium
-import com.doubleangels.nextdnsmanagement.design.color.LightStandard
+import com.doubleangels.nextdnsmanagement.design.color.BlueDarkStandard
+import com.doubleangels.nextdnsmanagement.design.color.BlueLightStandard
+import com.doubleangels.nextdnsmanagement.design.color.BlueDarkMedium
+import com.doubleangels.nextdnsmanagement.design.color.BlueLightMedium
+import com.doubleangels.nextdnsmanagement.design.color.BlueDarkHigh
+import com.doubleangels.nextdnsmanagement.design.color.BlueLightHigh
+import com.doubleangels.nextdnsmanagement.design.color.SlateDarkStandard
+import com.doubleangels.nextdnsmanagement.design.color.SlateLightStandard
+import com.doubleangels.nextdnsmanagement.design.color.SlateDarkMedium
+import com.doubleangels.nextdnsmanagement.design.color.SlateLightMedium
+import com.doubleangels.nextdnsmanagement.design.color.SlateDarkHigh
+import com.doubleangels.nextdnsmanagement.design.color.SlateLightHigh
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldDarkStandard
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldLightStandard
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldDarkMedium
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldLightMedium
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldDarkHigh
+import com.doubleangels.nextdnsmanagement.design.color.EmeraldLightHigh
+import com.doubleangels.nextdnsmanagement.R
 import com.doubleangels.nextdnsmanagement.design.color.StatusColors
 import com.doubleangels.nextdnsmanagement.design.color.StatusPalette
 
-/** The fallback scheme for a mode and contrast level, used when dynamic colour is off. */
-fun fallbackScheme(dark: Boolean, contrast: ContrastLevel): ColorScheme = when (contrast) {
-    ContrastLevel.Standard -> if (dark) DarkStandard else LightStandard
-    ContrastLevel.Medium -> if (dark) DarkMedium else LightMedium
-    ContrastLevel.High -> if (dark) DarkHigh else LightHigh
+/** The fixed palettes offered when dynamic colour is off, each from one seed colour. */
+enum class ThemeSeed(val seed: Color, @androidx.annotation.StringRes val label: Int) {
+    /** Crisp and authoritative, the default. */
+    NetworkBlue(Color(0xFF0061A4), R.string.seed_network_blue),
+
+    /** An understated steel, easy on the eyes. */
+    TerminalSlate(Color(0xFF3A5A78), R.string.seed_terminal_slate),
+
+    /** A calm, security-minded green. */
+    ShieldEmerald(Color(0xFF146C43), R.string.seed_shield_emerald),
+    ;
+
+    companion object {
+        fun fromName(name: String?): ThemeSeed = entries.firstOrNull { it.name == name } ?: NetworkBlue
+    }
+}
+
+/** The fallback scheme for a seed, mode and contrast level, used when dynamic colour is off. */
+fun fallbackScheme(dark: Boolean, contrast: ContrastLevel, seed: ThemeSeed = ThemeSeed.NetworkBlue): ColorScheme = when (seed) {
+    ThemeSeed.NetworkBlue -> when (contrast) {
+        ContrastLevel.Standard -> if (dark) BlueDarkStandard else BlueLightStandard
+        ContrastLevel.Medium -> if (dark) BlueDarkMedium else BlueLightMedium
+        ContrastLevel.High -> if (dark) BlueDarkHigh else BlueLightHigh
+    }
+    ThemeSeed.TerminalSlate -> when (contrast) {
+        ContrastLevel.Standard -> if (dark) SlateDarkStandard else SlateLightStandard
+        ContrastLevel.Medium -> if (dark) SlateDarkMedium else SlateLightMedium
+        ContrastLevel.High -> if (dark) SlateDarkHigh else SlateLightHigh
+    }
+    ThemeSeed.ShieldEmerald -> when (contrast) {
+        ContrastLevel.Standard -> if (dark) EmeraldDarkStandard else EmeraldLightStandard
+        ContrastLevel.Medium -> if (dark) EmeraldDarkMedium else EmeraldLightMedium
+        ContrastLevel.High -> if (dark) EmeraldDarkHigh else EmeraldLightHigh
+    }
 }
 
 /**
@@ -78,16 +121,23 @@ data class ThemeSettings(
     val mode: ThemeMode = ThemeMode.System,
     val dynamicColor: Boolean = true,
     val pureBlack: Boolean = false,
+    val seed: ThemeSeed = ThemeSeed.NetworkBlue,
 )
 
-/** Black canvas for OLED screens. Cards stay a step lighter, so they still read as cards. */
+/**
+ * Black canvas for OLED screens. Cards stay a step lighter and get a hairline outline
+ * ([LocalCardOutline]), so their edges stay crisp on black.
+ */
 internal fun ColorScheme.pureBlack(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF101216),
+    surfaceContainerLowest = Color(0xFF080A0C),
+    surfaceContainerLow = Color(0xFF111418),
     surfaceDim = Color.Black,
 )
+
+/** The hairline around cards on a pure black canvas, or null on every other canvas. */
+val LocalCardOutline = staticCompositionLocalOf<BorderStroke?> { null }
 
 /** Text styles beyond the Material type scale. */
 @Immutable
@@ -113,6 +163,10 @@ object AppTheme {
 
     val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
+
+    /** The hairline cards draw on a pure black canvas, null otherwise. */
+    val cardOutline: BorderStroke?
+        @Composable @ReadOnlyComposable get() = LocalCardOutline.current
 }
 
 /**
@@ -130,6 +184,7 @@ fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     pureBlack: Boolean = false,
+    seed: ThemeSeed = ThemeSeed.NetworkBlue,
     contrast: ContrastLevel = rememberSystemContrast(),
     reducedMotion: Boolean = rememberReducedMotion(),
     content: @Composable () -> Unit,
@@ -139,7 +194,7 @@ fun AppTheme(
     val base = when {
         dynamicColor && darkTheme -> dynamicDarkColorScheme(context)
         dynamicColor -> dynamicLightColorScheme(context)
-        else -> fallbackScheme(darkTheme, contrast)
+        else -> fallbackScheme(darkTheme, contrast, seed)
     }
     val wallpaper = remember(base, darkTheme, pureBlack) { if (darkTheme && pureBlack) base.pureBlack() else base }
     val status = remember(wallpaper, darkTheme, contrast) {
@@ -178,6 +233,7 @@ fun AppTheme(
             LocalAppTextStyles provides textStyles,
             LocalReducedMotion provides reducedMotion,
             LocalTextSelectionColors provides selection,
+            LocalCardOutline provides if (darkTheme && pureBlack) BorderStroke(0.5.dp, scheme.outlineVariant.copy(alpha = 0.25f)) else null,
             content = content,
         )
     }

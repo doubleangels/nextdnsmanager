@@ -689,7 +689,7 @@
     <string name="theme_light">Ljust</string>
     <string name="theme_dark">Mörkt</string>
     <string name="dynamic_color">Dynamiska färger</string>
-    <string name="dynamic_color_summary">Använd färger från bakgrundsbilden. Av använder appens blå.</string>
+    <string name="dynamic_color_summary">Använd färger från bakgrunden. Av: välj en fast palett.</string>
     <string name="pure_black">Helsvart</string>
     <string name="pure_black_summary">Svart bakgrund i mörkt tema, för OLED-skärmar</string>
     <string name="tab_dashboard">Översikt</string>
@@ -761,4 +761,31 @@
         <item quantity="other">%d tillagda</item>
     </plurals>
     <string name="hub_pick">Välj ett avsnitt för att se dess inställningar</string>
+    <string name="seed_title">Palett</string>
+    <string name="seed_network_blue">Nätverksblå</string>
+    <string name="seed_terminal_slate">Terminalskiffer</string>
+    <string name="seed_shield_emerald">Sköldsmaragd</string>
+    <string name="range_hour">1 tim</string>
+    <string name="report_range_hour">Senaste timmen</string>
+    <string name="overview_open_logs">Visa i loggar</string>
+    <string name="overview_open_blocked">Visa blockerade förfrågningar</string>
+    <string name="overview_show_protocols">Visa protokoll</string>
+    <string name="overview_show_devices">Visa enheter</string>
+    <string name="overview_fix_setup">Åtgärda</string>
+    <string name="behavior">Beteende</string>
+    <string name="launch_tab">Öppna på</string>
+    <string name="swipe_triage">Svep för att tillåta eller blockera</string>
+    <string name="swipe_triage_summary">I loggarna sveper du en förfrågan åt höger för att tillåta domänen eller åt vänster för att blockera den.</string>
+    <string name="logs_open_rule">Öppna i %1$s</string>
+    <string name="lists_conflict_allowlist">Domänen finns på tillåtelselistan, som går före blockeringslistan, så att blockera den här gör ingenting.</string>
+    <string name="lists_conflict_denylist">Domänen finns på blockeringslistan. Att tillåta den här upphäver blockeringen.</string>
+    <string name="lists_move_from_allowlist">Flytta från tillåtelselistan</string>
+    <string name="lists_move_from_denylist">Flytta från blockeringslistan</string>
+    <string name="tile_label">NextDNS-loggar</string>
+    <string name="tile_protected">Skyddad</string>
+    <string name="tile_failing">Privat DNS fungerar inte</string>
+    <string name="tile_not_protected">Använder inte NextDNS</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Kopiera ID för %1$s</string>
+    <string name="profile_new">Ny profil</string>
 </resources>

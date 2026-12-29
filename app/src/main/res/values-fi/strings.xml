@@ -689,7 +689,7 @@
     <string name="theme_light">Vaalea</string>
     <string name="theme_dark">Tumma</string>
     <string name="dynamic_color">Dynaamiset värit</string>
-    <string name="dynamic_color_summary">Käytä taustakuvan värejä. Pois päältä käyttää sovelluksen sinistä.</string>
+    <string name="dynamic_color_summary">Käytä taustakuvan värejä. Pois päältä voit valita kiinteän paletin.</string>
     <string name="pure_black">Puhdas musta</string>
     <string name="pure_black_summary">Musta tausta tummassa teemassa OLED-näytöille</string>
     <string name="tab_dashboard">Koontinäyttö</string>
@@ -761,4 +761,31 @@
         <item quantity="other">%d lisätty</item>
     </plurals>
     <string name="hub_pick">Valitse osio nähdäksesi sen asetukset</string>
+    <string name="seed_title">Paletti</string>
+    <string name="seed_network_blue">Verkonsininen</string>
+    <string name="seed_terminal_slate">Terminaalin liuske</string>
+    <string name="seed_shield_emerald">Kilven smaragdi</string>
+    <string name="range_hour">1 t</string>
+    <string name="report_range_hour">Viimeinen tunti</string>
+    <string name="overview_open_logs">Näytä lokeissa</string>
+    <string name="overview_open_blocked">Näytä estetyt kyselyt</string>
+    <string name="overview_show_protocols">Näytä protokollat</string>
+    <string name="overview_show_devices">Näytä laitteet</string>
+    <string name="overview_fix_setup">Korjaa</string>
+    <string name="behavior">Toiminta</string>
+    <string name="launch_tab">Avaa näkymässä</string>
+    <string name="swipe_triage">Pyyhkäise salliaksesi tai estääksesi</string>
+    <string name="swipe_triage_summary">Lokeissa pyyhkäise kysely oikealle salliaksesi verkkotunnuksen tai vasemmalle estääksesi sen.</string>
+    <string name="logs_open_rule">Avaa: %1$s</string>
+    <string name="lists_conflict_allowlist">Tämä verkkotunnus on sallittujen listalla, joka ohittaa estolistan, joten sen estäminen tässä ei vaikuta.</string>
+    <string name="lists_conflict_denylist">Tämä verkkotunnus on estolistalla. Sen salliminen tässä ohittaa eston.</string>
+    <string name="lists_move_from_allowlist">Siirrä sallituista</string>
+    <string name="lists_move_from_denylist">Siirrä estolistalta</string>
+    <string name="tile_label">NextDNS-lokit</string>
+    <string name="tile_protected">Suojattu</string>
+    <string name="tile_failing">Yksityinen DNS ei toimi</string>
+    <string name="tile_not_protected">NextDNS ei käytössä</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Kopioi profiilin %1$s tunnus</string>
+    <string name="profile_new">Uusi profiili</string>
 </resources>

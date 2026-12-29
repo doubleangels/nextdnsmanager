@@ -701,7 +701,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="dynamic_color">Color dinámico</string>
-    <string name="dynamic_color_summary">Usa los colores de tu fondo de pantalla. Desactivado usa el azul de la app.</string>
+    <string name="dynamic_color_summary">Usa los colores del fondo de pantalla. Desactivado, elige una paleta fija.</string>
     <string name="pure_black">Negro puro</string>
     <string name="pure_black_summary">Fondo negro en el tema oscuro, para pantallas OLED</string>
     <string name="tab_dashboard">Panel</string>
@@ -778,4 +778,31 @@
         <item quantity="other">%d añadidos</item>
     </plurals>
     <string name="hub_pick">Elige una sección para ver sus ajustes</string>
+    <string name="seed_title">Paleta</string>
+    <string name="seed_network_blue">Azul red</string>
+    <string name="seed_terminal_slate">Pizarra terminal</string>
+    <string name="seed_shield_emerald">Escudo esmeralda</string>
+    <string name="range_hour">1 h</string>
+    <string name="report_range_hour">Última hora</string>
+    <string name="overview_open_logs">Ver en Registros</string>
+    <string name="overview_open_blocked">Ver consultas bloqueadas</string>
+    <string name="overview_show_protocols">Ver protocolos</string>
+    <string name="overview_show_devices">Ver dispositivos</string>
+    <string name="overview_fix_setup">Corregir</string>
+    <string name="behavior">Comportamiento</string>
+    <string name="launch_tab">Abrir en</string>
+    <string name="swipe_triage">Deslizar para permitir o bloquear</string>
+    <string name="swipe_triage_summary">En Registros, desliza una consulta a la derecha para permitir su dominio o a la izquierda para bloquearlo.</string>
+    <string name="logs_open_rule">Abrir en %1$s</string>
+    <string name="lists_conflict_allowlist">Este dominio está en la lista de permitidos, que prevalece sobre la de bloqueados, así que bloquearlo aquí no tiene efecto.</string>
+    <string name="lists_conflict_denylist">Este dominio está en la lista de bloqueados. Permitirlo aquí anula ese bloqueo.</string>
+    <string name="lists_move_from_allowlist">Mover desde permitidos</string>
+    <string name="lists_move_from_denylist">Mover desde bloqueados</string>
+    <string name="tile_label">Registros de NextDNS</string>
+    <string name="tile_protected">Protegido</string>
+    <string name="tile_failing">DNS privado con fallos</string>
+    <string name="tile_not_protected">Sin NextDNS</string>
+    <string name="tile_offline">Sin conexión</string>
+    <string name="profile_copy_id">Copiar el ID de %1$s</string>
+    <string name="profile_new">Nuevo perfil</string>
 </resources>

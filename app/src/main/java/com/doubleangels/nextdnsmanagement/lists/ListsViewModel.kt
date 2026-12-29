@@ -27,6 +27,8 @@ sealed interface AddOutcome {
     data object Added : AddOutcome
     data class Invalid(val error: ValidationError) : AddOutcome
     data object AlreadyListed : AddOutcome
+    /** The domain is on the opposite list. [move] takes it off there and adds it here. */
+    data class InOtherList(val other: ListKind) : AddOutcome
     /** No list is loaded yet, or the user cannot edit. */
     data object Unavailable : AddOutcome
 }
@@ -95,7 +97,7 @@ class ListsViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun refresh(kind: ListKind) = resources[kind]?.refresh()
 
-    fun add(kind: ListKind, text: String): AddOutcome {
+    fun add(kind: ListKind, text: String, moving: Boolean = false): AddOutcome {
         val profile = key?.profile ?: return AddOutcome.Unavailable
         val api = api ?: return AddOutcome.Unavailable
         val resource = resources[kind] ?: return AddOutcome.Unavailable
@@ -105,6 +107,15 @@ class ListsViewModel(private val graph: AppGraph) : ViewModel() {
         }
         val shown = resource.state.value.shown.valueOrNull ?: return AddOutcome.Unavailable
         if (shown.any { it.domain == domain.ascii }) return AddOutcome.AlreadyListed
+        // On both lists, the allowlist wins and the denylist entry does nothing. Say so first.
+        val other = if (kind == ListKind.Denylist) ListKind.Allowlist else ListKind.Denylist
+        val there = resources[other]?.state?.value?.shown?.valueOrNull?.firstOrNull { it.domain == domain.ascii }
+        if (there != null) {
+            if (!moving) return AddOutcome.InOtherList(other)
+            resources[other]?.edit({ list -> list.filterNot { it.domain == there.domain } }) {
+                api.removeEntry(profile, other, there.domain)
+            }
+        }
         val entry = ListEntry(domain.ascii, active = true)
         // New entries go first, as the dashboard shows them.
         resource.edit({ list -> listOf(entry) + list.filterNot { it.domain == entry.domain } }) {

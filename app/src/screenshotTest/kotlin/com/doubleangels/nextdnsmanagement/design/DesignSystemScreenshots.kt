@@ -28,6 +28,7 @@ import com.doubleangels.nextdnsmanagement.design.components.Skeleton
 import com.doubleangels.nextdnsmanagement.design.components.StatusLabel
 import com.doubleangels.nextdnsmanagement.design.components.SwitchRow
 import com.doubleangels.nextdnsmanagement.design.components.WebHandoffCard
+import com.doubleangels.nextdnsmanagement.design.ThemeSeed
 
 /** Every shared component on one sheet, rendered once per scheme and accessibility setting. */
 @Composable
@@ -56,8 +57,21 @@ private fun DesignSheet() {
 }
 
 @Composable
-private fun Fallback(dark: Boolean, contrast: ContrastLevel) =
-    AppTheme(darkTheme = dark, dynamicColor = false, contrast = contrast, reducedMotion = false) { DesignSheet() }
+private fun Fallback(dark: Boolean, contrast: ContrastLevel, seed: ThemeSeed = ThemeSeed.NetworkBlue, pureBlack: Boolean = false) =
+    AppTheme(darkTheme = dark, dynamicColor = false, pureBlack = pureBlack, seed = seed, contrast = contrast, reducedMotion = false) { DesignSheet() }
+
+/** The two other fixed palettes, light and dark. */
+@PreviewTest @Preview(widthDp = 411, heightDp = 1000) @Composable
+fun SlateLight() = Fallback(false, ContrastLevel.Standard, ThemeSeed.TerminalSlate)
+
+@PreviewTest @Preview(widthDp = 411, heightDp = 1000) @Composable
+fun SlateDark() = Fallback(true, ContrastLevel.Standard, ThemeSeed.TerminalSlate)
+
+@PreviewTest @Preview(widthDp = 411, heightDp = 1000) @Composable
+fun EmeraldLight() = Fallback(false, ContrastLevel.Standard, ThemeSeed.ShieldEmerald)
+
+@PreviewTest @Preview(widthDp = 411, heightDp = 1000) @Composable
+fun EmeraldDark() = Fallback(true, ContrastLevel.Standard, ThemeSeed.ShieldEmerald)
 
 @PreviewTest @Preview(widthDp = 411, heightDp = 1000) @Composable
 fun LightStandard() = Fallback(false, ContrastLevel.Standard)

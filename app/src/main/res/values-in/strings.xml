@@ -677,7 +677,7 @@
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
     <string name="dynamic_color">Warna Dinamis</string>
-    <string name="dynamic_color_summary">Gunakan warna dari wallpaper. Nonaktif memakai biru aplikasi.</string>
+    <string name="dynamic_color_summary">Gunakan warna dari wallpaper. Jika nonaktif, pilih palet tetap.</string>
     <string name="pure_black">Hitam Pekat</string>
     <string name="pure_black_summary">Latar hitam di tema gelap, untuk layar OLED</string>
     <string name="tab_dashboard">Dasbor</string>
@@ -744,4 +744,31 @@
         <item quantity="other">%d ditambahkan</item>
     </plurals>
     <string name="hub_pick">Pilih bagian untuk melihat setelannya</string>
+    <string name="seed_title">Palet</string>
+    <string name="seed_network_blue">Biru Jaringan</string>
+    <string name="seed_terminal_slate">Batu Tulis</string>
+    <string name="seed_shield_emerald">Zamrud Perisai</string>
+    <string name="range_hour">1 jam</string>
+    <string name="report_range_hour">Satu jam terakhir</string>
+    <string name="overview_open_logs">Tampilkan di Log</string>
+    <string name="overview_open_blocked">Tampilkan kueri yang diblokir</string>
+    <string name="overview_show_protocols">Tampilkan protokol</string>
+    <string name="overview_show_devices">Tampilkan perangkat</string>
+    <string name="overview_fix_setup">Perbaiki</string>
+    <string name="behavior">Perilaku</string>
+    <string name="launch_tab">Buka di</string>
+    <string name="swipe_triage">Geser untuk izinkan atau blokir</string>
+    <string name="swipe_triage_summary">Di Log, geser kueri ke kanan untuk mengizinkan domainnya atau ke kiri untuk memblokirnya.</string>
+    <string name="logs_open_rule">Buka di %1$s</string>
+    <string name="lists_conflict_allowlist">Domain ini ada di Daftar Izin, yang mengalahkan Daftar Blokir, jadi memblokirnya di sini tidak berpengaruh.</string>
+    <string name="lists_conflict_denylist">Domain ini ada di Daftar Blokir. Mengizinkannya di sini mengesampingkan blokir itu.</string>
+    <string name="lists_move_from_allowlist">Pindahkan dari Daftar Izin</string>
+    <string name="lists_move_from_denylist">Pindahkan dari Daftar Blokir</string>
+    <string name="tile_label">Log NextDNS</string>
+    <string name="tile_protected">Terlindungi</string>
+    <string name="tile_failing">DNS Pribadi gagal</string>
+    <string name="tile_not_protected">Tidak memakai NextDNS</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Salin ID %1$s</string>
+    <string name="profile_new">Profil Baru</string>
 </resources>

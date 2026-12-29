@@ -689,7 +689,7 @@
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
     <string name="dynamic_color">Dynamische kleuren</string>
-    <string name="dynamic_color_summary">Gebruik kleuren van je achtergrond. Uit gebruikt het blauw van de app.</string>
+    <string name="dynamic_color_summary">Gebruik kleuren van je achtergrond. Uit: kies een vast palet.</string>
     <string name="pure_black">Puur zwart</string>
     <string name="pure_black_summary">Zwarte achtergrond in donker thema, voor oled-schermen</string>
     <string name="tab_dashboard">Dashboard</string>
@@ -761,4 +761,31 @@
         <item quantity="other">%d toegevoegd</item>
     </plurals>
     <string name="hub_pick">Kies een onderdeel om de instellingen te zien</string>
+    <string name="seed_title">Palet</string>
+    <string name="seed_network_blue">Netwerkblauw</string>
+    <string name="seed_terminal_slate">Terminalleisteen</string>
+    <string name="seed_shield_emerald">Schildsmaragd</string>
+    <string name="range_hour">1 u</string>
+    <string name="report_range_hour">Afgelopen uur</string>
+    <string name="overview_open_logs">Tonen in logboek</string>
+    <string name="overview_open_blocked">Geblokkeerde verzoeken tonen</string>
+    <string name="overview_show_protocols">Protocollen tonen</string>
+    <string name="overview_show_devices">Apparaten tonen</string>
+    <string name="overview_fix_setup">Herstellen</string>
+    <string name="behavior">Gedrag</string>
+    <string name="launch_tab">Openen op</string>
+    <string name="swipe_triage">Vegen om toe te staan of te blokkeren</string>
+    <string name="swipe_triage_summary">Veeg in het logboek een verzoek naar rechts om het domein toe te staan of naar links om het te blokkeren.</string>
+    <string name="logs_open_rule">Openen in %1$s</string>
+    <string name="lists_conflict_allowlist">Dit domein staat op de toestaanlijst, die voorgaat op de blokkeerlijst. Hier blokkeren doet dus niets.</string>
+    <string name="lists_conflict_denylist">Dit domein staat op de blokkeerlijst. Hier toestaan heft die blokkering op.</string>
+    <string name="lists_move_from_allowlist">Verplaatsen van toestaanlijst</string>
+    <string name="lists_move_from_denylist">Verplaatsen van blokkeerlijst</string>
+    <string name="tile_label">NextDNS-logboek</string>
+    <string name="tile_protected">Beschermd</string>
+    <string name="tile_failing">Privé-DNS werkt niet</string>
+    <string name="tile_not_protected">NextDNS niet in gebruik</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">ID van %1$s kopiëren</string>
+    <string name="profile_new">Nieuw profiel</string>
 </resources>

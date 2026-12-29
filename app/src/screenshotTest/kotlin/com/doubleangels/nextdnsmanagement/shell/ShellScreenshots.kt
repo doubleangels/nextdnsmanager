@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import com.doubleangels.nextdnsmanagement.design.ThemeSettings
+import com.doubleangels.nextdnsmanagement.design.ThemeSeed
 import com.doubleangels.nextdnsmanagement.lists.StoreLists
 import com.doubleangels.nextdnsmanagement.shell.ProtectionHub
 import com.doubleangels.nextdnsmanagement.logs.StoreLogs
@@ -77,10 +79,35 @@ private val previewBackDispatcher = object : NavigationEventDispatcherOwner {
 }
 
 @Composable
-private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
+private fun Themed(dark: Boolean = false, pureBlack: Boolean = false, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides previewBackDispatcher) {
-        AppTheme(darkTheme = dark, dynamicColor = false, contrast = ContrastLevel.Standard, reducedMotion = false, content = content)
+        AppTheme(darkTheme = dark, dynamicColor = false, pureBlack = pureBlack, contrast = ContrastLevel.Standard, reducedMotion = false, content = content)
     }
+
+/** Pure black for OLED: black canvas, cards a step lighter with a hairline edge. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=891dp")
+@Composable
+fun PhonePureBlack() = Themed(dark = true, pureBlack = true) {
+    CompositionLocalProvider(LocalDeviceUse provides { if (it == profile.id) DeviceUse.Working else null }) {
+        MainShell(active, online = true, settings = settings, actions = NoActions, destination = storeDestination)
+    }
+}
+
+/** App settings with dynamic colour off, so the palette picker shows. */
+@PreviewTest
+@Preview(device = "spec:width=411dp,height=1500dp")
+@Composable
+fun PhoneAppSettingsPalette() = Themed {
+    MainShell(
+        active,
+        online = true,
+        settings = settings.copy(theme = ThemeSettings(dynamicColor = false, seed = ThemeSeed.ShieldEmerald)),
+        actions = NoActions,
+        initial = listOf(Screen.Top(TopLevel.Overview), Screen.Top(TopLevel.AppSettings)),
+        destination = storeDestination,
+    )
+}
 
 /** Compact width: a bottom navigation bar. */
 @PreviewTest

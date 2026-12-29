@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.design.components.copyTick
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -278,13 +280,14 @@ private fun PrivateDnsCard(status: PrivateDnsStatus, hostname: String?, id: Stri
 @Composable
 private fun PrivateDnsButtons(hostname: String?) {
     val context = LocalContext.current
+    val view = LocalView.current
     val copyLabel = stringResource(R.string.setup_dot)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(horizontal = 16.dp),
     ) {
         FilledTonalButton(
-            onClick = { hostname?.let { context.copyText(copyLabel, it, sensitive = true) } },
+            onClick = { hostname?.let { view.copyTick(); context.copyText(copyLabel, it, sensitive = true) } },
             enabled = hostname != null,
             modifier = Modifier.sizeIn(minHeight = 48.dp),
         ) {
@@ -319,6 +322,7 @@ private fun CopyRow(
     onReveal: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val copy = stringResource(R.string.setup_copy, title)
     ListItem(
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
@@ -333,7 +337,7 @@ private fun CopyRow(
                         )
                     }
                 }
-                IconButton(onClick = { context.copyText(title, value, sensitive) }) {
+                IconButton(onClick = { view.copyTick(); context.copyText(title, value, sensitive) }) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = copy)
                 }
             }
@@ -344,6 +348,7 @@ private fun CopyRow(
 @Composable
 private fun UpdateUrlRow(url: String) {
     val context = LocalContext.current
+    val view = LocalView.current
     var shown by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.setup_update_url)
     ListItem(
@@ -362,7 +367,7 @@ private fun UpdateUrlRow(url: String) {
                         contentDescription = stringResource(if (shown) R.string.setup_hide else R.string.setup_show),
                     )
                 }
-                IconButton(onClick = { context.copyText(title, url, sensitive = true) }) {
+                IconButton(onClick = { view.copyTick(); context.copyText(title, url, sensitive = true) }) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.setup_copy, title))
                 }
             }

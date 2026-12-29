@@ -713,7 +713,7 @@
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="dynamic_color">Dynamiczne kolory</string>
-    <string name="dynamic_color_summary">Używaj kolorów z tapety. Wyłączone używa niebieskiego aplikacji.</string>
+    <string name="dynamic_color_summary">Używaj kolorów z tapety. Po wyłączeniu wybierz stałą paletę.</string>
     <string name="pure_black">Czysta czerń</string>
     <string name="pure_black_summary">Czarne tło w ciemnym motywie, dla ekranów OLED</string>
     <string name="tab_dashboard">Pulpit</string>
@@ -795,4 +795,31 @@
         <item quantity="other">%d dodanego</item>
     </plurals>
     <string name="hub_pick">Wybierz sekcję, aby zobaczyć jej ustawienia</string>
+    <string name="seed_title">Paleta</string>
+    <string name="seed_network_blue">Sieciowy niebieski</string>
+    <string name="seed_terminal_slate">Łupek</string>
+    <string name="seed_shield_emerald">Szmaragdowa tarcza</string>
+    <string name="range_hour">1 godz.</string>
+    <string name="report_range_hour">Ostatnia godzina</string>
+    <string name="overview_open_logs">Pokaż w dziennikach</string>
+    <string name="overview_open_blocked">Pokaż zablokowane zapytania</string>
+    <string name="overview_show_protocols">Pokaż protokoły</string>
+    <string name="overview_show_devices">Pokaż urządzenia</string>
+    <string name="overview_fix_setup">Napraw</string>
+    <string name="behavior">Działanie</string>
+    <string name="launch_tab">Otwieraj na</string>
+    <string name="swipe_triage">Przesuń, aby zezwolić lub zablokować</string>
+    <string name="swipe_triage_summary">W dziennikach przesuń zapytanie w prawo, aby zezwolić na domenę, lub w lewo, aby ją zablokować.</string>
+    <string name="logs_open_rule">Otwórz w: %1$s</string>
+    <string name="lists_conflict_allowlist">Ta domena jest na liście dozwolonych, która ma pierwszeństwo przed listą blokowanych, więc blokowanie jej tutaj nic nie da.</string>
+    <string name="lists_conflict_denylist">Ta domena jest na liście blokowanych. Zezwolenie tutaj zastąpi tę blokadę.</string>
+    <string name="lists_move_from_allowlist">Przenieś z listy dozwolonych</string>
+    <string name="lists_move_from_denylist">Przenieś z listy blokowanych</string>
+    <string name="tile_label">Dzienniki NextDNS</string>
+    <string name="tile_protected">Chroniony</string>
+    <string name="tile_failing">Prywatny DNS nie działa</string>
+    <string name="tile_not_protected">Bez NextDNS</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Kopiuj ID profilu %1$s</string>
+    <string name="profile_new">Nowy profil</string>
 </resources>

@@ -749,7 +749,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="dynamic_color">Dynamic Color</string>
-    <string name="dynamic_color_summary">Use colors from your wallpaper. Off uses the app\'s blue.</string>
+    <string name="dynamic_color_summary">Use colors from your wallpaper. Off, pick a fixed palette.</string>
     <string name="pure_black">Pure Black</string>
     <string name="pure_black_summary">Black background in dark theme, for OLED screens</string>
     <string name="tab_dashboard">Dashboard</string>
@@ -821,4 +821,31 @@
         <item quantity="other">%d added</item>
     </plurals>
     <string name="hub_pick">Pick a section to see its settings</string>
+    <string name="seed_title">Palette</string>
+    <string name="seed_network_blue">Network Blue</string>
+    <string name="seed_terminal_slate">Terminal Slate</string>
+    <string name="seed_shield_emerald">Shield Emerald</string>
+    <string name="range_hour">1h</string>
+    <string name="report_range_hour">Last hour</string>
+    <string name="overview_open_logs">Show in Logs</string>
+    <string name="overview_open_blocked">Show blocked queries</string>
+    <string name="overview_show_protocols">Show protocols</string>
+    <string name="overview_show_devices">Show devices</string>
+    <string name="overview_fix_setup">Fix Setup</string>
+    <string name="behavior">Behavior</string>
+    <string name="launch_tab">Open On</string>
+    <string name="swipe_triage">Swipe to Allow or Block</string>
+    <string name="swipe_triage_summary">In Logs, swipe a query right to allow its domain or left to block it.</string>
+    <string name="logs_open_rule">Open in %1$s</string>
+    <string name="lists_conflict_allowlist">This domain is on the Allowlist, which wins over the Denylist, so blocking it here does nothing.</string>
+    <string name="lists_conflict_denylist">This domain is on the Denylist. Allowing it here overrides that block.</string>
+    <string name="lists_move_from_allowlist">Move from Allowlist</string>
+    <string name="lists_move_from_denylist">Move from Denylist</string>
+    <string name="tile_label">NextDNS Logs</string>
+    <string name="tile_protected">Protected</string>
+    <string name="tile_failing">Private DNS failing</string>
+    <string name="tile_not_protected">Not using NextDNS</string>
+    <string name="tile_offline">Offline</string>
+    <string name="profile_copy_id">Copy the ID of %1$s</string>
+    <string name="profile_new">New Profile</string>
 </resources>

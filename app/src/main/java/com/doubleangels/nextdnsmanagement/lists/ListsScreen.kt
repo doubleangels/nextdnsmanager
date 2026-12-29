@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.material.icons.outlined.WarningAmber
 import com.doubleangels.nextdnsmanagement.design.components.segmentShape
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -141,6 +146,9 @@ import java.net.IDN
 interface ListsActions {
     fun refresh(kind: ListKind) {}
     fun add(kind: ListKind, text: String): AddOutcome = AddOutcome.Unavailable
+
+    /** Takes the domain off the opposite list, then adds it to [kind]. */
+    fun move(kind: ListKind, text: String): AddOutcome = AddOutcome.Unavailable
     fun setActive(kind: ListKind, domain: String, active: Boolean) {}
     fun remove(kind: ListKind, entry: ListEntry) {}
     fun undo(removal: Removal) {}
@@ -201,6 +209,7 @@ fun ListsRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, kin
             }
             override fun refresh(kind: ListKind) { model.refresh(kind) }
             override fun add(kind: ListKind, text: String) = model.add(kind, text)
+            override fun move(kind: ListKind, text: String) = model.add(kind, text, moving = true)
             override fun setActive(kind: ListKind, domain: String, active: Boolean) = model.setActive(kind, domain, active)
             override fun remove(kind: ListKind, entry: ListEntry) = model.remove(kind, entry)
             override fun undo(removal: Removal) = model.undo(removal)
@@ -260,6 +269,44 @@ private fun AddDomainSheet(kind: ListKind, actions: ListsActions, onDismiss: () 
     }
 }
 
+/**
+ * The domain is already on the opposite list, where the allowlist would win. A quiet
+ * amber notice explains, with the fix as one button.
+ */
+@Composable
+private fun ConflictNotice(other: ListKind, onMove: () -> Unit) {
+    val warning = AppTheme.status.warning
+    Surface(color = warning.container, contentColor = warning.onContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Icon(Icons.Outlined.WarningAmber, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(20.dp))
+                Text(
+                    stringResource(if (other == ListKind.Allowlist) R.string.lists_conflict_allowlist else R.string.lists_conflict_denylist),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            TextButton(
+                onClick = onMove,
+                colors = ButtonDefaults.textButtonColors(contentColor = warning.onContainer),
+                modifier = Modifier.align(Alignment.End),
+            ) { Text(stringResource(if (other == ListKind.Allowlist) R.string.lists_move_from_allowlist else R.string.lists_move_from_denylist)) }
+        }
+    }
+}
+
+/**
+ * The hostname of a pasted link, such as `foo.bar` from `https://user@foo.bar:8443/a?b`.
+ * Anything that is not a link comes back as typed.
+ */
+internal fun hostOfPastedUrl(text: String): String {
+    val scheme = text.indexOf("://")
+    if (scheme < 0) return text
+    val rest = text.substring(scheme + 3)
+    val authority = rest.substringBefore('/').substringBefore('?').substringBefore('#')
+    return authority.substringAfterLast('@').substringBefore(':').ifEmpty { text }
+}
+
 /** The sheet's content, apart so previews can show it: bottom sheets do not render there. */
 @Composable
 internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () -> Unit, autofocus: Boolean = true, initial: String = "") {
@@ -271,12 +318,12 @@ internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () 
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (autofocus) focus.requestFocus() }
 
-    fun submit() {
+    fun submit(move: Boolean = false) {
         if (multiple) {
             if (actions.addAll(kind, text) != null) onDismiss()
             return
         }
-        val outcome = actions.add(kind, text)
+        val outcome = if (move) actions.move(kind, text) else actions.add(kind, text)
         error = outcome.takeUnless { it == AddOutcome.Added }
         if (outcome == AddOutcome.Added) onDismiss()
     }
@@ -299,7 +346,8 @@ internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () 
             OutlinedTextField(
                 value = text,
                 onValueChange = {
-                    text = it
+                    // A pasted link becomes its hostname right away, so what is added is visible.
+                    text = if (multiple) it else hostOfPastedUrl(it)
                     error = null
                 },
                 label = { Text(stringResource(if (multiple) R.string.lists_domains else R.string.lists_domain)) },
@@ -325,6 +373,7 @@ internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () 
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
+            (error as? AddOutcome.InOtherList)?.let { conflict -> ConflictNotice(conflict.other) { submit(move = true) } }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier

@@ -2,6 +2,17 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import com.doubleangels.nextdnsmanagement.shell.LocalBehavior
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenSection
+import com.doubleangels.nextdnsmanagement.shell.ProfileSection
+import com.doubleangels.nextdnsmanagement.core.api.LogReason
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import com.doubleangels.nextdnsmanagement.design.components.rememberHaptics
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -197,11 +208,17 @@ interface LogsActions : DomainActions {
     fun applySaved(saved: SavedFilter) {}
     fun saveFilter(name: String) {}
     fun deleteFilter(name: String) {}
+
+    /** Takes back a Block or Allow from the snackbar. */
+    fun undo(domain: String, kind: ListKind) {}
 }
 
 /** A search other screens hand to Logs before opening it. */
 object LogsRequest {
     val search = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** A whole filter, such as Blocked from the Dashboard's Blocked card. */
+    val filter = kotlinx.coroutines.flow.MutableStateFlow<LogFilter?>(null)
 }
 
 /**
@@ -229,6 +246,13 @@ fun LogsRoute(
         requested?.let {
             model.setSearch(it)
             LogsRequest.search.value = null
+        }
+    }
+    val requestedFilter by LogsRequest.filter.collectAsStateWithLifecycle()
+    LaunchedEffect(requestedFilter) {
+        requestedFilter?.let { wanted ->
+            model.setFilter { wanted }
+            LogsRequest.filter.value = null
         }
     }
     val context = LocalContext.current
@@ -262,6 +286,7 @@ fun LogsRoute(
             override fun applySaved(saved: SavedFilter) = model.applySaved(saved)
             override fun saveFilter(name: String) = model.saveFilter(name)
             override fun deleteFilter(name: String) = model.deleteFilter(name)
+            override fun undo(domain: String, kind: ListKind) = model.undo(domain, kind)
         }
     }
     LogsScreen(state, actions, modifier)
@@ -295,7 +320,7 @@ fun LogsScreen(
             navigator = navigator,
             listPane = {
                 // The guide's split: list 45%, inspector 55%.
-                AnimatedPane(Modifier.preferredWidth(0.45f)) {
+                AnimatedPane(Modifier.preferredWidth(0.46f)) {
                     LogList(state, actions, if (twoPane) selectedKey else sheetKey, clock) { item ->
                         if (twoPane) {
                             scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, item.key) }
@@ -326,7 +351,17 @@ fun LogsScreen(
     }
     if (!twoPane && sheetItem != null) {
         ModalBottomSheet(onDismissRequest = { sheetKey = null }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            LogDetail(sheetItem, state, actions, onBack = null, sheet = true)
+            // Block or Allow closes the sheet, back to the same place in the list; the
+            // snackbar then offers Undo.
+            val closing = remember(actions) {
+                object : LogsActions by actions {
+                    override fun addTo(kind: ListKind, domain: String) {
+                        sheetKey = null
+                        actions.addTo(kind, domain)
+                    }
+                }
+            }
+            LogDetail(sheetItem, state, closing, onBack = null, sheet = true)
         }
     }
 }
@@ -334,9 +369,19 @@ fun LogsScreen(
 @Composable
 private fun MessageEffect(message: LogsMessage?, snackbar: SnackbarHostState, actions: LogsActions) {
     val text = message?.let { messageText(it) }
+    val undo = stringResource(R.string.undo)
+    val haptics = rememberHaptics()
     LaunchedEffect(message?.id) {
         if (message != null && text != null) {
-            snackbar.showSnackbar(text)
+            when (message) {
+                is LogsMessage.Added -> haptics.confirm()
+                is LogsMessage.Failed -> haptics.reject()
+                else -> Unit
+            }
+            // A Block or Allow can be taken back for a few seconds.
+            val added = message as? LogsMessage.Added
+            val result = snackbar.showSnackbar(text, actionLabel = added?.let { undo }, duration = if (added != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if (added != null && result == SnackbarResult.ActionPerformed) actions.undo(added.domain, added.kind)
             actions.messageShown(message.id)
         }
     }
@@ -427,7 +472,9 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                         items(feed.items, key = { it.key }) { item ->
                             Box(Modifier.animateItem()) {
-                                LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices, actions = actions) { onOpen(item) }
+                                SwipeTriage(item.entry.domain, actions) {
+                                    LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices, actions = actions) { onOpen(item) }
+                                }
                             }
                         }
                         item(key = "footer") { Footer(state, actions) }
@@ -873,6 +920,59 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
     }
 }
 
+/**
+ * With swipe-to-triage on (App Settings, Behavior) and edit rights, a row swipes right to
+ * allow its domain and left to block it. Past 30% of the width a haptic snap says that
+ * letting go will act. The row springs back, and the snackbar offers Undo.
+ */
+@Composable
+private fun SwipeTriage(domain: String, actions: LogsActions, content: @Composable () -> Unit) {
+    if (!LocalBehavior.current.swipeTriage || !LocalCanEdit.current) {
+        content()
+        return
+    }
+    val haptics = rememberHaptics()
+    val scope = rememberCoroutineScope()
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.3f })
+    LaunchedEffect(state.targetValue) {
+        if (state.targetValue != SwipeToDismissBoxValue.Settled) haptics.threshold()
+    }
+    val status = AppTheme.status
+    SwipeToDismissBox(
+        state = state,
+        onDismiss = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd -> actions.addTo(ListKind.Allowlist, domain)
+                SwipeToDismissBoxValue.EndToStart -> actions.addTo(ListKind.Denylist, domain)
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+            scope.launch { state.reset() }
+        },
+        backgroundContent = {
+            val direction = state.dismissDirection
+            val allow = direction == SwipeToDismissBoxValue.StartToEnd
+            val role = if (allow) status.allowed else status.blocked
+            if (direction != SwipeToDismissBoxValue.Settled) {
+                Row(
+                    Modifier.fillMaxSize().background(role.container).padding(horizontal = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (allow) Arrangement.Start else Arrangement.End,
+                ) {
+                    Icon(if (allow) Icons.Outlined.CheckCircle else Icons.Outlined.Block, contentDescription = null, tint = role.onContainer)
+                    Text(
+                        stringResource(if (allow) R.string.domain_allow else R.string.domain_block),
+                        color = role.onContainer,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                }
+            }
+        },
+    ) {
+        Box(Modifier.background(MaterialTheme.colorScheme.surface)) { content() }
+    }
+}
+
 // ---- Detail pane ----
 
 /**
@@ -885,6 +985,7 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
     val look = look(entry.status)
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
     LaunchedEffect(entry.tracker) { entry.tracker?.let(actions::loadTracker) }
     Column(
         Modifier
@@ -911,6 +1012,7 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
                 style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize, lineHeight = MaterialTheme.typography.titleLarge.lineHeight),
                 modifier = Modifier
                     .clickable(onClickLabel = stringResource(R.string.domain_copy)) {
+                        haptics.tick()
                         scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText(entry.domain, entry.domain))) }
                     }
                     .semantics { heading() },
@@ -923,7 +1025,7 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
         }
         ListGroup(inset = 0.dp) {
             Field(R.string.logs_detail_time, timeText)
-            if (entry.reasons.isNotEmpty()) Field(R.string.logs_detail_reasons, entry.reasons.joinToString("\n") { it.name })
+            entry.reasons.forEach { reason -> ReasonField(reason) }
             entry.root?.takeIf { it != entry.domain }?.let { Field(R.string.logs_detail_root, it, mono = true) }
             entry.device?.let { device ->
                 Field(R.string.logs_detail_device, listOfNotNull(device.name ?: device.id, device.model).joinToString(" · "))
@@ -933,6 +1035,37 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
             Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
         }
         entry.tracker?.let { id -> TrackerCard(id, state.trackers[id] ?: Section.Loading, actions) }
+    }
+}
+
+/**
+ * The rule that decided the query. When the rule lives in a Protection section, the row
+ * opens it, so a blocklist or a security setting is one tap from the query it caught.
+ */
+@Composable
+private fun ReasonField(reason: LogReason) {
+    val section = reasonSection(reason.id)
+    val open = LocalOpenSection.current
+    val label = stringResource(R.string.logs_detail_reasons)
+    ListItem(
+        overlineContent = { Text(label) },
+        headlineContent = { Text(reason.name) },
+        trailingContent = section?.let { { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) } },
+        modifier = if (section != null) Modifier.clickable(onClickLabel = stringResource(R.string.logs_open_rule, stringResource(section.label))) { open(section) } else Modifier,
+    )
+}
+
+/** The Protection section that holds the rule behind a log reason, from its id. */
+internal fun reasonSection(id: String): ProfileSection? {
+    val key = id.lowercase()
+    return when {
+        key == "denylist" || key.startsWith("denylist:") -> ProfileSection.Denylist
+        key == "allowlist" || key.startsWith("allowlist:") -> ProfileSection.Allowlist
+        key.startsWith("blocklist") -> ProfileSection.Blocklists
+        key.startsWith("native") || key.startsWith("disguised") || key.startsWith("privacy") -> ProfileSection.Privacy
+        key.startsWith("security") || key.startsWith("threat") || key.startsWith("tld") -> ProfileSection.Security
+        key.startsWith("parental") || key.startsWith("service") || key.startsWith("categor") || key.startsWith("safesearch") -> ProfileSection.ParentalControl
+        else -> null
     }
 }
 
@@ -947,7 +1080,7 @@ private fun Field(label: Int, value: String, mono: Boolean = false, tile: Boolea
 
 @Composable
 private fun TrackerCard(id: String, section: Section<Tracker>, actions: LogsActions) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), shape = MaterialTheme.shapes.large, border = AppTheme.cardOutline, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.logs_detail_tracker), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             when (section) {

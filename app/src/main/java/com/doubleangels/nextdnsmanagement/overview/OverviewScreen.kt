@@ -2,6 +2,17 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.design.components.rememberHaptics
+import androidx.compose.runtime.Immutable
+import com.doubleangels.nextdnsmanagement.core.logs.StatusFilter
+import com.doubleangels.nextdnsmanagement.core.logs.LogFilter
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenLogsFiltered
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilterChipDefaults
 import com.doubleangels.nextdnsmanagement.shell.LocalOpenLogs
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -294,9 +305,15 @@ fun OverviewScreen(
     val snackbar = remember { SnackbarHostState() }
     val messageText = state.message?.let { domainOutcomeText(it.outcome) }
     val undoLabel = stringResource(R.string.undo)
+    val haptics = rememberHaptics()
     LaunchedEffect(state.message?.id) {
         val message = state.message ?: return@LaunchedEffect
         val outcome = message.outcome
+        when (outcome) {
+            is DomainOutcome.Added, is DomainOutcome.AllowedFor -> haptics.confirm()
+            is DomainOutcome.Failed -> haptics.reject()
+            else -> Unit
+        }
         if (messageText != null) {
             // A Block or Allow can be taken back. The other outcomes have nothing to undo.
             val added = outcome as? DomainOutcome.Added
@@ -311,10 +328,22 @@ fun OverviewScreen(
     }
     // When every section failed, one banner offers one Retry, and the sections stay quiet.
     val allFailed = overview.series is Section.Failed && Breakdown.entries.all { overview[it] is Section.Failed }
+    val grid = rememberLazyStaggeredGridState()
+    val scope = rememberCoroutineScope()
+    val openLogs = LocalOpenLogsFiltered.current
+    val device = state.filter.device
+    // Each KPI leads somewhere: the counts into Logs, the rest to the card that explains them.
+    val kpiTaps = KpiTaps(
+        queries = { openLogs(LogFilter(device = device)) },
+        blocked = { openLogs(LogFilter(status = StatusFilter.Blocked, device = device)) },
+        encrypted = { scope.launch { grid.animateScrollToItem(indexOf("breakdowns", state.cachedAt != null)) } },
+        devices = { scope.launch { grid.animateScrollToItem(indexOf("devices", state.cachedAt != null)) } },
+    )
     Box(modifier.fillMaxSize()) {
     CompositionLocalProvider(LocalQuietFailures provides allFailed) {
     AppPullToRefresh(isRefreshing = state.refreshing, onRefresh = actions::refresh, modifier = Modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
+            state = grid,
             columns = StaggeredGridCells.Adaptive(minSize = 360.dp),
             contentPadding = PaddingValues(16.dp),
             verticalItemSpacing = 12.dp,
@@ -332,7 +361,7 @@ fun OverviewScreen(
             state.cachedAt?.let { at ->
                 item(key = "cached", span = StaggeredGridItemSpan.FullLine) { CachedNote(at) }
             }
-            item(key = "kpis", span = StaggeredGridItemSpan.FullLine) { Kpis(overview) }
+            item(key = "kpis", span = StaggeredGridItemSpan.FullLine) { Kpis(overview, kpiTaps) }
             item(key = "timeline", span = StaggeredGridItemSpan.FullLine) { Timeline(overview, state.filter.range, actions) }
             item(key = "glance", span = StaggeredGridItemSpan.FullLine) { Glance(overview) }
             item(key = "domains") { DomainsCard(overview, actions, count, topBlocked, onTopBlocked) { domain = it } }
@@ -350,7 +379,7 @@ fun OverviewScreen(
             item(key = "breakdowns", span = StaggeredGridItemSpan.FullLine) { BreakdownGrid(overview, actions) }
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
-                // A tap shows that device alone, as the device filter would.
+                // A tap opens that device's queries in Logs. The chip above filters the Dashboard.
                 RankedCard(
                     stringResource(R.string.overview_devices),
                     overview[Breakdown.Devices],
@@ -358,7 +387,7 @@ fun OverviewScreen(
                     count,
                     limit = 4,
                     toItem = { BarItem(it.key, deviceName(it, unidentified), it.queries) },
-                ) { actions.setDevice(it.key) }
+                ) { openLogs(LogFilter(device = it.key)) }
             }
             item(key = "ips") {
                 val vpn = stringResource(R.string.overview_vpn)
@@ -616,15 +645,38 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val presets = PresetRange.entries
-            val labels = listOf(R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter)
-            SingleChoiceSegmentedButtonRow(Modifier.weight(1f, fill = false).widthIn(max = 480.dp)) {
+            val labels = listOf(R.string.range_hour, R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter)
+            // A connected button group: the selected range morphs from a pill to a rounded
+            // square, so the choice reads by shape as well as colour.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp).selectableGroup(),
+            ) {
                 presets.forEachIndexed { index, preset ->
-                    SegmentedButton(
-                        selected = range == preset,
-                        onClick = { actions.setRange(preset) },
-                        shape = SegmentedButtonDefaults.itemShape(index, presets.size),
-                        icon = {},
-                    ) { Text(stringResource(labels[index]), maxLines = 1) }
+                    val checked = range == preset
+                    ToggleButton(
+                        checked = checked,
+                        onCheckedChange = { actions.setRange(preset) },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                        contentPadding = PaddingValues(horizontal = 4.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics {
+                                role = Role.RadioButton
+                                selected = checked
+                            },
+                    ) {
+                        Text(
+                            stringResource(labels[index]),
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
+                        )
+                    }
                 }
             }
             val filtersLabel = if (active > 0) pluralStringResource(R.plurals.overview_filters_active, active, active) else stringResource(R.string.overview_filters)
@@ -799,6 +851,7 @@ private fun toRange(startUtc: Long, endUtc: Long): CustomRange? {
 
 @Composable
 private fun rangeLabel(range: TimeRange): String = when (range) {
+    PresetRange.Hour -> stringResource(R.string.report_range_hour)
     PresetRange.Day -> stringResource(R.string.report_range_day)
     PresetRange.Week -> stringResource(R.string.report_range_week)
     PresetRange.Month -> stringResource(R.string.report_range_month)
@@ -841,7 +894,7 @@ private fun Overview.counts(): StatusCounts {
  * column above 130% font, so large numbers never clip.
  */
 @Composable
-private fun Kpis(overview: Overview) {
+private fun Kpis(overview: Overview, taps: KpiTaps = KpiTaps()) {
     val format = remember { NumberFormat.getIntegerInstance() }
     val percent = remember { NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 } }
     val status = AppTheme.status
@@ -858,14 +911,14 @@ private fun Kpis(overview: Overview) {
     val devices = overview[Breakdown.Devices].valueOrNull
     val cards: List<@Composable (Modifier) -> Unit> = listOf(
         { m ->
-            KpiCard(stringResource(R.string.overview_total_queries), total?.let(format::format), m) {
+            KpiCard(stringResource(R.string.overview_total_queries), total?.let(format::format), m, onClick = taps.queries, clickLabel = stringResource(R.string.overview_open_logs)) {
                 if (previous != null && total != null) {
                     ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()), R.string.overview_more_queries, R.string.overview_fewer_queries)
                 }
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.status_blocked), counts.blocked?.let(format::format), m, valueColor = status.blocked.color) {
+            KpiCard(stringResource(R.string.status_blocked), counts.blocked?.let(format::format), m, valueColor = status.blocked.color, onClick = taps.blocked, clickLabel = stringResource(R.string.overview_open_blocked)) {
                 if (blockedShare != null) {
                     Surface(color = status.blocked.container, contentColor = status.blocked.onContainer, shape = CircleShape) {
                         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -880,12 +933,12 @@ private fun Kpis(overview: Overview) {
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), m, help = stringResource(R.string.overview_encrypted_help)) {
+            KpiCard(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), m, help = stringResource(R.string.overview_encrypted_help), onClick = taps.encrypted, clickLabel = stringResource(R.string.overview_show_protocols)) {
                 if (mix != null) Text(mix, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.overview_devices), devices?.size?.let { format.format(it) }, m) {
+            KpiCard(stringResource(R.string.overview_devices), devices?.size?.let { format.format(it) }, m, onClick = taps.devices, clickLabel = stringResource(R.string.overview_show_devices)) {
                 val top = devices?.maxByOrNull { it.queries }
                 if (top != null) {
                     Text(
@@ -909,6 +962,20 @@ private fun Kpis(overview: Overview) {
     }
 }
 
+/** Where each KPI card leads when tapped. */
+@Immutable
+private data class KpiTaps(
+    val queries: (() -> Unit)? = null,
+    val blocked: (() -> Unit)? = null,
+    val encrypted: (() -> Unit)? = null,
+    val devices: (() -> Unit)? = null,
+)
+
+/** The index of the Dashboard item with [key]. The cached note shows only with cached data. */
+private fun indexOf(key: String, cached: Boolean): Int =
+    listOfNotNull("headline", "filters", "cached".takeIf { cached }, "kpis", "timeline", "glance", "domains", "reasons", "breakdowns", "devices")
+        .indexOf(key).coerceAtLeast(0)
+
 /** A KPI tile: a label, an emphasized number in even-width digits, and room for detail below. */
 @Composable
 private fun KpiCard(
@@ -917,11 +984,16 @@ private fun KpiCard(
     modifier: Modifier = Modifier,
     valueColor: Color = Color.Unspecified,
     help: String? = null,
+    onClick: (() -> Unit)? = null,
+    clickLabel: String? = null,
     detail: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = modifier) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, border = AppTheme.cardOutline, modifier = modifier) {
         Column(
-            Modifier.padding(16.dp).semantics(mergeDescendants = true) { help?.let { stateDescription = it } },
+            Modifier
+                .then(if (onClick != null) Modifier.clickable(onClickLabel = clickLabel, onClick = onClick) else Modifier)
+                .padding(16.dp)
+                .semantics(mergeDescendants = true) { help?.let { stateDescription = it } },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1021,12 +1093,23 @@ private fun ProtectionCard(protection: Protection) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(look.role.color), contentAlignment = Alignment.Center) {
                 Icon(look.icon, contentDescription = null, tint = look.role.onColor, modifier = Modifier.size(26.dp))
             }
+            val healthy = look.role == colors.allowed
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(look.title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { heading() })
                 Text(look.body, style = MaterialTheme.typography.bodyMedium)
+                if (!healthy) {
+                    // Not protected here: the way out is one labelled tap away, under the reason.
+                    FilledTonalButton(
+                        onClick = { open(ProfileSection.Setup) },
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = look.role.color, contentColor = look.role.onColor),
+                        modifier = Modifier.padding(top = 10.dp),
+                    ) { Text(stringResource(R.string.overview_fix_setup)) }
+                }
             }
-            IconButton(onClick = { open(ProfileSection.Setup) }) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = setup)
+            if (healthy) {
+                IconButton(onClick = { open(ProfileSection.Setup) }) {
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = setup)
+                }
             }
         }
     }
@@ -1196,9 +1279,10 @@ private fun QueriesChart(series: AnalyticsSeries, range: TimeRange) {
         return
     }
     val format = remember { NumberFormat.getIntegerInstance() }
-    val style = if (range == PresetRange.Day) FormatStyle.SHORT else FormatStyle.MEDIUM
-    val formatter = remember(style) {
-        (if (range == PresetRange.Day) DateTimeFormatter.ofLocalizedTime(style) else DateTimeFormatter.ofLocalizedDate(style))
+    val hours = range == PresetRange.Hour || range == PresetRange.Day
+    val style = if (hours) FormatStyle.SHORT else FormatStyle.MEDIUM
+    val formatter = remember(style, hours) {
+        (if (hours) DateTimeFormatter.ofLocalizedTime(style) else DateTimeFormatter.ofLocalizedDate(style))
             .withZone(ZoneId.systemDefault())
     }
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()) }
@@ -1300,12 +1384,13 @@ private fun <T> SectionCard(
     }
 }
 
-/** The container of chart and list cards: a tonal surface, 28dp round, with no border or shadow. */
+/** The container of chart and list cards: a tonal surface, 20dp round, with no shadow. */
 @Composable
 private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.large,
+        border = AppTheme.cardOutline,
         modifier = modifier.fillMaxWidth(),
         content = content,
     )
