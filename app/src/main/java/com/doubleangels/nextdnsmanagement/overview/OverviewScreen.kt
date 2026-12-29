@@ -710,6 +710,7 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                         contentPadding = PaddingValues(horizontal = 4.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .widthIn(min = 48.dp)
                             .semantics {
                                 role = Role.RadioButton
                                 selected = checked
@@ -729,6 +730,19 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                     Icon(Icons.Outlined.Tune, contentDescription = null)
                 }
             }
+        }
+        // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
+        // Share sits on this line so the six range buttons keep 48dp targets on a phone.
+        Row(verticalAlignment = Alignment.Top) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                DeviceChip(state, actions)
+                if (range is CustomRange) {
+                    ActiveFilter(formatRange(range), stringResource(R.string.overview_range_clear), onOpen = { picking = true }) { actions.setRange(PresetRange.Week) }
+                }
+                if (filter.root) {
+                    ActiveFilter(stringResource(R.string.overview_group_root), stringResource(R.string.overview_group_off), onOpen = { sheet = true }) { actions.setRoot(false) }
+                }
+            }
             val rangeLabel = rangeLabel(range)
             val scheme = MaterialTheme.colorScheme
             val colors = ReportColors(
@@ -741,16 +755,6 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
             )
             IconButton(onClick = { actions.shareReport(rangeLabel, colors) }, enabled = state.overview.totals != null) {
                 Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.report_share))
-            }
-        }
-        // Wraps rather than scrolls, so no chip is hidden off screen at large font sizes.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DeviceChip(state, actions)
-            if (range is CustomRange) {
-                ActiveFilter(formatRange(range), stringResource(R.string.overview_range_clear), onOpen = { picking = true }) { actions.setRange(PresetRange.Week) }
-            }
-            if (filter.root) {
-                ActiveFilter(stringResource(R.string.overview_group_root), stringResource(R.string.overview_group_off), onOpen = { sheet = true }) { actions.setRoot(false) }
             }
         }
     }
