@@ -33,21 +33,21 @@
             android:tint="@color/widget_on_strong" />
 
         <TextView
+            android:fontFamily="@font/google_sans_flex_semibold"
             android:id="@+id/widget_title_text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="@string/widget_profiles_title"
             android:textColor="@color/widget_text"
-            android:textFontWeight="800"
             android:textSize="18sp" />
     </LinearLayout>
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_regular"
         android:id="@+id/widget_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -68,6 +68,7 @@
         android:scrollbars="none" />
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_regular"
         android:id="@+id/widget_empty"
         android:layout_width="match_parent"
         android:layout_height="0dp"

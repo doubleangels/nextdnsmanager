@@ -27,7 +27,7 @@ import com.doubleangels.nextdnsmanagement.R
 @Composable
 private fun Widgets() {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        AndroidView(modifier = Modifier.size(width = 280.dp, height = 300.dp), factory = { context ->
+        AndroidView(modifier = Modifier.size(width = 280.dp, height = 320.dp), factory = { context ->
             val inflater = LayoutInflater.from(context)
             val root = inflater.inflate(R.layout.widget_profiles, null) as LinearLayout
             val list = root.findViewById<View>(R.id.widget_list)
@@ -66,15 +66,23 @@ private fun Widgets() {
                 LayoutInflater.from(context).inflate(R.layout.widget_private_dns, null)
             })
         }
+        AndroidView(modifier = Modifier.size(width = 180.dp, height = 140.dp), factory = { context ->
+            LayoutInflater.from(context).inflate(R.layout.widget_stats, null).apply {
+                findViewById<TextView>(R.id.widget_stats_total).text = "31,450"
+                findViewById<TextView>(R.id.widget_stats_blocked).text = context.getString(R.string.widget_stats_blocked, "5,904", "18.8%")
+                findViewById<android.widget.ProgressBar>(R.id.widget_stats_bar).progress = 188
+                findViewById<TextView>(R.id.widget_stats_updated).text = context.getString(R.string.widget_stats_updated, "9:41 AM")
+            }
+        })
     }
 }
 
 @PreviewTest
-@Preview(showBackground = true, backgroundColor = 0xFF8E9AAF, widthDp = 320, heightDp = 440)
+@Preview(showBackground = true, backgroundColor = 0xFF8E9AAF, widthDp = 320, heightDp = 640)
 @Composable
 internal fun WidgetsLight() = Widgets()
 
 @PreviewTest
-@Preview(showBackground = true, backgroundColor = 0xFF2B3040, widthDp = 320, heightDp = 440, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, backgroundColor = 0xFF2B3040, widthDp = 320, heightDp = 640, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 internal fun WidgetsDark() = Widgets()

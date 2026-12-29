@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.design.components.nativeIcon
 import com.doubleangels.nextdnsmanagement.design.components.HighlightBox
 import com.doubleangels.nextdnsmanagement.design.components.Highlight
 import androidx.compose.material.icons.outlined.Smartphone
@@ -114,7 +115,7 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
             privacy.natives.forEach { id ->
                 val name = CatalogNames.native(id)
                 HighlightBox(id) {
-                    RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone, onRestore = { actions.setNative(id, true) }) { actions.setNative(id, false) }
+                    RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, nativeIcon(id), onRestore = { actions.setNative(id, true) }) { actions.setNative(id, false) }
                 }
             }
         }
@@ -136,7 +137,7 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
             CatalogPicker(
                 title = stringResource(R.string.privacy_natives_add),
                 searchLabel = stringResource(R.string.privacy_natives_search),
-                catalog = catalogs.natives.mapItems { PickerItem(it.id, CatalogNames.native(it.id)) },
+                catalog = catalogs.natives.mapItems { PickerItem(it.id, CatalogNames.native(it.id), leading = { Icon(nativeIcon(it.id), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }) },
                 selected = privacy.natives.toSet(),
                 onToggle = actions::setNative,
                 onRetry = actions::loadCatalogs,

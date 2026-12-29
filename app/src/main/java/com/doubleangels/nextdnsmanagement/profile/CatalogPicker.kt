@@ -70,6 +70,8 @@ data class PickerItem(
     val searchText: String = title,
     /** A short fact line under [supporting], such as the entry count and last update of a blocklist. */
     val meta: String? = null,
+    /** An icon or favicon before the title. */
+    val leading: (@Composable () -> Unit)? = null,
 )
 
 /**
@@ -186,6 +188,7 @@ internal fun CatalogPickerContent(
 @Composable
 private fun PickerRow(item: PickerItem, checked: Boolean, onToggle: (String, Boolean) -> Unit, shape: Shape) {
     ListItem(
+        leadingContent = item.leading,
         supportingContent = if (item.supporting == null && item.meta == null) {
             null
         } else {

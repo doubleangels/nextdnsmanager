@@ -6,14 +6,14 @@
     <color name="window">#F9F9FF</color>
     <!-- Widget roles from the system dynamic palette (D15). -->
     <color name="widget_surface">@android:color/system_neutral1_50</color>
-    <color name="widget_row">@android:color/system_neutral2_100</color>
+    <color name="widget_row">@android:color/system_neutral2_50</color>
     <color name="widget_text">@android:color/system_neutral1_900</color>
     <color name="widget_text_secondary">@android:color/system_neutral2_700</color>
     <color name="widget_accent">@android:color/system_accent1_100</color>
     <color name="widget_on_accent">@android:color/system_accent1_900</color>
     <color name="widget_strong">@android:color/system_accent1_600</color>
     <color name="widget_on_strong">@android:color/system_accent1_0</color>
-    <color name="widget_badge">@android:color/system_accent2_100</color>
+    <color name="widget_badge">@android:color/system_accent2_200</color>
     <color name="widget_on_badge">@android:color/system_accent2_800</color>
     <color name="widget_ripple">@android:color/system_accent1_300</color>
     <!-- Blocked stays red on every wallpaper, as in the app. -->

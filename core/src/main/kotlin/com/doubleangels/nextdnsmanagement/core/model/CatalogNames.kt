@@ -39,7 +39,18 @@ public object CatalogNames {
         "nextdns-reddit" to "NextDNS Reddit",
     )
 
+    // Where each service lives, for its icon. Most are the ID with .com.
+    private val serviceDomains = mapOf(
+        "twitter" to "x.com", "telegram" to "telegram.org", "twitch" to "twitch.tv", "minecraft" to "minecraft.net",
+        "mastodon" to "joinmastodon.org", "xboxlive" to "xbox.com", "steam" to "steampowered.com",
+        "playstation-network" to "playstation.com", "signal" to "signal.org", "hbomax" to "max.com",
+        "google-chat" to "chat.google.com", "zoom" to "zoom.us",
+    )
+
     public fun native(id: String): String = natives[id] ?: readable(id)
+
+    /** The site of a parental control service, for its icon: `steam` gives `steampowered.com`. */
+    public fun serviceDomain(id: String): String = serviceDomains[id] ?: "${id.replace("-", "")}.com"
 
     public fun service(id: String): String = services[id] ?: readable(id)
 

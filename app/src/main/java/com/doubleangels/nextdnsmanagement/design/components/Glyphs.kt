@@ -1,5 +1,13 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Sailing
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.NoAdultContent
+import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -130,4 +138,25 @@ fun DomainStatusIcon(domain: String, status: QueryStatus, error: Boolean = false
             }
         }
     }
+}
+
+/** A native tracking vendor's kind of device: phones, a desktop, TVs or speakers. */
+fun nativeIcon(id: String): ImageVector = when (id.lowercase()) {
+    "apple" -> Icons.Rounded.PhoneIphone
+    "windows" -> Icons.Rounded.DesktopWindows
+    "alexa", "sonos" -> Icons.Rounded.Speaker
+    "lg", "roku" -> Icons.Rounded.Tv
+    else -> Icons.Rounded.PhoneAndroid
+}
+
+/** A parental control category's glyph. Unknown categories get the generic one. */
+fun categoryIcon(id: String): ImageVector = when (id.lowercase()) {
+    "porn" -> Icons.Rounded.NoAdultContent
+    "gambling" -> Icons.Rounded.Casino
+    "dating" -> Icons.Rounded.FavoriteBorder
+    "piracy" -> Icons.Rounded.Sailing
+    "social-networks" -> Icons.Rounded.Groups
+    "gaming" -> Icons.Rounded.SportsEsports
+    "video-streaming" -> Icons.Rounded.Movie
+    else -> Icons.Rounded.Category
 }

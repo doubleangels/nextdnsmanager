@@ -29,17 +29,17 @@
         android:orientation="vertical">
 
         <TextView
+            android:fontFamily="@font/google_sans_flex_semibold"
             android:id="@+id/widget_row_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:textColor="@color/widget_text"
-            android:textFontWeight="700"
             android:textSize="15sp" />
 
         <TextView
+            android:fontFamily="@font/google_sans_flex_regular"
             android:id="@+id/widget_row_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

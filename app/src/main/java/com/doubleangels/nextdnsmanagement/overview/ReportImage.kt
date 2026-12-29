@@ -41,8 +41,9 @@ object ReportImage {
         val numbers = NumberFormat.getIntegerInstance()
         val percent = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
         val totals = StatusTotals.of(overview[Breakdown.Status].valueOrNull.orEmpty())
-        val bold = Typeface.create(Typeface.DEFAULT, 800, false)
-        val medium = Typeface.create(Typeface.DEFAULT, 500, false)
+        // The app's own faces, so the image matches the Dashboard. System sans if one fails to load.
+        val bold = runCatching { res.getFont(R.font.google_sans_flex_bold) }.getOrDefault(Typeface.create(Typeface.DEFAULT, 800, false))
+        val medium = runCatching { res.getFont(R.font.google_sans_flex_medium) }.getOrDefault(Typeface.create(Typeface.DEFAULT, 500, false))
         fun paint(color: Int, size: Float, face: Typeface = medium) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             textSize = size

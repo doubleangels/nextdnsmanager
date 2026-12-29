@@ -170,4 +170,11 @@ class AlertsAndListsTest {
         assertEquals(Section.Loading, empty.overview.series)
         for (bad in listOf(null, "", "nope", """{"v":2}""", """{"v":1}""")) assertNull(bad, OverviewCache.decode(bad))
     }
+
+    @Test
+    fun serviceDomainsCoverTheirSites() {
+        assertEquals("steampowered.com", com.doubleangels.nextdnsmanagement.core.model.CatalogNames.serviceDomain("steam"))
+        assertEquals("tiktok.com", com.doubleangels.nextdnsmanagement.core.model.CatalogNames.serviceDomain("tiktok"))
+        assertEquals("primevideo.com", com.doubleangels.nextdnsmanagement.core.model.CatalogNames.serviceDomain("primevideo"))
+    }
 }

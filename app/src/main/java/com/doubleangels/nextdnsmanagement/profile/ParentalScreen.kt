@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.design.components.categoryIcon
+import com.doubleangels.nextdnsmanagement.design.favicon.DomainIcon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -208,7 +210,7 @@ fun ParentalScreen(
             CatalogPicker(
                 title = stringResource(if (kind == ParentalKind.Services) R.string.parental_services_add else R.string.parental_categories_add),
                 searchLabel = stringResource(if (kind == ParentalKind.Services) R.string.parental_services_search else R.string.parental_categories_search),
-                catalog = catalog.mapItems { PickerItem(it.id, itemName(kind, it.id)) },
+                catalog = catalog.mapItems { PickerItem(it.id, itemName(kind, it.id), leading = { ParentalIcon(kind, it.id) }) },
                 selected = control.items(kind).map { it.id }.toSet(),
                 onToggle = { id, on -> actions.setItem(kind, id, on) },
                 onRetry = actions::loadCatalogs,
@@ -227,6 +229,13 @@ fun ParentalScreen(
     }
 }
 
+/** A service's own favicon, or a category's glyph, so rows read at a glance. */
+@Composable
+private fun ParentalIcon(kind: ParentalKind, id: String) {
+    if (kind == ParentalKind.Services) DomainIcon(CatalogNames.serviceDomain(id), size = 28.dp)
+    else Icon(categoryIcon(id), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 @Composable
 private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, actions: ParentalActions) {
     val name = itemName(kind, item.id)
@@ -234,7 +243,7 @@ private fun ItemRow(kind: ParentalKind, item: ParentalItem, canEdit: Boolean, ac
     val removed = stringResource(R.string.removed_item, name)
     val recreationLabel = stringResource(R.string.parental_recreation_flag)
     ListItem(
-        leadingContent = { Icon(if (kind == ParentalKind.Services) Icons.Outlined.Apps else Icons.Outlined.Category, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        leadingContent = { ParentalIcon(kind, item.id) },
         supportingContent = {
             FilterChip(
                 selected = item.recreation,

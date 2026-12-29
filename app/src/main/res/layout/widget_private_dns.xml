@@ -18,17 +18,16 @@
         android:tint="@color/widget_on_accent" />
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_semibold"
         android:id="@+id/widget_dns_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="2"
         android:text="@string/widget_dns_label"
         android:textColor="@color/widget_on_accent"
-        android:textFontWeight="700"
         android:lineSpacingMultiplier="0.9"
         android:textSize="11sp" />
 </LinearLayout>

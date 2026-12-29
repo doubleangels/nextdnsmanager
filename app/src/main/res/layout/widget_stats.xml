@@ -11,25 +11,24 @@
     android:padding="14dp">
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_medium"
         android:id="@+id/widget_stats_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
         android:maxLines="1"
         android:text="@string/widget_stats_title"
         android:textColor="@color/widget_text_secondary"
         android:textSize="12sp" />
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_semibold"
         android:id="@+id/widget_stats_total"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
         android:maxLines="1"
         android:textColor="@color/widget_text"
-        android:textFontWeight="800"
         android:textSize="26sp" />
 
     <ProgressBar
@@ -43,6 +42,7 @@
         android:progressTint="@color/widget_blocked" />
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_semibold"
         android:id="@+id/widget_stats_blocked"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -50,10 +50,10 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="@color/widget_blocked"
-        android:textFontWeight="700"
         android:textSize="13sp" />
 
     <TextView
+        android:fontFamily="@font/google_sans_flex_regular"
         android:id="@+id/widget_stats_updated"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

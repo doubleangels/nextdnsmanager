@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -909,12 +913,15 @@ private fun <T> ChoiceRow(
                     if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             },
+            // The arrow says the row opens a choice, as Open On does in App Settings.
+            trailingContent = if (canEdit) ({ Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }) else null,
             modifier = if (canEdit) Modifier.clickable(role = SemanticsRole.DropdownList) { open = true } else Modifier,
         ) { Text(title) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { (choice, label) ->
                 DropdownMenuItem(
                     text = { Text(label) },
+                    leadingIcon = { if (choice == selected) Icon(Icons.Filled.Check, contentDescription = null) else Spacer(Modifier.size(24.dp)) },
                     onClick = {
                         open = false
                         if (choice != selected) onPick(choice)
