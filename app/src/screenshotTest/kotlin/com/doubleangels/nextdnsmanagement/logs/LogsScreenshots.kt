@@ -66,6 +66,7 @@ private val items = listOf(
     entry(600, "allowed.example.com", "allowed", listOf(LogReason("allowlist", "Allowlist"))),
     entry(3_700, "wikipedia.org", device = null),
     entry(7_400, "updates.example.net", "error"),
+    entry(108_000, "rewritten.example.org", reasons = listOf(LogReason("rewrite", "Rewrite"))),
 ).mapIndexed { i, e -> LogItem(i.toLong(), e) }
 
 private val devices = listOf(AnalyticsRow("8F2C1", "Pixel 9", 18_300), AnalyticsRow("A1B2C", "Living room TV", 9_200))

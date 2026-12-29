@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.design
 
+import androidx.compose.ui.unit.sp
 import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
@@ -212,9 +213,9 @@ fun AppTheme(
     val typography = remember { appTypography() }
     val textStyles = remember(typography) {
         AppTextStyles(
-            // Domains and addresses use the system font, with even-width digits so they line up.
-            mono = typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-            monoSmall = typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            // Domains, addresses and IDs: JetBrains Mono, 13.5sp, with a slashed zero.
+            mono = typography.bodyMedium.copy(fontFamily = AppMono, fontSize = 13.5.sp, lineHeight = 19.sp, fontFeatureSettings = "zero"),
+            monoSmall = typography.bodySmall.copy(fontFamily = AppMono, fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = "zero"),
         )
     }
     // An explicit, visible selection colour. Issue #666: selected text was covered by a black square.

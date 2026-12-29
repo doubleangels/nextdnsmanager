@@ -379,7 +379,7 @@ Each milestone has a definition of done: builds, tests green, budgets not regres
 - Stable Compose Material 3. Expressive components only once stable.
 - Dynamic colour by default. Fallback light and dark schemes generated in Material Theme Builder from the existing brand colour (`@color/main`), plus medium and high contrast schemes chosen through `UiModeManager.getContrast()` on Android 14+.
 - Custom status colour roles (`blocked`, `allowed`, `neutral` with on and container variants) for every scheme, harmonised to the primary. No hardcoded colours in screens.
-- Default type scale with the system font. Monospace for domains, IDs and endpoints.
+- Spec type scale in Google Sans Flex, with JetBrains Mono for domains, IDs and endpoints. Both are bundled as static TTFs under the OFL, listed on the in-app Licenses screen. Widgets keep the system font: layoutlib and some launchers do not load app fonts in RemoteViews.
 - M3 shape scale, tonal elevation through surface container roles, M3 motion tokens, reduced motion respected.
 - Material Symbols Outlined, filled for the selected navigation item.
 - Launcher icon gains a monochrome layer for Android 13+ themed icons.

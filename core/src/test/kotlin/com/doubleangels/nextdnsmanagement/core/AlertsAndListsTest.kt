@@ -72,6 +72,7 @@ class AlertsAndListsTest {
     fun previousRangeHasTheSameLength() {
         assertEquals("-14d" to "-7d", PresetRange.Week.previous)
         assertEquals("-48h" to "-24h", PresetRange.Day.previous)
+        assertEquals(null, PresetRange.All.previous)
         val custom = CustomRange(Instant.parse("2026-12-10T00:00:00Z"), Instant.parse("2026-12-13T00:00:00Z"))
         assertEquals("2026-12-07T00:00:00Z" to "2026-12-10T00:00:00Z", custom.previous)
     }

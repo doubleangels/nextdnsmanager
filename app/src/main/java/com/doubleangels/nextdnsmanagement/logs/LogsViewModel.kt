@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.logs
 
+import com.doubleangels.nextdnsmanagement.domains.DomainOps
 import com.doubleangels.nextdnsmanagement.core.logs.SavedFilters
 import com.doubleangels.nextdnsmanagement.core.logs.SavedFilter
 import com.doubleangels.nextdnsmanagement.domains.DomainOutcome
@@ -59,6 +60,8 @@ data class LogsUiState(
     val message: LogsMessage? = null,
     /** Named filters, kept on this device across profiles. */
     val savedFilters: List<SavedFilter> = emptyList(),
+    /** The latest searches, newest first. */
+    val recentSearches: List<String> = emptyList(),
 )
 
 /**
@@ -71,7 +74,11 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
     private data class Key(val account: AccountId, val profile: ProfileId)
 
     private val mutableState = MutableStateFlow(
-        LogsUiState(absoluteTime = graph.preferences.logsAbsoluteTime, savedFilters = SavedFilters.decode(graph.preferences.savedLogFilters)),
+        LogsUiState(
+            absoluteTime = graph.preferences.logsAbsoluteTime,
+            savedFilters = SavedFilters.decode(graph.preferences.savedLogFilters),
+            recentSearches = graph.preferences.recentLogSearches,
+        ),
     )
     val state: StateFlow<LogsUiState> = mutableState.asStateFlow()
 
@@ -124,7 +131,23 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
         searchJob = viewModelScope.launch {
             delay(SEARCH_DELAY_MS)
             setFilter { it.copy(search = text) }
+            // A search that stays for a moment is worth offering again.
+            delay(RECENT_DELAY_MS)
+            remember(text)
         }
+    }
+
+    private fun remember(text: String) {
+        val clean = text.trim()
+        if (clean.length < 3) return
+        val recent = (listOf(clean) + state.value.recentSearches.filterNot { it.equals(clean, ignoreCase = true) }).take(RECENT_MAX)
+        graph.preferences.recentLogSearches = recent
+        mutableState.update { it.copy(recentSearches = recent) }
+    }
+
+    fun clearRecentSearches() {
+        graph.preferences.recentLogSearches = emptyList()
+        mutableState.update { it.copy(recentSearches = emptyList()) }
     }
 
     fun setFilter(change: (LogFilter) -> LogFilter) {
@@ -183,7 +206,7 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
     fun addTo(kind: ListKind, domain: String) = domainAction { api, profile -> graph.domainOps.add(api, profile, kind, domain) }
 
     /** Allows [domain] for a while. The background check takes it off again. */
-    fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
+    fun allowFor(domain: String, duration: java.time.Duration = DomainOps.TEMPORARY) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain, duration) }
 
     /** Takes back a Block or Allow from the snackbar. */
     fun undo(domain: String, kind: ListKind) {
@@ -272,12 +295,18 @@ class LogsViewModel(private val graph: AppGraph) : ViewModel() {
         feed = null
         api = null
         key = null
-        mutableState.value = LogsUiState(absoluteTime = graph.preferences.logsAbsoluteTime)
+        mutableState.value = LogsUiState(
+            absoluteTime = graph.preferences.logsAbsoluteTime,
+            savedFilters = SavedFilters.decode(graph.preferences.savedLogFilters),
+            recentSearches = graph.preferences.recentLogSearches,
+        )
     }
 
     override fun onCleared() = clear()
 
     private companion object {
         const val SEARCH_DELAY_MS = 400L
+        const val RECENT_DELAY_MS = 1_600L
+        const val RECENT_MAX = 6
     }
 }

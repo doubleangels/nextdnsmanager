@@ -130,8 +130,22 @@ val LocalOpenLogs = staticCompositionLocalOf<(String) -> Unit> { {} }
 /** Opens Logs with a whole filter, such as Blocked queries of one device. */
 val LocalOpenLogsFiltered = staticCompositionLocalOf<(LogFilter) -> Unit> { {} }
 
+/** A tap on the tab that is already open, for its screen to scroll back to the top. */
+object Reselect {
+    val events = kotlinx.coroutines.flow.MutableSharedFlow<TopLevel>(extraBufferCapacity = 1)
+}
+
+/** Opens the details of a domain: its traffic, devices, rules and actions. */
+val LocalOpenDomain = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** Opens the details of a device, by its NextDNS ID and the name to show meanwhile. */
+val LocalOpenDevice = staticCompositionLocalOf<(id: String, name: String?) -> Unit> { { _, _ -> } }
+
 /** Whether this device's Private DNS points at a profile, and works. Null when unknown. */
 enum class DeviceUse { Working, Failing }
+
+/** Runs NextDNS's connection test from this device. Previews and tests get nothing. */
+val LocalConnectionTest = staticCompositionLocalOf<suspend () -> com.doubleangels.nextdnsmanagement.core.setup.ConnectionReport?> { { null } }
 
 /** The device's use of each profile, for the profile pill's dot. */
 val LocalDeviceUse = staticCompositionLocalOf<(ProfileId) -> DeviceUse?> { { null } }
@@ -246,7 +260,8 @@ fun MainShell(
                 val selected = destination == current.top
                 item(
                     selected = selected,
-                    onClick = { if (current != Screen.Top(destination)) open(Screen.Top(destination)) },
+                    // Tapping the open tab again takes its list back to the top.
+                    onClick = { if (current != Screen.Top(destination)) open(Screen.Top(destination)) else Reselect.events.tryEmit(destination) },
                     icon = { Icon(if (selected) destination.selectedIcon else destination.icon, contentDescription = null) },
                     label = { Text(stringResource(destination.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
@@ -304,6 +319,9 @@ private fun ScreenContent(
         Screen.AddAccount -> stringResource(R.string.accounts_add)
         is Screen.ReplaceKey -> stringResource(R.string.accounts_replace_key)
         is Screen.Section -> stringResource(screen.section.label)
+        is Screen.Domain -> stringResource(R.string.domain_details)
+        is Screen.Device -> screen.name ?: stringResource(R.string.device_details)
+        Screen.Licenses -> stringResource(R.string.licenses)
     }
     // Large, expressive titles that collapse into a compact bar as the content scrolls.
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -336,7 +354,15 @@ private fun ScreenContent(
             AnimatedVisibility(visible = !online) { Banner(stringResource(R.string.offline), Icons.Outlined.CloudOff, AppTheme.status.warning.container, AppTheme.status.warning.onContainer) }
             if (settings.sessionOnly) SessionOnlyNotice(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             if (profileScreen && !canEdit) Banner(stringResource(R.string.view_only), Icons.Outlined.Visibility, MaterialTheme.colorScheme.surfaceContainerHighest)
-            val modifier = Modifier.fillMaxWidth().weight(1f)
+            // Screens keep 16dp of their own. Wider windows add to it, for the spec's
+            // 24dp margins on medium widths and 32dp on expanded ones.
+            val size = currentWindowAdaptiveInfo().windowSizeClass
+            val extra = when {
+                size.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> 16.dp
+                size.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> 8.dp
+                else -> 0.dp
+            }
+            val modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = extra)
             CompositionLocalProvider(
                 LocalCanEdit provides canEdit,
                 LocalOpenSection provides { open(Screen.Section(it)) },
@@ -348,6 +374,8 @@ private fun ScreenContent(
                     LogsRequest.filter.value = filter
                     open(Screen.Top(TopLevel.Logs))
                 },
+                LocalOpenDomain provides { open(Screen.Domain(it)) },
+                LocalOpenDevice provides { id, name -> open(Screen.Device(id, name)) },
             ) {
                 when (screen) {
                     is Screen.Top -> when (screen.top) {
@@ -358,10 +386,13 @@ private fun ScreenContent(
                             modifier,
                             profileName = (state.profiles as? Profiles.Ready)?.selected?.name,
                             onOpenSection = { open(Screen.Section(it)) },
+                            onLicenses = { open(Screen.Licenses) },
                         )
                         TopLevel.Lists -> ProtectionPanes(null, state, actions, destination, modifier, open = open, back = back)
                         else -> ProfileContent(screen, state, actions, destination, modifier)
                     }
+                    is Screen.Domain, is Screen.Device -> ProfileContent(screen, state, actions, destination, modifier)
+                    Screen.Licenses -> LicensesScreen(modifier)
                     is Screen.Section -> if (screen.section.top == TopLevel.Lists) {
                         ProtectionPanes(screen.section, state, actions, destination, modifier, open = open, back = back)
                     } else {

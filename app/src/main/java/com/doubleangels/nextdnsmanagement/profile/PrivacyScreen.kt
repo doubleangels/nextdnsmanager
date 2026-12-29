@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.design.components.HighlightBox
+import com.doubleangels.nextdnsmanagement.design.components.Highlight
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Sell
@@ -111,7 +113,9 @@ fun PrivacyScreen(state: EditState<Privacy>, catalogs: PrivacyCatalogs, actions:
         if (privacy.natives.isNotEmpty()) ListGroup {
             privacy.natives.forEach { id ->
                 val name = CatalogNames.native(id)
-                RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone, onRestore = { actions.setNative(id, true) }) { actions.setNative(id, false) }
+                HighlightBox(id) {
+                    RemovableRow(name, null, stringResource(R.string.privacy_remove, name), canEdit, Icons.Outlined.Smartphone, onRestore = { actions.setNative(id, true) }) { actions.setNative(id, false) }
+                }
             }
         }
         AddButton(stringResource(R.string.privacy_natives_add), canEdit) {

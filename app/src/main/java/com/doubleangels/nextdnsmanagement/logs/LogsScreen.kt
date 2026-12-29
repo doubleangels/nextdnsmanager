@@ -2,6 +2,42 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import com.doubleangels.nextdnsmanagement.shell.TopLevel
+import com.doubleangels.nextdnsmanagement.shell.Reselect
+import androidx.compose.material.icons.rounded.History
+import com.doubleangels.nextdnsmanagement.design.components.PastedUrlToHost
+import com.doubleangels.nextdnsmanagement.design.components.HighlightBox
+import com.doubleangels.nextdnsmanagement.design.components.Highlight
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDevice
+import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material.icons.rounded.OpenInBrowser
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDomain
+import com.doubleangels.nextdnsmanagement.design.components.copyTick
+import com.doubleangels.nextdnsmanagement.design.components.copyText
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.material.icons.rounded.FilterAlt
+import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import com.doubleangels.nextdnsmanagement.design.components.reasonIcon
+import com.doubleangels.nextdnsmanagement.design.components.protocolIcon
+import com.doubleangels.nextdnsmanagement.design.components.deviceIcon
+import com.doubleangels.nextdnsmanagement.design.components.DomainStatusIcon
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.SwipeToDismissBox
@@ -211,6 +247,7 @@ interface LogsActions : DomainActions {
 
     /** Takes back a Block or Allow from the snackbar. */
     fun undo(domain: String, kind: ListKind) {}
+    fun clearRecentSearches() {}
 }
 
 /** A search other screens hand to Logs before opening it. */
@@ -276,7 +313,7 @@ fun LogsRoute(
             override fun setAbsoluteTime(absolute: Boolean) = model.setAbsoluteTime(absolute)
             override fun loadTracker(id: String) = model.loadTracker(id)
             override fun addTo(kind: ListKind, domain: String) = model.addTo(kind, domain)
-            override fun allowFor(domain: String) = model.allowFor(domain)
+            override fun allowFor(domain: String, duration: java.time.Duration) = model.allowFor(domain, duration)
             override fun toggleWatch(domain: String) = model.toggleWatch(domain)
             override fun isWatched(domain: String) = graph.domainOps.watched(domain)
             override fun clearLogs() = reauthenticate(R.string.logs_clear) { model.clearLogs() }
@@ -287,6 +324,7 @@ fun LogsRoute(
             override fun saveFilter(name: String) = model.saveFilter(name)
             override fun deleteFilter(name: String) = model.deleteFilter(name)
             override fun undo(domain: String, kind: ListKind) = model.undo(domain, kind)
+            override fun clearRecentSearches() = model.clearRecentSearches()
         }
     }
     LogsScreen(state, actions, modifier)
@@ -337,11 +375,15 @@ fun LogsScreen(
                             MessageState(icon = Icons.Outlined.TouchApp, title = stringResource(R.string.logs_pick), body = "")
                         }
                     } else {
+                        val index = state.feed.items.indexOf(selected)
+                        val step = { to: Int -> state.feed.items.getOrNull(to)?.let { next -> { scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, next.key) }; Unit } } }
                         LogDetail(
                             item = selected,
                             state = state,
                             actions = actions,
                             onBack = if (detailOnly) ({ scope.launch { navigator.navigateBack() } }) else null,
+                            onPrevious = step(index - 1),
+                            onNext = step(index + 1),
                         )
                     }
                 }
@@ -361,7 +403,9 @@ fun LogsScreen(
                     }
                 }
             }
-            LogDetail(sheetItem, state, closing, onBack = null, sheet = true)
+            val index = state.feed.items.indexOf(sheetItem)
+            val step = { to: Int -> state.feed.items.getOrNull(to)?.let { next -> { sheetKey = next.key } } }
+            LogDetail(sheetItem, state, closing, onBack = null, sheet = true, onPrevious = step(index - 1), onNext = step(index + 1))
         }
     }
 }
@@ -409,6 +453,9 @@ private fun messageText(message: LogsMessage): String = when (message) {
 private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?, clock: () -> Instant, onOpen: (LogItem) -> Unit) {
     val feed = state.feed
     val listState = rememberLazyListState()
+    LaunchedEffect(listState) {
+        Reselect.events.collect { if (it == TopLevel.Logs) listState.animateScrollToItem(0) }
+    }
     val now by produceState(clock()) {
         // Relative times move on by themselves.
         while (true) {
@@ -470,10 +517,28 @@ private fun LogList(state: LogsUiState, actions: LogsActions, selectedKey: Long?
                     }
                     val fresh = if (atTop) 0 else feed.items.indexOfFirst { it.key == seenKey }.coerceAtLeast(0)
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                        items(feed.items, key = { it.key }) { item ->
-                            Box(Modifier.animateItem()) {
-                                SwipeTriage(item.entry.domain, actions) {
-                                    LogRow(item.entry, state.absoluteTime, now, selected = item.key == selectedKey, devices = state.devices, actions = actions) { onOpen(item) }
+                        // A header starts each day once the list reaches past today.
+                        val zone = ZoneId.systemDefault()
+                        val today = now.atZone(zone).toLocalDate()
+                        var lastDay: java.time.LocalDate? = null
+                        feed.items.forEach { item ->
+                            val day = item.entry.timestamp.atZone(zone).toLocalDate()
+                            if (day != lastDay && (day != today || lastDay != null)) {
+                                stickyHeader(key = "day:$day") { DayHeader(day, today) }
+                            }
+                            lastDay = day
+                            item(key = item.key) {
+                                Box(Modifier.animateItem()) {
+                                    var menu by remember { mutableStateOf(false) }
+                                    SwipeTriage(item.entry.domain, actions) {
+                                        LogRow(
+                                            item.entry, state.absoluteTime, now,
+                                            selected = item.key == selectedKey, devices = state.devices, actions = actions,
+                                            onClick = { onOpen(item) },
+                                            onLongClick = { menu = true },
+                                        )
+                                    }
+                                    RowMenu(item.entry, expanded = menu, actions = actions, onDismiss = { menu = false }, onInspect = { onOpen(item) })
                                 }
                             }
                         }
@@ -527,6 +592,7 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
                 onValueChange = actions::setSearch,
                 placeholder = stringResource(R.string.logs_search),
                 modifier = Modifier.weight(1f),
+                inputTransformation = PastedUrlToHost,
             )
             SavedFiltersButton(state, actions)
             Overflow(state, actions)
@@ -618,6 +684,28 @@ private fun SavedFiltersButton(state: LogsUiState, actions: LogsActions) {
                 )
             }
             if (state.savedFilters.isNotEmpty()) HorizontalDivider()
+            // The latest searches, one tap to run again.
+            if (state.recentSearches.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.logs_recent_searches),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                state.recentSearches.forEach { recent ->
+                    DropdownMenuItem(
+                        text = { Text(recent, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingIcon = { Icon(Icons.Rounded.History, contentDescription = null) },
+                        onClick = { open = false; actions.setSearch(recent) },
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.logs_recent_clear)) },
+                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                    onClick = { open = false; actions.clearRecentSearches() },
+                )
+                HorizontalDivider()
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.logs_saved_add)) },
                 leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
@@ -706,12 +794,14 @@ private fun DeviceFilterChip(selected: String?, devices: List<AnalyticsRow>, onS
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.overview_all_devices)) },
+                leadingIcon = { Icon(Icons.Rounded.Devices, contentDescription = null) },
                 onClick = { open = false; onSelect(null) },
                 trailingIcon = { if (selected == null) Icon(Icons.Filled.Check, contentDescription = null) },
             )
             devices.forEach { device ->
                 DropdownMenuItem(
                     text = { Text(deviceName(device)) },
+                    leadingIcon = { Icon(deviceIcon(device.label), contentDescription = null) },
                     onClick = { open = false; onSelect(device.key) },
                     trailingIcon = { if (selected == device.key) Icon(Icons.Filled.Check, contentDescription = null) },
                 )
@@ -785,7 +875,14 @@ private fun LiveBanner(live: LiveState) {
 
 // ---- Rows ----
 
-private data class StatusLook(val status: QueryStatus, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class StatusLook(val status: QueryStatus, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector, val rewritten: Boolean = false)
+
+/** A query a rewrite answered: the API reports it as resolved, with a rewrite as its reason. */
+private fun LogEntry.rewritten(): Boolean = reasons.any { it.id.lowercase().startsWith("rewrite") }
+
+private fun look(entry: LogEntry): StatusLook =
+    if (entry.status != "blocked" && entry.rewritten()) StatusLook(QueryStatus.Default, R.string.logs_status_rewritten, Icons.Rounded.SwapHoriz, rewritten = true)
+    else look(entry.status)
 
 private fun look(status: String): StatusLook = when (status) {
     "blocked" -> StatusLook(QueryStatus.Blocked, R.string.status_blocked, Icons.Outlined.Block)
@@ -793,6 +890,9 @@ private fun look(status: String): StatusLook = when (status) {
     "error" -> StatusLook(QueryStatus.Default, R.string.logs_status_error, Icons.Outlined.ErrorOutline)
     else -> StatusLook(QueryStatus.Default, R.string.status_default, Icons.Outlined.Circle)
 }
+
+@Composable
+private fun role(look: StatusLook): StatusRole = if (look.rewritten) AppTheme.status.warning else role(look.status)
 
 @Composable
 private fun role(status: QueryStatus): StatusRole = when (status) {
@@ -824,14 +924,14 @@ private fun formatTime(time: Instant, absolute: Boolean, now: Instant): String {
  * one sentence, with Block and Allow as actions.
  */
 @Composable
-private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: Boolean, devices: List<AnalyticsRow>, actions: LogsActions, onClick: () -> Unit) {
-    val look = look(entry.status)
-    val role = role(look.status)
+private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: Boolean, devices: List<AnalyticsRow>, actions: LogsActions, onClick: () -> Unit, onLongClick: () -> Unit = {}) {
+    val look = look(entry)
+    val role = role(look)
     val statusText = stringResource(look.label)
     val deviceLabel = entry.device?.let { d -> d.name ?: devices.firstOrNull { it.key == d.id }?.label ?: d.id }
     val time = formatTime(entry.timestamp, absolute, now)
-    val reason = entry.reasons.firstOrNull()?.name
-    val meta = listOfNotNull(deviceLabel, entry.protocol).joinToString(" · ")
+    val firstReason = entry.reasons.firstOrNull()
+    val reason = firstReason?.name
     val root = entry.root?.takeIf { entry.domain.endsWith(it) } ?: entry.domain
     val sub = entry.domain.removeSuffix(root)
     val canEdit = LocalCanEdit.current
@@ -845,28 +945,31 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
     val blockLabel = stringResource(R.string.domain_block)
     val allowLabel = stringResource(R.string.domain_allow)
     val inspect = stringResource(R.string.logs_inspect)
+    val more = stringResource(R.string.logs_more_actions)
+    val haptics = rememberHaptics()
+    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(onClickLabel = inspect, onClick = onClick)
+            .background(background)
+            .combinedClickable(onClickLabel = inspect, onClick = onClick, onLongClickLabel = more, onLongClick = { haptics.longPress(); onLongClick() })
             .heightIn(min = 64.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clearAndSetSemantics {
                 contentDescription = description
-                if (canEdit) {
-                    customActions = listOf(
-                        CustomAccessibilityAction(blockLabel) { actions.addTo(ListKind.Denylist, entry.domain); true },
-                        CustomAccessibilityAction(allowLabel) { actions.addTo(ListKind.Allowlist, entry.domain); true },
-                    )
+                customActions = buildList {
+                    if (canEdit) {
+                        add(CustomAccessibilityAction(blockLabel) { actions.addTo(ListKind.Denylist, entry.domain); true })
+                        add(CustomAccessibilityAction(allowLabel) { actions.addTo(ListKind.Allowlist, entry.domain); true })
+                    }
+                    add(CustomAccessibilityAction(more) { onLongClick(); true })
                 }
             },
     ) {
-        Box(Modifier.size(32.dp).clip(CircleShape).background(role.container), contentAlignment = Alignment.Center) {
-            Icon(look.icon, contentDescription = null, tint = role.onContainer, modifier = Modifier.size(18.dp))
-        }
+        // The site's own icon says what it is at a glance, and the badge says what happened.
+        DomainStatusIcon(entry.domain, look.status, error = entry.status == "error", rewritten = look.rewritten, ring = background)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A domain reads left to right in every language, so its two parts never swap
@@ -885,37 +988,120 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                    Text(root, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.StartEllipsis)
+                    Text(root, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.StartEllipsis)
                 }
                 }
+                // A tap on the time switches every row between "2 min. ago" and the clock time.
                 Text(
                     time,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable { actions.setAbsoluteTime(!absolute) }
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    meta,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (reason != null) {
-                    val pill = if (look.status == QueryStatus.Default) null else role
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val meta = MaterialTheme.colorScheme.onSurfaceVariant
+                if (deviceLabel != null) {
+                    Icon(deviceIcon(deviceLabel, entry.device?.model), contentDescription = null, tint = meta, modifier = Modifier.size(14.dp))
+                    Text(deviceLabel, style = MaterialTheme.typography.bodySmall, color = meta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                }
+                if (entry.protocol != null) {
+                    // Plain DNS gets the warning colour, so an unencrypted device stands out.
+                    val clear = !entry.encrypted
+                    Icon(
+                        protocolIcon(entry.encrypted),
+                        contentDescription = null,
+                        tint = if (clear) AppTheme.status.warning.color else meta,
+                        modifier = Modifier.padding(start = if (deviceLabel != null) 4.dp else 0.dp).size(14.dp),
+                    )
+                    Text(shortProtocol(entry.protocol!!), style = MaterialTheme.typography.bodySmall, color = meta, maxLines = 1)
+                }
+                if (firstReason != null) {
+                    val pill = if (look.status == QueryStatus.Default && !look.rewritten) null else role
+                    Spacer(Modifier.width(4.dp))
                     Surface(
                         color = pill?.container ?: MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = pill?.onContainer ?: MaterialTheme.colorScheme.onTertiaryContainer,
                         shape = MaterialTheme.shapes.small,
                     ) {
-                        Text(reason, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp).widthIn(max = 160.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 6.dp, top = 1.dp, bottom = 1.dp)) {
+                            Icon(reasonIcon(firstReason.id), contentDescription = null, modifier = Modifier.size(12.dp))
+                            Text(
+                                firstReason.name + if (entry.reasons.size > 1) " +${entry.reasons.size - 1}" else "",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 3.dp).widthIn(max = 116.dp),
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+/** The short names people know protocols by, so a row keeps room for the device and the reason. */
+internal fun shortProtocol(protocol: String): String = when (protocol.lowercase()) {
+    "dns-over-https" -> "DoH"
+    "dns-over-tls" -> "DoT"
+    "dns-over-quic" -> "DoQ"
+    "dns-over-http/3" -> "DoH3"
+    else -> protocol
+}
+
+/** "Today", "Yesterday" or the date, over the queries of that day. */
+@Composable
+private fun DayHeader(day: java.time.LocalDate, today: java.time.LocalDate) {
+    val text = when (day) {
+        today -> stringResource(R.string.logs_today)
+        today.minusDays(1) -> stringResource(R.string.logs_yesterday)
+        else -> remember(day) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).format(day) }
+    }
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
+        )
+    }
+}
+
+/**
+ * The long-press menu of a row: the common moves without opening the inspector. Inspect,
+ * the domain's details, copy, block or allow, and narrowing the list to this domain or
+ * this device.
+ */
+@Composable
+private fun RowMenu(entry: LogEntry, expanded: Boolean, actions: LogsActions, onDismiss: () -> Unit, onInspect: () -> Unit) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val openDomain = LocalOpenDomain.current
+    val canEdit = LocalCanEdit.current
+    val blocked = entry.status == "blocked"
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        @Composable
+        fun item(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+            text = { Text(label) },
+            leadingIcon = { Icon(icon, contentDescription = null) },
+            onClick = { onDismiss(); onClick() },
+        )
+        item(stringResource(R.string.logs_inspect), Icons.Rounded.Info, onInspect)
+        item(stringResource(R.string.domain_details), Icons.Rounded.Insights) { openDomain(entry.domain) }
+        item(stringResource(R.string.domain_copy), Icons.Rounded.ContentCopy) { view.copyTick(); context.copyText(entry.domain, entry.domain, sensitive = false) }
+        if (canEdit) {
+            if (blocked) item(stringResource(R.string.domain_allow), Icons.Rounded.Check) { actions.addTo(ListKind.Allowlist, entry.domain) }
+            else item(stringResource(R.string.domain_block), Icons.Rounded.Block) { actions.addTo(ListKind.Denylist, entry.domain) }
+        }
+        item(stringResource(R.string.logs_only_domain), Icons.Rounded.ManageSearch) { actions.setSearch(entry.domain) }
+        entry.device?.let { device ->
+            item(stringResource(R.string.logs_only_device, device.name ?: device.id), Icons.Rounded.FilterAlt) { actions.setFilter { it.copy(device = device.id) } }
         }
     }
 }
@@ -976,16 +1162,43 @@ private fun SwipeTriage(domain: String, actions: LogsActions, content: @Composab
 // ---- Detail pane ----
 
 /**
- * The query inspector: the full domain (tap to copy) with its status, the quick actions,
- * then the technical details as one grouped card. In a sheet on phones, a pane on tablets.
+ * The query inspector: the domain (tap to copy) with its status, previous and next query,
+ * the list actions, then every other move as chips: the domain's and the device's details,
+ * narrowing the list, share, copy the details, open the site, look up its owner. The
+ * technical details follow as one card, where a tap copies a value or opens its details.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, onBack: (() -> Unit)?, sheet: Boolean = false) {
+private fun LogDetail(
+    item: LogItem,
+    state: LogsUiState,
+    actions: LogsActions,
+    onBack: (() -> Unit)?,
+    sheet: Boolean = false,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+) {
     val entry = item.entry
-    val look = look(entry.status)
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
+    val look = look(entry)
+    val context = LocalContext.current
+    val view = LocalView.current
     val haptics = rememberHaptics()
+    val openDomain = LocalOpenDomain.current
+    val openDevice = LocalOpenDevice.current
+    val zone = ZoneId.systemDefault()
+    val timeText = remember(entry.timestamp) {
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(zone).format(entry.timestamp)
+    }
+    val deviceName = entry.device?.let { d -> d.name ?: state.devices.firstOrNull { it.key == d.id }?.label ?: d.id }
+    val statusText = stringResource(look.label)
+    val labels = DetailLabels(
+        time = stringResource(R.string.logs_detail_time),
+        status = stringResource(R.string.logs_detail_status),
+        reasons = stringResource(R.string.logs_detail_reasons),
+        device = stringResource(R.string.logs_detail_device),
+        ip = stringResource(R.string.logs_detail_ip),
+        protocol = stringResource(R.string.logs_detail_protocol),
+    )
     LaunchedEffect(entry.tracker) { entry.tracker?.let(actions::loadTracker) }
     Column(
         Modifier
@@ -997,45 +1210,110 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
             .widthIn(max = 640.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
+                }
             }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DomainIcon(entry.domain, size = 32.dp)
-                StatusLabel(look.status, stringResource(look.label))
-            }
-            Text(
-                bidiIsolate(entry.domain),
-                style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize, lineHeight = MaterialTheme.typography.titleLarge.lineHeight),
-                modifier = Modifier
-                    .clickable(onClickLabel = stringResource(R.string.domain_copy)) {
-                        haptics.tick()
-                        scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText(entry.domain, entry.domain))) }
+            DomainStatusIcon(entry.domain, look.status, error = entry.status == "error", size = 32.dp, ring = if (sheet) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface)
+            Spacer(Modifier.width(12.dp))
+            if (look.rewritten) {
+                Surface(color = AppTheme.status.warning.container, contentColor = AppTheme.status.warning.onContainer, shape = CircleShape) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
+                        Icon(look.icon, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text(statusText, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp))
                     }
-                    .semantics { heading() },
-            )
+                }
+            } else {
+                StatusLabel(look.status, statusText)
+            }
+            Spacer(Modifier.weight(1f))
+            // Step through the list without closing the inspector.
+            IconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null) {
+                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(R.string.logs_newer))
+            }
+            IconButton(onClick = { onNext?.invoke() }, enabled = onNext != null) {
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.logs_older))
+            }
         }
+        Text(
+            bidiIsolate(entry.domain),
+            style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize, lineHeight = MaterialTheme.typography.titleLarge.lineHeight),
+            modifier = Modifier
+                .padding(horizontal = 4.dp)
+                .clickable(onClickLabel = stringResource(R.string.domain_copy)) {
+                    haptics.tick()
+                    context.copyText(entry.domain, entry.domain, sensitive = false)
+                }
+                .semantics { heading() },
+        )
         DomainActionButtons(entry.domain, actions, root = entry.root, blocked = look.status == QueryStatus.Blocked)
-        val zone = ZoneId.systemDefault()
-        val timeText = remember(entry.timestamp) {
-            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(zone).format(entry.timestamp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            InspectorChip(Icons.Rounded.Insights, stringResource(R.string.domain_details)) { openDomain(entry.domain) }
+            entry.device?.let { device ->
+                InspectorChip(deviceIcon(deviceName, device.model), stringResource(R.string.device_details)) { openDevice(device.id, deviceName) }
+            }
+            InspectorChip(Icons.Rounded.ManageSearch, stringResource(R.string.logs_only_domain)) { actions.setSearch(entry.domain) }
+            entry.device?.let { device ->
+                InspectorChip(Icons.Rounded.FilterAlt, stringResource(R.string.logs_only_device, deviceName ?: device.id)) { actions.setFilter { it.copy(device = device.id) } }
+            }
+            InspectorChip(Icons.Rounded.Share, stringResource(R.string.share)) {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, entry.domain)
+                context.startActivity(android.content.Intent.createChooser(send, null))
+            }
+            InspectorChip(Icons.Rounded.ContentPaste, stringResource(R.string.logs_copy_details)) {
+                view.copyTick()
+                context.copyText(entry.domain, queryText(entry, statusText, timeText, deviceName, labels), sensitive = entry.clientIp != null)
+            }
+            InspectorChip(Icons.Rounded.OpenInBrowser, stringResource(R.string.domain_open_site)) { actions.openUrl("https://${entry.domain}") }
+            InspectorChip(Icons.Rounded.TravelExplore, stringResource(R.string.domain_whois)) {
+                actions.openUrl("https://lookup.icann.org/en/lookup?name=" + (entry.root ?: entry.domain))
+            }
         }
         ListGroup(inset = 0.dp) {
-            Field(R.string.logs_detail_time, timeText)
-            entry.reasons.forEach { reason -> ReasonField(reason) }
-            entry.root?.takeIf { it != entry.domain }?.let { Field(R.string.logs_detail_root, it, mono = true) }
-            entry.device?.let { device ->
-                Field(R.string.logs_detail_device, listOfNotNull(device.name ?: device.id, device.model).joinToString(" · "))
+            Field(R.string.logs_detail_time, timeText, copy = true)
+            entry.reasons.forEach { reason -> ReasonField(reason, entry.domain) }
+            entry.root?.takeIf { it != entry.domain }?.let { root ->
+                Field(R.string.logs_detail_root, root, mono = true, onOpen = { openDomain(root) })
             }
-            entry.clientIp?.let { Field(R.string.logs_detail_ip, it, mono = true) }
-            entry.protocol?.let { Field(R.string.logs_detail_protocol, it) }
+            entry.device?.let { device ->
+                Field(
+                    R.string.logs_detail_device,
+                    listOfNotNull(deviceName, device.model).distinct().joinToString(" · "),
+                    icon = deviceIcon(deviceName, device.model),
+                    onOpen = { openDevice(device.id, deviceName) },
+                )
+            }
+            entry.clientIp?.let { Field(R.string.logs_detail_ip, it, mono = true, copy = true, sensitive = true) }
+            entry.protocol?.let { Field(R.string.logs_detail_protocol, it, icon = protocolIcon(entry.encrypted)) }
             Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
         }
         entry.tracker?.let { id -> TrackerCard(id, state.trackers[id] ?: Section.Loading, actions) }
     }
+}
+
+/** Field names for the copied text, read once in composition. */
+private data class DetailLabels(val time: String, val status: String, val reasons: String, val device: String, val ip: String, val protocol: String)
+
+/** The query as plain text, one field a line, for a support request or a note. */
+private fun queryText(entry: LogEntry, status: String, time: String, device: String?, labels: DetailLabels): String = buildString {
+    appendLine(entry.domain)
+    appendLine("${labels.status}: $status")
+    appendLine("${labels.time}: $time")
+    if (entry.reasons.isNotEmpty()) appendLine("${labels.reasons}: " + entry.reasons.joinToString(", ") { it.name })
+    if (device != null) appendLine("${labels.device}: $device")
+    entry.clientIp?.let { appendLine("${labels.ip}: $it") }
+    entry.protocol?.let { appendLine("${labels.protocol}: $it") }
+}.trimEnd()
+
+@Composable
+private fun InspectorChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+    )
 }
 
 /**
@@ -1043,7 +1321,7 @@ private fun LogDetail(item: LogItem, state: LogsUiState, actions: LogsActions, o
  * opens it, so a blocklist or a security setting is one tap from the query it caught.
  */
 @Composable
-private fun ReasonField(reason: LogReason) {
+private fun ReasonField(reason: LogReason, domain: String? = null) {
     val section = reasonSection(reason.id)
     val open = LocalOpenSection.current
     val label = stringResource(R.string.logs_detail_reasons)
@@ -1051,7 +1329,10 @@ private fun ReasonField(reason: LogReason) {
         overlineContent = { Text(label) },
         headlineContent = { Text(reason.name) },
         trailingContent = section?.let { { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) } },
-        modifier = if (section != null) Modifier.clickable(onClickLabel = stringResource(R.string.logs_open_rule, stringResource(section.label))) { open(section) } else Modifier,
+        modifier = if (section != null) Modifier.clickable(onClickLabel = stringResource(R.string.logs_open_rule, stringResource(section.label))) {
+            Highlight.target.value = Highlight.keyOf(reason.id, domain)
+            open(section)
+        } else Modifier,
     )
 }
 
@@ -1069,12 +1350,48 @@ internal fun reasonSection(id: String): ProfileSection? {
     }
 }
 
+/**
+ * One detail: its label over its value. With [copy] a tap copies the value, with [onOpen]
+ * a tap opens what it names, such as the device's details.
+ */
 @Composable
-private fun Field(label: Int, value: String, mono: Boolean = false, tile: Boolean = true) {
+private fun Field(
+    label: Int,
+    value: String,
+    mono: Boolean = false,
+    tile: Boolean = true,
+    copy: Boolean = false,
+    sensitive: Boolean = false,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onOpen: (() -> Unit)? = null,
+) {
     val labelText = stringResource(label)
-    Column(Modifier.fillMaxWidth().padding(horizontal = if (tile) 16.dp else 0.dp, vertical = if (tile) 12.dp else 0.dp).semantics(mergeDescendants = true) { contentDescription = "$labelText, $value" }) {
-        Text(labelText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (mono) MonoText(value, small = true) else Text(value, style = MaterialTheme.typography.bodyMedium)
+    val context = LocalContext.current
+    val view = LocalView.current
+    val action = when {
+        onOpen != null -> Modifier.clickable(onClick = onOpen)
+        copy -> Modifier.clickable(onClickLabel = stringResource(R.string.copy)) { view.copyTick(); context.copyText(labelText, value, sensitive) }
+        else -> Modifier
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(action)
+            .padding(horizontal = if (tile) 16.dp else 0.dp, vertical = if (tile) 12.dp else 0.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "$labelText, $value" },
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(labelText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (mono) MonoText(value, small = true, selectable = false) else Text(value, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        when {
+            onOpen != null -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            copy -> Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        }
     }
 }
 

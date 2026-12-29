@@ -113,6 +113,11 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         get() = prefs.getString(SAVED_LOG_FILTERS, null)
         set(value) = prefs.edit().putString(SAVED_LOG_FILTERS, value).apply()
 
+    /** The latest log searches, newest first, for the Logs bookmark menu. Kept on this device only. */
+    public var recentLogSearches: List<String>
+        get() = prefs.getString(RECENT_LOG_SEARCHES, null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+        set(value) = prefs.edit().putString(RECENT_LOG_SEARCHES, value.joinToString("\n")).apply()
+
     /** Today's counts for the statistics widget: total, blocked and when they were read. -1 until first read. */
     public var statsTotal: Long
         get() = prefs.getLong(STATS_TOTAL, -1L)
@@ -204,6 +209,7 @@ public class AppPreferences(private val prefs: SharedPreferences) : SessionPrefe
         private const val PRIVATE_DNS_WAS_ON = "privateDnsWasOn"
         private const val TEMPORARY_ALLOWS = "temporaryAllows"
         private const val SAVED_LOG_FILTERS = "savedLogFilters"
+        private const val RECENT_LOG_SEARCHES = "recentLogSearches"
         private const val STATS_TOTAL = "statsTotal"
         private const val STATS_BLOCKED = "statsBlocked"
         private const val STATS_UPDATED_AT = "statsUpdatedAt"

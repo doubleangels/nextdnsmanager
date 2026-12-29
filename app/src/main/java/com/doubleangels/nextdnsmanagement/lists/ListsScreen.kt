@@ -1,5 +1,15 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.design.components.PastedUrlToHost
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.doubleangels.nextdnsmanagement.design.components.HighlightBox
+import com.doubleangels.nextdnsmanagement.design.components.Highlight
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDevice
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDomain
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -295,24 +305,14 @@ private fun ConflictNotice(other: ListKind, onMove: () -> Unit) {
     }
 }
 
-/**
- * The hostname of a pasted link, such as `foo.bar` from `https://user@foo.bar:8443/a?b`.
- * Anything that is not a link comes back as typed.
- */
-internal fun hostOfPastedUrl(text: String): String {
-    val scheme = text.indexOf("://")
-    if (scheme < 0) return text
-    val rest = text.substring(scheme + 3)
-    val authority = rest.substringBefore('/').substringBefore('?').substringBefore('#')
-    return authority.substringAfterLast('@').substringBefore(':').ifEmpty { text }
-}
-
 /** The sheet's content, apart so previews can show it: bottom sheets do not render there. */
 @Composable
 internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () -> Unit, autofocus: Boolean = true, initial: String = "") {
-    var text by rememberSaveable { mutableStateOf(initial) }
+    val field = rememberTextFieldState(initial)
+    val text = field.text.toString()
     var multiple by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<AddOutcome?>(null) }
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.drop(1).collect { error = null } }
     val hint = remember(text) { if (multiple) null else patternHint(text) }
     val count = remember(text, multiple) { if (multiple) ListText.parse(text).domains.size else 0 }
     val focus = remember { FocusRequester() }
@@ -344,16 +344,11 @@ internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
-                value = text,
-                onValueChange = {
-                    // A pasted link becomes its hostname right away, so what is added is visible.
-                    text = if (multiple) it else hostOfPastedUrl(it)
-                    error = null
-                },
+                state = field,
+                // A pasted link becomes its hostname as it lands, so what is added is visible.
+                inputTransformation = if (multiple) null else PastedUrlToHost,
                 label = { Text(stringResource(if (multiple) R.string.lists_domains else R.string.lists_domain)) },
-                singleLine = !multiple,
-                minLines = if (multiple) 4 else 1,
-                maxLines = if (multiple) 8 else 1,
+                lineLimits = if (multiple) TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 8) else TextFieldLineLimits.SingleLine,
                 isError = error is AddOutcome.Invalid,
                 supportingText = when (val e = error) {
                     is AddOutcome.Invalid -> ({ Text(validationMessage(e.error)) })
@@ -370,7 +365,7 @@ internal fun AddDomainForm(kind: ListKind, actions: ListsActions, onDismiss: () 
                     imeAction = if (multiple) ImeAction.Default else ImeAction.Done,
                     autoCorrectEnabled = false,
                 ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
+                onKeyboardAction = { if (!multiple) submit() },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
             (error as? AddOutcome.InOtherList)?.let { conflict -> ConflictNotice(conflict.other) { submit(move = true) } }
@@ -478,13 +473,21 @@ private fun ListPane(kind: ListKind, list: EditState<List<ListEntry>>, actions: 
                     }
                 } else {
                     // Segmented tiles: 20dp round at the ends, 4dp inside, 2dp of canvas between.
+                    // A jump from a query scrolls to the entry that decided it, which then pulses.
+                    val listState = rememberLazyListState()
+                    val target by Highlight.target.collectAsStateWithLifecycle()
+                    LaunchedEffect(target, shown) {
+                        val index = shown.indexOfFirst { Highlight.matches(it.domain, target) }
+                        if (index >= 0) listState.animateScrollToItem(index)
+                    }
                     LazyColumn(
                         Modifier.fillMaxSize(),
+                        state = listState,
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
                     ) {
                         itemsIndexed(shown, key = { _, entry -> entry.domain }) { index, entry ->
-                            Box(Modifier.clip(segmentShape(index, shown.size)).animateItem()) {
+                            HighlightBox(entry.domain, Modifier.clip(segmentShape(index, shown.size)).animateItem()) {
                                 EntryRow(kind, entry, canEdit, actions)
                             }
                         }
@@ -518,11 +521,13 @@ private fun EntryRow(kind: ListKind, entry: ListEntry, canEdit: Boolean, actions
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
-    // Touch and hold opens the options, so a horizontal swipe always changes the list.
+    val openDomain = LocalOpenDomain.current
+    // A tap opens the domain's details, with its recent traffic. Touch and hold opens the
+    // options, so a horizontal swipe always changes the list.
     Box {
         row(
             Modifier
-                .combinedClickable(onClickLabel = null, onLongClickLabel = menuLabel, onLongClick = { menuOpen = true }, onClick = {})
+                .combinedClickable(onClickLabel = stringResource(R.string.domain_details), onLongClickLabel = menuLabel, onLongClick = { menuOpen = true }, onClick = { openDomain(entry.domain) })
                 .semantics {
                     if (canEdit) customActions = listOf(CustomAccessibilityAction(removeLabel) { actions.remove(kind, entry); true })
                 },

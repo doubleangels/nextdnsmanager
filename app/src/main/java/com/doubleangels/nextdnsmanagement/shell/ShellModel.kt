@@ -66,8 +66,17 @@ sealed interface Screen {
     data class ReplaceKey(val account: AccountId) : Screen { override val top: TopLevel = TopLevel.AppSettings }
     data class Section(val section: ProfileSection) : Screen { override val top: TopLevel get() = section.top }
 
+    /** One domain's traffic, rules and actions, opened from a query, a list entry or a chart row. */
+    data class Domain(val domain: String) : Screen { override val top: TopLevel = TopLevel.Logs }
+
+    /** One device's traffic, opened from the Dashboard or a query. */
+    data class Device(val id: String, val name: String?) : Screen { override val top: TopLevel = TopLevel.Overview }
+
+    /** The licenses of the fonts, map data and libraries the app ships. */
+    data object Licenses : Screen { override val top: TopLevel = TopLevel.AppSettings }
+
     /** True for screens that show the selected profile, with the account and profile switchers. */
-    val showsProfile: Boolean get() = (this is Top && top != TopLevel.AppSettings) || this is Section
+    val showsProfile: Boolean get() = (this is Top && top != TopLevel.AppSettings) || this is Section || this is Domain || this is Device
 
     /** The name a launcher shortcut stores (#604). Only profile screens have one. */
     val destination: String? get() = when (this) {
@@ -100,6 +109,9 @@ sealed interface Screen {
             AddAccount -> "add"
             is ReplaceKey -> "replace:${screen.account.value}"
             is Section -> "section:${screen.section.name}"
+            is Domain -> "domain:${screen.domain}"
+            is Device -> "device:" + java.net.URLEncoder.encode(screen.id, "UTF-8") + "|" + java.net.URLEncoder.encode(screen.name.orEmpty(), "UTF-8")
+            Licenses -> "licenses"
         }
 
         fun decode(text: String): Screen? = when {
@@ -108,6 +120,13 @@ sealed interface Screen {
             text == "add" -> AddAccount
             text.startsWith("section:") -> ProfileSection.entries.firstOrNull { it.name == text.removePrefix("section:") }?.let(::Section)
             text.startsWith("replace:") -> AccountId.parse(text.removePrefix("replace:")).valueOrNull()?.let(::ReplaceKey)
+            text.startsWith("domain:") -> text.removePrefix("domain:").takeIf { it.isNotEmpty() && it.length <= 253 }?.let(::Domain)
+            text.startsWith("device:") -> text.removePrefix("device:").split('|', limit = 2).let { parts ->
+                val id = java.net.URLDecoder.decode(parts[0], "UTF-8")
+                val name = parts.getOrNull(1)?.let { java.net.URLDecoder.decode(it, "UTF-8") }?.takeIf { it.isNotEmpty() }
+                id.takeIf { it.isNotEmpty() }?.let { Device(it, name) }
+            }
+            text == "licenses" -> Licenses
             else -> null
         }
     }

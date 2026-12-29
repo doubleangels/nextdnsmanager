@@ -23,6 +23,9 @@ class Haptics internal constructor(private val view: View) {
     /** Something was copied. */
     fun tick() = view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 
+    /** A long press opened a menu. */
+    fun longPress() = view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+
     /** A swipe crossed the point where letting go acts. Android 13 has no such constant, so it gets a click. */
     fun threshold() = view.performHapticFeedback(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.CONTEXT_CLICK,

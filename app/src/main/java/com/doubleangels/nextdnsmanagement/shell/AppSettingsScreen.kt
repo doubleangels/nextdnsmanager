@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.shell
 
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.runtime.remember
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
@@ -102,6 +103,7 @@ fun AppSettingsScreen(
     modifier: Modifier = Modifier,
     profileName: String? = null,
     onOpenSection: (ProfileSection) -> Unit = {},
+    onLicenses: () -> Unit = {},
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     Box(modifier.verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
@@ -217,6 +219,10 @@ fun AppSettingsScreen(
                 LinkRow(R.string.about_report_issue, R.string.github_issues_url, Icons.Outlined.BugReport)
                 LinkRow(R.string.about_report_translation, R.string.tally_incorrect_translation_url, Icons.Outlined.Translate)
                 LinkRow(R.string.about_donate, R.string.donation_url, Icons.Outlined.FavoriteBorder)
+                ListItem(
+                    leadingContent = { RowIcon(Icons.Outlined.Gavel) },
+                    modifier = Modifier.clickable(onClick = onLicenses),
+                ) { Text(stringResource(R.string.licenses)) }
             }
             Text(
                 stringResource(R.string.disclaimer),

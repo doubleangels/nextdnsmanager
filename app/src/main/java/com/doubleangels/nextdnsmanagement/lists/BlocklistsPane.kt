@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.design.components.HighlightBox
+import com.doubleangels.nextdnsmanagement.design.components.Highlight
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -101,7 +103,7 @@ fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pickerOpen: 
         if (privacy.blocklists.isNotEmpty()) ListGroup {
             privacy.blocklists.forEach { list ->
                 val name = CatalogNames.blocklist(list.id, list.name)
-                RemovableRow(
+                HighlightBox(list.id) { RemovableRow(
                     title = name,
                     supporting = listOfNotNull(
                         list.entries?.let { pluralStringResource(R.plurals.privacy_entries, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), numbers.format(it)) },
@@ -111,7 +113,7 @@ fun BlocklistsPane(ui: BlocklistsUi, modifier: Modifier = Modifier, pickerOpen: 
                     icon = Icons.AutoMirrored.Outlined.List,
                     canEdit = canEdit,
                     onRestore = { actions.setBlocklist(list, true) },
-                ) { actions.setBlocklist(list, false) }
+                ) { actions.setBlocklist(list, false) } }
             }
         }
         AddButton(stringResource(R.string.privacy_blocklists_add), canEdit) {

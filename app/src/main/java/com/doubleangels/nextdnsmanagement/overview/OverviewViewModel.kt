@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.domains.DomainOps
 import com.doubleangels.nextdnsmanagement.core.net.ApiResult
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,8 @@ data class OverviewUiState(
     val reason: ReasonDrillDown? = null,
     /** Set while the numbers on screen are the saved ones from this time, until fresh ones load. */
     val cachedAt: Instant? = null,
+    /** When the numbers on screen last finished loading. */
+    val updatedAt: Instant? = null,
     val message: OverviewMessage? = null,
 )
 
@@ -143,7 +146,7 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
                 mutableState.update { it.copy(overview = overview) }
             }
             loadedAt = SystemClock.elapsedRealtime()
-            mutableState.update { it.copy(refreshing = false, cachedAt = null) }
+            mutableState.update { it.copy(refreshing = false, cachedAt = null, updatedAt = Instant.now()) }
             saveCache(filter)
         }
     }
@@ -159,7 +162,7 @@ class OverviewViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun addTo(kind: ListKind, domain: String) = domainAction { api, profile -> graph.domainOps.add(api, profile, kind, domain) }
 
-    fun allowFor(domain: String) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain) }
+    fun allowFor(domain: String, duration: java.time.Duration = DomainOps.TEMPORARY) = domainAction { api, profile -> graph.domainOps.allowFor(api, profile, domain, duration) }
 
     /** Takes an entry this screen just added off its list again. Only a failure is reported. */
     fun undo(added: DomainOutcome.Added) {

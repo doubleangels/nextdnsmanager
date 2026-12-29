@@ -32,21 +32,24 @@ public sealed interface TimeRange {
     public val intervalSeconds: Long
 
     /** The same length of time just before this range, as API `from` and `to`, for comparisons. */
-    public val previous: Pair<String, String>
+    public val previous: Pair<String, String>?
 }
 
 /** The ranges offered as segmented buttons, with the bucket sizes the old app used. */
-public enum class PresetRange(override val from: String, override val intervalSeconds: Long, private val earlier: String) : TimeRange {
+public enum class PresetRange(override val from: String, override val intervalSeconds: Long, private val earlier: String?) : TimeRange {
     Hour("-1h", 300, "-2h"),
     Day("-24h", 3_600, "-48h"),
     Week("-7d", 21_600, "-14d"),
     Month("-30d", 86_400, "-60d"),
     Quarter("-90d", 259_200, "-180d"),
+
+    /** Everything NextDNS keeps: two years at most. Nothing comes before it, so no comparison. */
+    All("-2y", 1_209_600, null),
     ;
 
     override val to: String? get() = null
 
-    override val previous: Pair<String, String> get() = earlier to from
+    override val previous: Pair<String, String>? get() = earlier?.let { it to from }
 }
 
 /** A range picked in the date range picker. The bucket size keeps the chart at 60 points or fewer. */
@@ -177,12 +180,11 @@ public class OverviewLoader(private val api: NextDnsApi, permits: Int = 4) {
             val result = limiter.withPermit { api.series(profile, AnalyticsMetric.Status, query, filter.range.intervalSeconds) }
             update { it.copy(series = result.toSection()) }
         }
-        launch {
-            val (from, to) = filter.range.previous
+        filter.range.previous?.let { (from, to) -> launch {
             val query = AnalyticsQuery(from = from, to = to, device = filter.device)
             val section = limiter.withPermit { api.analytics(profile, AnalyticsMetric.Status, query) }.rows()
             update { it.copy(previous = section) }
-        }
+        } }
         Breakdown.entries.forEach { breakdown ->
             launch {
                 val section = limiter.withPermit { api.analytics(profile, breakdown.metric, breakdown.query(filter)) }.rows()

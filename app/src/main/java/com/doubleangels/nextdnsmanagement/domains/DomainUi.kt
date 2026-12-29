@@ -1,5 +1,10 @@
 package com.doubleangels.nextdnsmanagement.domains
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import java.time.Duration
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
@@ -54,7 +59,7 @@ import kotlinx.coroutines.launch
 /** Quick actions on one domain. Defaults do nothing, so previews implement none. */
 interface DomainActions {
     fun addTo(kind: ListKind, domain: String) {}
-    fun allowFor(domain: String) {}
+    fun allowFor(domain: String, duration: Duration = DomainOps.TEMPORARY) {}
     fun toggleWatch(domain: String) {}
     fun isWatched(domain: String): Boolean = false
 }
@@ -102,11 +107,24 @@ fun DomainActionButtons(domain: String, actions: DomainActions, modifier: Modifi
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (canEdit) {
-                AssistChip(
-                    onClick = { actions.allowFor(domain) },
-                    label = { Text(stringResource(R.string.domain_allow_for, DomainOps.TEMPORARY.toMinutes())) },
-                    leadingIcon = { Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
-                )
+                // Allow for a while: 15 minutes at a tap, longer from the menu.
+                Box {
+                    var choose by remember { mutableStateOf(false) }
+                    AssistChip(
+                        onClick = { choose = true },
+                        label = { Text(stringResource(R.string.domain_allow_for_menu)) },
+                        leadingIcon = { Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                        trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                    )
+                    DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                        ALLOW_DURATIONS.forEach { duration ->
+                            DropdownMenuItem(
+                                text = { Text(durationText(duration)) },
+                                onClick = { choose = false; actions.allowFor(domain, duration) },
+                            )
+                        }
+                    }
+                }
             }
             FilterChip(
                 selected = watched,
@@ -121,6 +139,17 @@ fun DomainActionButtons(domain: String, actions: DomainActions, modifier: Modifi
             )
         }
     }
+}
+
+/** The lengths "Allow for" offers. The background check takes the entry off afterwards. */
+val ALLOW_DURATIONS: List<Duration> = listOf(Duration.ofMinutes(15), Duration.ofHours(1), Duration.ofHours(8), Duration.ofDays(1))
+
+/** "15 minutes" or "8 hours" in the user's language. */
+fun durationText(duration: Duration): String {
+    val minutes = duration.toMinutes()
+    val measure = if (minutes >= 60 && minutes % 60 == 0L) android.icu.util.Measure(minutes / 60, android.icu.util.MeasureUnit.HOUR)
+    else android.icu.util.Measure(minutes, android.icu.util.MeasureUnit.MINUTE)
+    return android.icu.text.MeasureFormat.getInstance(java.util.Locale.getDefault(), android.icu.text.MeasureFormat.FormatWidth.WIDE).format(measure)
 }
 
 /** A sheet with the domain and its actions, opened from a row of the Overview. */
@@ -144,12 +173,8 @@ fun DomainSheet(domain: String, actions: DomainActions, onDismiss: () -> Unit, s
 fun domainOutcomeText(outcome: DomainOutcome): String = when (outcome) {
     is DomainOutcome.Added -> stringResource(if (outcome.kind == ListKind.Allowlist) R.string.logs_added_allowlist else R.string.logs_added_denylist, outcome.domain)
     is DomainOutcome.AlreadyListed -> stringResource(if (outcome.kind == ListKind.Allowlist) R.string.logs_already_allowlist else R.string.logs_already_denylist, outcome.domain)
-    is DomainOutcome.AllowedFor -> stringResource(R.string.domain_allowed_for, outcome.domain, minutesText(outcome.minutes))
+    is DomainOutcome.AllowedFor -> stringResource(R.string.domain_allowed_for, outcome.domain, durationText(Duration.ofMinutes(outcome.minutes)))
     is DomainOutcome.Watching -> stringResource(if (outcome.on) R.string.domain_watching else R.string.domain_unwatched, outcome.domain)
     is DomainOutcome.Failed -> errorMessage(outcome.error)
 }
 
-/** "15 minutes" in the user's language. */
-private fun minutesText(minutes: Long): String =
-    android.icu.text.MeasureFormat.getInstance(java.util.Locale.getDefault(), android.icu.text.MeasureFormat.FormatWidth.WIDE)
-        .format(android.icu.util.Measure(minutes, android.icu.util.MeasureUnit.MINUTE))

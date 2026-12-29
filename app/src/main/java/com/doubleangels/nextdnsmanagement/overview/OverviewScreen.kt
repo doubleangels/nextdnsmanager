@@ -2,6 +2,21 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import com.doubleangels.nextdnsmanagement.shell.TopLevel
+import com.doubleangels.nextdnsmanagement.shell.Reselect
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Dns
+import com.doubleangels.nextdnsmanagement.shell.LocalConnectionTest
+import com.doubleangels.nextdnsmanagement.core.setup.ConnectionReport
+import com.doubleangels.nextdnsmanagement.design.components.deviceIcon
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.QueryStats
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDevice
+import com.doubleangels.nextdnsmanagement.shell.LocalOpenDomain
 import com.doubleangels.nextdnsmanagement.design.components.rememberHaptics
 import androidx.compose.runtime.Immutable
 import com.doubleangels.nextdnsmanagement.core.logs.StatusFilter
@@ -254,7 +269,7 @@ fun OverviewRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary, 
                 runCatching { ReportImage.share(context, ReportImage.render(context, overview, rangeLabel, colors)) }
             }
             override fun addTo(kind: ListKind, domain: String) = model.addTo(kind, domain)
-            override fun allowFor(domain: String) = model.allowFor(domain)
+            override fun allowFor(domain: String, duration: java.time.Duration) = model.allowFor(domain, duration)
             override fun toggleWatch(domain: String) = model.toggleWatch(domain)
             override fun isWatched(domain: String) = model.isWatched(domain)
         }
@@ -329,6 +344,9 @@ fun OverviewScreen(
     // When every section failed, one banner offers one Retry, and the sections stay quiet.
     val allFailed = overview.series is Section.Failed && Breakdown.entries.all { overview[it] is Section.Failed }
     val grid = rememberLazyStaggeredGridState()
+    LaunchedEffect(grid) {
+        Reselect.events.collect { if (it == TopLevel.Overview) grid.animateScrollToItem(0) }
+    }
     val scope = rememberCoroutineScope()
     val openLogs = LocalOpenLogsFiltered.current
     val device = state.filter.device
@@ -379,15 +397,16 @@ fun OverviewScreen(
             item(key = "breakdowns", span = StaggeredGridItemSpan.FullLine) { BreakdownGrid(overview, actions) }
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
-                // A tap opens that device's queries in Logs. The chip above filters the Dashboard.
+                // A tap opens the device's details. The chip above filters the Dashboard.
+                val openDevice = LocalOpenDevice.current
                 RankedCard(
                     stringResource(R.string.overview_devices),
                     overview[Breakdown.Devices],
                     actions,
                     count,
                     limit = 4,
-                    toItem = { BarItem(it.key, deviceName(it, unidentified), it.queries) },
-                ) { openLogs(LogFilter(device = it.key)) }
+                    toItem = { BarItem(it.key, deviceName(it, unidentified), it.queries, icon = deviceIcon(it.label)) },
+                ) { item -> openDevice(item.key, item.label) }
             }
             item(key = "ips") {
                 val vpn = stringResource(R.string.overview_vpn)
@@ -409,21 +428,45 @@ fun OverviewScreen(
                     },
                 ) { country = it.key }
             }
+            state.updatedAt?.let { at ->
+                item(key = "updated", span = StaggeredGridItemSpan.FullLine) { UpdatedStamp(at) }
+            }
         }
     }
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
-    state.reason?.let { reason -> ReasonSheet(reason, actions, count) { actions.closeReason(); domain = it } }
+    val openDomain = LocalOpenDomain.current
+    state.reason?.let { reason -> ReasonSheet(reason, actions, count) { actions.closeReason(); openDomain(it) } }
     country?.let { code ->
         val row = overview[Breakdown.Countries].valueOrNull?.firstOrNull { it.key == code }
         if (row == null) {
             country = null
         } else {
-            CountrySheet(row, onDismiss = { country = null }) { country = null; domain = it }
+            CountrySheet(row, onDismiss = { country = null }) { country = null; openDomain(it) }
         }
     }
     domain?.let { DomainSheet(it, actions, onDismiss = { domain = null }) }
+}
+
+/** When the numbers last loaded, kept current, at the foot of the Dashboard. */
+@Composable
+private fun UpdatedStamp(at: Instant) {
+    val now by produceState(Instant.now(), at) {
+        while (true) {
+            value = Instant.now()
+            delay(30_000)
+        }
+    }
+    val ago = if (java.time.Duration.between(at, now).toMinutes() < 1) stringResource(R.string.logs_just_now)
+    else android.text.format.DateUtils.getRelativeTimeSpanString(at.toEpochMilli(), now.toEpochMilli(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString()
+    Text(
+        stringResource(R.string.overview_updated, ago),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    )
 }
 
 /** The numbers on screen are the saved ones while the fresh ones load. */
@@ -645,9 +688,8 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val presets = PresetRange.entries
-            val labels = listOf(R.string.range_hour, R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter)
-            // A connected button group: the selected range morphs from a pill to a rounded
-            // square, so the choice reads by shape as well as colour.
+            val labels = listOf(R.string.range_hour, R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter, R.string.range_all)
+            // A connected button group.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                 modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp).selectableGroup(),
@@ -657,11 +699,13 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                     ToggleButton(
                         checked = checked,
                         onCheckedChange = { actions.setRange(preset) },
+                        // The selected range turns from a pill into a rounded square, so the
+                        // choice reads by shape as well as colour.
                         shapes = when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                             presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        },
+                        }.let { it.copy(checkedShape = RoundedCornerShape(10.dp)) },
                         colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                         contentPadding = PaddingValues(horizontal = 4.dp),
                         modifier = Modifier
@@ -727,7 +771,7 @@ private fun DeviceChip(state: OverviewUiState, actions: OverviewActions) {
             selected = device != null,
             onClick = { open = true },
             label = { Text(name ?: stringResource(R.string.overview_all_devices), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) },
-            leadingIcon = { Icon(Icons.Outlined.Devices, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+            leadingIcon = { Icon(if (name != null) deviceIcon(name) else Icons.Outlined.Devices, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
@@ -735,6 +779,7 @@ private fun DeviceChip(state: OverviewUiState, actions: OverviewActions) {
             options.forEach { (id, label) ->
                 DropdownMenuItem(
                     text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingIcon = { Icon(if (id == null) Icons.Rounded.Devices else deviceIcon(label), contentDescription = null) },
                     onClick = { open = false; actions.setDevice(id) },
                     trailingIcon = { if (id == device) Icon(Icons.Filled.Check, contentDescription = null) },
                 )
@@ -856,6 +901,7 @@ private fun rangeLabel(range: TimeRange): String = when (range) {
     PresetRange.Week -> stringResource(R.string.report_range_week)
     PresetRange.Month -> stringResource(R.string.report_range_month)
     PresetRange.Quarter -> stringResource(R.string.report_range_quarter)
+    PresetRange.All -> stringResource(R.string.report_range_all)
     is CustomRange -> formatRange(range)
 }
 
@@ -911,14 +957,14 @@ private fun Kpis(overview: Overview, taps: KpiTaps = KpiTaps()) {
     val devices = overview[Breakdown.Devices].valueOrNull
     val cards: List<@Composable (Modifier) -> Unit> = listOf(
         { m ->
-            KpiCard(stringResource(R.string.overview_total_queries), total?.let(format::format), m, onClick = taps.queries, clickLabel = stringResource(R.string.overview_open_logs)) {
+            KpiCard(stringResource(R.string.overview_total_queries), total?.let(format::format), m, onClick = taps.queries, clickLabel = stringResource(R.string.overview_open_logs), icon = Icons.Rounded.QueryStats) {
                 if (previous != null && total != null) {
                     ChangePill(stringResource(R.string.overview_change_queries), Change(total, previous.values.sum()), R.string.overview_more_queries, R.string.overview_fewer_queries)
                 }
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.status_blocked), counts.blocked?.let(format::format), m, valueColor = status.blocked.color, onClick = taps.blocked, clickLabel = stringResource(R.string.overview_open_blocked)) {
+            KpiCard(stringResource(R.string.status_blocked), counts.blocked?.let(format::format), m, valueColor = status.blocked.color, onClick = taps.blocked, clickLabel = stringResource(R.string.overview_open_blocked), icon = Icons.Rounded.Block) {
                 if (blockedShare != null) {
                     Surface(color = status.blocked.container, contentColor = status.blocked.onContainer, shape = CircleShape) {
                         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -933,12 +979,12 @@ private fun Kpis(overview: Overview, taps: KpiTaps = KpiTaps()) {
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), m, help = stringResource(R.string.overview_encrypted_help), onClick = taps.encrypted, clickLabel = stringResource(R.string.overview_show_protocols)) {
+            KpiCard(stringResource(R.string.overview_encrypted), encrypted?.let(percent::format), m, help = stringResource(R.string.overview_encrypted_help), onClick = taps.encrypted, clickLabel = stringResource(R.string.overview_show_protocols), icon = Icons.Rounded.Lock) {
                 if (mix != null) Text(mix, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         { m ->
-            KpiCard(stringResource(R.string.overview_devices), devices?.size?.let { format.format(it) }, m, onClick = taps.devices, clickLabel = stringResource(R.string.overview_show_devices)) {
+            KpiCard(stringResource(R.string.overview_devices), devices?.size?.let { format.format(it) }, m, onClick = taps.devices, clickLabel = stringResource(R.string.overview_show_devices), icon = Icons.Rounded.Devices) {
                 val top = devices?.maxByOrNull { it.queries }
                 if (top != null) {
                     Text(
@@ -986,6 +1032,7 @@ private fun KpiCard(
     help: String? = null,
     onClick: (() -> Unit)? = null,
     clickLabel: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     detail: @Composable ColumnScope.() -> Unit = {},
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, border = AppTheme.cardOutline, modifier = modifier) {
@@ -996,7 +1043,10 @@ private fun KpiCard(
                 .semantics(mergeDescendants = true) { help?.let { stateDescription = it } },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             AnimatedContent(targetState = value ?: "–", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "kpi") {
                 Text(
                     it,
@@ -1094,9 +1144,16 @@ private fun ProtectionCard(protection: Protection) {
                 Icon(look.icon, contentDescription = null, tint = look.role.onColor, modifier = Modifier.size(26.dp))
             }
             val healthy = look.role == colors.allowed
+            // While protected, NextDNS's own test confirms it live: the server that
+            // answered, the protocol and the round trip.
+            val test = LocalConnectionTest.current
+            val report by produceState<ConnectionReport?>(null, healthy) {
+                value = if (healthy) test() else null
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(look.title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { heading() })
                 Text(look.body, style = MaterialTheme.typography.bodyMedium)
+                report?.takeIf { it.usingNextDns }?.let { ConnectionLine(it) }
                 if (!healthy) {
                     // Not protected here: the way out is one labelled tap away, under the reason.
                     FilledTonalButton(
@@ -1112,6 +1169,26 @@ private fun ProtectionCard(protection: Protection) {
                 }
             }
         }
+    }
+}
+
+/** The live test's server, protocol and round trip, as small glyph and text pairs. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ConnectionLine(report: ConnectionReport) {
+    val description = stringResource(R.string.overview_connection, listOfNotNull(report.server, report.protocolLabel, "${report.latencyMs} ms").joinToString(", "))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(top = 6.dp).clearAndSetSemantics { contentDescription = description },
+    ) {
+        @Composable
+        fun part(icon: ImageVector, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp))
+        }
+        report.server?.let { part(Icons.Rounded.Dns, it) }
+        report.protocolLabel?.let { part(Icons.Rounded.Lock, it) }
+        part(Icons.Rounded.Speed, "${report.latencyMs} ms")
     }
 }
 
@@ -1317,7 +1394,7 @@ private fun DomainsCard(
     onBlockedOnly: (Boolean) -> Unit,
     onDomain: (String) -> Unit,
 ) {
-    val openLogs = LocalOpenLogs.current
+    val openDomain = LocalOpenDomain.current
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
     RankedCard(
@@ -1338,7 +1415,7 @@ private fun DomainsCard(
         },
         toItem = { BarItem(it.key, it.key, it.queries, favicon = true) },
         onLongClick = { onDomain(it.key) },
-    ) { openLogs(it.key) }
+    ) { openDomain(it.key) }
 }
 
 /**

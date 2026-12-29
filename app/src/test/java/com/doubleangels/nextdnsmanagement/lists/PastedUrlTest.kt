@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import com.doubleangels.nextdnsmanagement.design.components.hostOfPastedUrl
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

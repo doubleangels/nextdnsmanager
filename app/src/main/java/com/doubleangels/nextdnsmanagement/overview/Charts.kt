@@ -347,6 +347,8 @@ data class BarItem(
     val favicon: Boolean = false,
     val detail: String? = null,
     val tags: List<String> = emptyList(),
+    /** A glyph before the label, such as the kind of device. */
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 )
 
 /**
@@ -385,6 +387,7 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (item.favicon) DomainIcon(item.key, size = 18.dp)
+                        item.icon?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
                         Box(Modifier.weight(1f)) {
                             if (item.mono) {
                                 MonoText(item.label, selectable = false, maxLines = 1, small = true)

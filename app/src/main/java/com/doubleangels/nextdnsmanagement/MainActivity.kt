@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.shell.LocalConnectionTest
+import com.doubleangels.nextdnsmanagement.insights.DeviceRoute
+import com.doubleangels.nextdnsmanagement.insights.DomainRoute
 import com.doubleangels.nextdnsmanagement.tile.LogsTile
 import com.doubleangels.nextdnsmanagement.shell.LocalBehavior
 import com.doubleangels.nextdnsmanagement.shell.BehaviorSettings
@@ -257,7 +260,12 @@ class MainActivity : ComponentActivity(), ShellActions {
                 }
             }
             AppTheme(darkTheme = dark, dynamicColor = look.dynamicColor, pureBlack = look.pureBlack, seed = look.seed) {
-                CompositionLocalProvider(LocalFavicons provides graph.favicons, LocalDeviceUse provides deviceUse, LocalBehavior provides behaviorState) {
+                CompositionLocalProvider(
+                    LocalFavicons provides graph.favicons,
+                    LocalDeviceUse provides deviceUse,
+                    LocalBehavior provides behaviorState,
+                    LocalConnectionTest provides { com.doubleangels.nextdnsmanagement.core.setup.ConnectionTest.run() },
+                ) {
                     AppRoot(
                         state, online, settings, this,
                         request = navRequest,
@@ -275,6 +283,8 @@ class MainActivity : ComponentActivity(), ShellActions {
                             Screen.Section(ProfileSection.Privacy) -> PrivacyRoute(graph, account, profile, modifier)
                             Screen.Section(ProfileSection.ParentalControl) -> ParentalRoute(graph, account, profile, modifier)
                             Screen.Section(ProfileSection.Settings) -> SettingsRoute(graph, account, profile, ::reauthenticate, modifier)
+                            is Screen.Domain -> DomainRoute(graph, account, profile, screen.domain, modifier)
+                            is Screen.Device -> DeviceRoute(graph, account, profile, screen.id, screen.name, modifier)
                             else -> PlaceholderDestination(screen, account, profile, modifier)
                         }
                     }
@@ -322,6 +332,7 @@ class MainActivity : ComponentActivity(), ShellActions {
             }
             // The Quick Settings tile: the selected profile's Logs.
             LogsTile.ACTION_OPEN_LOGS -> navRequest = Screen.Top(TopLevel.Logs)
+            android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES -> navRequest = Screen.Top(TopLevel.AppSettings)
             AppShortcuts.ACTION_OPEN -> {
                 val route = ShortcutRoutes.parse(
                     intent.getStringExtra(AppShortcuts.EXTRA_ACCOUNT),
