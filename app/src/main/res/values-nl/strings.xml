@@ -737,7 +737,6 @@
     <string name="domain_allow">Domein toestaan</string>
     <string name="domain_block_root">Heel %1$s blokkeren</string>
     <string name="domain_allow_root">Heel %1$s toestaan</string>
-    <string name="logs_status_more">Meer</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">van %1$s</string>
     <string name="logs_row_by">door %1$s</string>
@@ -837,4 +836,13 @@
     <string name="overview_updated">Bijgewerkt: %1$s. Trek omlaag om te vernieuwen.</string>
     <string name="logs_recent_searches">Recente zoekopdrachten</string>
     <string name="logs_recent_clear">Recente zoekopdrachten wissen</string>
+    <string name="logs_status_relayed">Doorgestuurd</string>
+    <string name="overview_protected_via">Beschermd via %1$s</string>
+    <string name="overview_unencrypted">Onversleuteld</string>
+    <string name="overview_test_again">Opnieuw testen</string>
+    <string name="logs_domain_omitted">Domein weggelaten (privacy actief)</string>
+    <string name="logs_detail_utc">UTC-tijd</string>
+    <string name="logs_detail_type">Recordtype</string>
+    <string name="widget_open_logs">Logs openen</string>
+    <string name="logs_status_more">Meer</string>
 </resources>

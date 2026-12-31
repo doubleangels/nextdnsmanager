@@ -1,5 +1,9 @@
 package com.doubleangels.nextdnsmanagement.widget
 
+import com.doubleangels.nextdnsmanagement.tile.LogsTile
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import android.view.View
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -23,8 +27,16 @@ import java.text.NumberFormat
 class StatsWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val graph = (context.applicationContext as NextDnsApplication).graph
-        val views = views(context, graph)
-        ownWidgetIds(context, manager, StatsWidget::class.java, ids).forEach { manager.updateAppWidget(it, views) }
+        // The profile name and protection badge read the profile index, so off the main thread.
+        val pending = goAsync()
+        graph.scope.launch(Dispatchers.IO) {
+            try {
+                val views = views(context, graph)
+                ownWidgetIds(context, manager, StatsWidget::class.java, ids).forEach { manager.updateAppWidget(it, views) }
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     override fun onEnabled(context: Context) {
@@ -69,8 +81,24 @@ class StatsWidget : AppWidgetProvider() {
                 val updated = DateUtils.formatDateTime(context, prefs.statsUpdatedAt, DateUtils.FORMAT_SHOW_TIME)
                 views.setTextViewText(R.id.widget_stats_updated, context.getString(R.string.widget_stats_updated, updated))
             }
+            // Protection status (spec 8): the selected profile's name, when names may show, and
+            // whether this device's Private DNS uses it.
+            val account = prefs.activeAccount()
+            val selected = account?.let(prefs::selectedProfile)
+            val row = (ProfileWidget.read(graph) as? WidgetContent.Rows)?.rows?.firstOrNull { it.account == account && it.profile == selected }
+            val period = context.getString(R.string.widget_stats_title)
+            views.setTextViewText(R.id.widget_stats_title, row?.name?.let { "$it · $period" } ?: period)
+            if (row == null) {
+                views.setViewVisibility(R.id.widget_stats_badge, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.widget_stats_badge, View.VISIBLE)
+                views.setTextViewText(R.id.widget_stats_badge, context.getString(if (row.inUse) R.string.overview_protected else R.string.overview_not_protected))
+                views.setTextColor(R.id.widget_stats_badge, context.getColor(if (row.inUse) R.color.widget_allowed else R.color.widget_text_secondary))
+            }
             val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(context, 3, open, PendingIntent.FLAG_IMMUTABLE))
+            val logs = Intent(context, MainActivity::class.java).setAction(LogsTile.ACTION_OPEN_LOGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            views.setOnClickPendingIntent(R.id.widget_stats_logs, PendingIntent.getActivity(context, 4, logs, PendingIntent.FLAG_IMMUTABLE))
             return views
         }
     }

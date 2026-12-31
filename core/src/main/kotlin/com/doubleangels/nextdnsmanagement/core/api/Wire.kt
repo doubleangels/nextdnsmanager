@@ -206,7 +206,8 @@ internal object Wire {
         }
         return LogEntry(
             timestamp = o.instant("timestamp"),
-            domain = o.string("domain"),
+            // A profile that drops domains from its logs sends none: the row still counts.
+            domain = o.stringOrNull("domain").orEmpty(),
             root = o.stringOrNull("root"),
             tracker = o.stringOrNull("tracker"),
             encrypted = o.boolOrNull("encrypted") ?: false,
@@ -218,6 +219,8 @@ internal object Wire {
                 LogReason(ro.string("id"), ro.textOrNull("name") ?: ro.string("id"))
             }.orEmpty(),
             device = device,
+            type = o.stringOrNull("type"),
+            dnssec = o.boolOrNull("dnssec"),
         )
     }
 

@@ -23,6 +23,11 @@ class Haptics internal constructor(private val view: View) {
     /** Something was copied. */
     fun tick() = view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
 
+    /** A scrub crossed into the next chart bucket. Android 13 gets a lighter clock tick. */
+    fun segment() = view.performHapticFeedback(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK,
+    )
+
     /** A long press opened a menu. */
     fun longPress() = view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
 

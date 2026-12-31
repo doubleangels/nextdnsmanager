@@ -737,7 +737,6 @@
     <string name="domain_allow">Domain zulassen</string>
     <string name="domain_block_root">Ganz %1$s blockieren</string>
     <string name="domain_allow_root">Ganz %1$s zulassen</string>
-    <string name="logs_status_more">Mehr</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">von %1$s</string>
     <string name="logs_row_by">durch %1$s</string>
@@ -837,4 +836,13 @@
     <string name="overview_updated">Aktualisiert: %1$s. Zum Aktualisieren nach unten ziehen.</string>
     <string name="logs_recent_searches">Letzte Suchen</string>
     <string name="logs_recent_clear">Letzte Suchen löschen</string>
+    <string name="logs_status_relayed">Weitergeleitet</string>
+    <string name="overview_protected_via">Geschützt über %1$s</string>
+    <string name="overview_unencrypted">Unverschlüsselt</string>
+    <string name="overview_test_again">Erneut testen</string>
+    <string name="logs_domain_omitted">Domain ausgelassen (Datenschutz aktiv)</string>
+    <string name="logs_detail_utc">UTC-Zeit</string>
+    <string name="logs_detail_type">Eintragstyp</string>
+    <string name="widget_open_logs">Logs öffnen</string>
+    <string name="logs_status_more">Mehr</string>
 </resources>

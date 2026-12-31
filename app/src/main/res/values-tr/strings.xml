@@ -737,7 +737,6 @@
     <string name="domain_allow">Alan adına izin ver</string>
     <string name="domain_block_root">Tüm %1$s alanını engelle</string>
     <string name="domain_allow_root">Tüm %1$s alanına izin ver</string>
-    <string name="logs_status_more">Diğer</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">%1$s cihazından</string>
     <string name="logs_row_by">%1$s tarafından</string>
@@ -837,4 +836,13 @@
     <string name="overview_updated">Güncellendi: %1$s. Yenilemek için aşağı çekin.</string>
     <string name="logs_recent_searches">Son aramalar</string>
     <string name="logs_recent_clear">Son aramaları temizle</string>
+    <string name="logs_status_relayed">Aktarıldı</string>
+    <string name="overview_protected_via">%1$s ile korunuyor</string>
+    <string name="overview_unencrypted">Şifrelenmemiş</string>
+    <string name="overview_test_again">Yeniden Test Et</string>
+    <string name="logs_domain_omitted">Alan adı gizlendi (gizlilik etkin)</string>
+    <string name="logs_detail_utc">UTC Saati</string>
+    <string name="logs_detail_type">Kayıt Türü</string>
+    <string name="widget_open_logs">Kayıtları Aç</string>
+    <string name="logs_status_more">Diğer</string>
 </resources>

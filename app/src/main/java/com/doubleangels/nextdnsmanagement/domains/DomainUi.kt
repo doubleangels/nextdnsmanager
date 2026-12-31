@@ -154,7 +154,7 @@ fun durationText(duration: Duration): String {
 
 /** A sheet with the domain and its actions, opened from a row of the Overview. */
 @Composable
-fun DomainSheet(domain: String, actions: DomainActions, onDismiss: () -> Unit, subtitle: String? = null) {
+fun DomainSheet(domain: String, actions: DomainActions, onDismiss: () -> Unit, subtitle: String? = null, onDetails: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -165,6 +165,11 @@ fun DomainSheet(domain: String, actions: DomainActions, onDismiss: () -> Unit, s
                 }
             }
             DomainActionButtons(domain, actions)
+            if (onDetails != null) {
+                androidx.compose.material3.OutlinedButton(onClick = onDetails, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.domain_details))
+                }
+            }
         }
     }
 }

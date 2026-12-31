@@ -2,6 +2,7 @@
 
 package com.doubleangels.nextdnsmanagement.overview
 
+import androidx.compose.material.icons.rounded.Refresh
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.Reselect
 import kotlinx.coroutines.delay
@@ -397,8 +398,9 @@ fun OverviewScreen(
             item(key = "breakdowns", span = StaggeredGridItemSpan.FullLine) { BreakdownGrid(overview, actions) }
             item(key = "devices") {
                 val unidentified = stringResource(R.string.overview_unidentified_device)
-                // A tap opens the device's details. The chip above filters the Dashboard.
+                // A tap opens the device's queries in Logs, a long press its details.
                 val openDevice = LocalOpenDevice.current
+                val openLogs = LocalOpenLogsFiltered.current
                 RankedCard(
                     stringResource(R.string.overview_devices),
                     overview[Breakdown.Devices],
@@ -406,7 +408,9 @@ fun OverviewScreen(
                     count,
                     limit = 4,
                     toItem = { BarItem(it.key, deviceName(it, unidentified), it.queries, icon = deviceIcon(it.label)) },
-                ) { item -> openDevice(item.key, item.label) }
+                    onLongClick = { item -> openDevice(item.key, item.label) },
+                    longClickLabel = stringResource(R.string.device_details),
+                ) { item -> openLogs(LogFilter(device = item.key)) }
             }
             item(key = "ips") {
                 val vpn = stringResource(R.string.overview_vpn)
@@ -446,7 +450,7 @@ fun OverviewScreen(
             CountrySheet(row, onDismiss = { country = null }) { country = null; openDomain(it) }
         }
     }
-    domain?.let { DomainSheet(it, actions, onDismiss = { domain = null }) }
+    domain?.let { DomainSheet(it, actions, onDismiss = { domain = null }, onDetails = { domain = null; openDomain(it) }) }
 }
 
 /** When the numbers last loaded, kept current, at the foot of the Dashboard. */
@@ -585,12 +589,12 @@ private fun MiniBreakdown(
                     } else {
                         slices.first().value.toDouble() / total to shortProtocol(slices.first().label)
                     }
-                    Donut(slices, Modifier.size(92.dp).align(Alignment.CenterHorizontally), thickness = 10.dp) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 66.dp)) {
-                            Text(percent.format(centre), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
-                            Text(caption, style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                        }
+                    // A horizontal stacked bar compares a few shares more exactly than a ring (spec 4.6).
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(percent.format(centre), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+                        Text(caption, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 3.dp))
                     }
+                    StatusBar(slices)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         slices.forEach { slice ->
                             val share = percent.format(slice.value.toDouble() / total)
@@ -630,6 +634,7 @@ private fun RankedCard(
     above: (@Composable (List<AnalyticsRow>) -> Unit)? = null,
     toItem: @Composable (AnalyticsRow) -> BarItem,
     onLongClick: ((BarItem) -> Unit)? = null,
+    longClickLabel: String? = null,
     onClick: ((BarItem) -> Unit)? = null,
 ) {
     var all by rememberSaveable { mutableStateOf(false) }
@@ -638,7 +643,7 @@ private fun RankedCard(
         val items = ordered.map { toItem(it) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             above?.invoke(rows)
-            BarList(items.take(limit), color, count, onClick, onLongClick)
+            BarList(items.take(limit), color, count, onClick, onLongClick, longClickLabel)
             if (items.size > limit) {
                 FilledTonalButton(onClick = { all = true }, modifier = Modifier.align(Alignment.End)) {
                     Text(stringResource(R.string.overview_see_all, items.size))
@@ -655,6 +660,7 @@ private fun RankedCard(
                         count,
                         onClick?.let { click -> { item: BarItem -> all = false; click(item) } },
                         onLongClick?.let { long -> { item: BarItem -> all = false; long(item) } },
+                        longClickLabel,
                     )
                 }
             }
@@ -687,8 +693,10 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
     val active = listOf(range is CustomRange, filter.root).count { it }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            val presets = PresetRange.entries
-            val labels = listOf(R.string.range_hour, R.string.range_day, R.string.range_week, R.string.range_month, R.string.range_quarter, R.string.range_all)
+            // 1h, 24h, 7d, 30d and All. 90 days stays reachable through custom dates, and shows
+            // here only while it is the chosen range, such as from a range saved before.
+            val presets = PresetRange.entries.filter { it != PresetRange.Quarter || range == it }
+            val haptics = rememberHaptics()
             // A connected button group.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -698,14 +706,14 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                     val checked = range == preset
                     ToggleButton(
                         checked = checked,
-                        onCheckedChange = { actions.setRange(preset) },
+                        onCheckedChange = { if (!checked) haptics.segment(); actions.setRange(preset) },
                         // The selected range turns from a pill into a rounded square, so the
                         // choice reads by shape as well as colour.
                         shapes = when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                             presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        }.let { it.copy(checkedShape = RoundedCornerShape(10.dp)) },
+                        }.let { it.copy(checkedShape = RoundedCornerShape(12.dp)) },
                         colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                         contentPadding = PaddingValues(horizontal = 4.dp),
                         modifier = Modifier
@@ -717,7 +725,16 @@ private fun Filters(state: OverviewUiState, actions: OverviewActions) {
                             },
                     ) {
                         Text(
-                            stringResource(labels[index]),
+                            stringResource(
+                                when (preset) {
+                                    PresetRange.Hour -> R.string.range_hour
+                                    PresetRange.Day -> R.string.range_day
+                                    PresetRange.Week -> R.string.range_week
+                                    PresetRange.Month -> R.string.range_month
+                                    PresetRange.Quarter -> R.string.range_quarter
+                                    PresetRange.All -> R.string.range_all
+                                },
+                            ),
                             maxLines = 1,
                             autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
                         )
@@ -1132,10 +1149,22 @@ private fun ProtectionCard(protection: Protection) {
             Look(colors.warning, Icons.Outlined.Info, stringResource(R.string.overview_other_profile), stringResource(R.string.overview_protection_other))
         else -> Look(colors.warning, Icons.Outlined.GppMaybe, stringResource(R.string.overview_not_protected), stringResource(R.string.overview_protection_off))
     }
+    val healthy = look.role == colors.allowed
+    // While protected, NextDNS's own test confirms it live: the server that
+    // answered, the protocol and the round trip. Refresh runs it again.
+    val test = LocalConnectionTest.current
+    var runs by remember { mutableIntStateOf(0) }
+    val report by produceState<ConnectionReport?>(null, healthy, runs) {
+        value = if (healthy) test() else null
+    }
+    val protocol = report?.takeIf { it.usingNextDns }?.protocolLabel
+    val plain = protocol == "DNS"
+    // Plain DNS reaches NextDNS but anyone on the network can read it: amber, not green.
+    val role = if (plain) colors.warning else look.role
     val setup = stringResource(R.string.section_setup)
     Surface(
-        color = look.role.container,
-        contentColor = look.role.onContainer,
+        color = role.container,
+        contentColor = role.onContainer,
         shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
@@ -1144,32 +1173,35 @@ private fun ProtectionCard(protection: Protection) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(look.role.color), contentAlignment = Alignment.Center) {
-                Icon(look.icon, contentDescription = null, tint = look.role.onColor, modifier = Modifier.size(26.dp))
-            }
-            val healthy = look.role == colors.allowed
-            // While protected, NextDNS's own test confirms it live: the server that
-            // answered, the protocol and the round trip.
-            val test = LocalConnectionTest.current
-            val report by produceState<ConnectionReport?>(null, healthy) {
-                value = if (healthy) test() else null
+            Box(Modifier.size(48.dp).clip(CircleShape).background(role.color), contentAlignment = Alignment.Center) {
+                Icon(look.icon, contentDescription = null, tint = role.onColor, modifier = Modifier.size(26.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(look.title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { heading() })
+                val title = when {
+                    plain -> stringResource(R.string.overview_unencrypted)
+                    protocol != null -> stringResource(R.string.overview_protected_via, protocol)
+                    else -> look.title
+                }
+                Text(title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { heading() })
                 Text(look.body, style = MaterialTheme.typography.bodyMedium)
                 report?.takeIf { it.usingNextDns }?.let { ConnectionLine(it) }
                 if (!healthy) {
                     // Not protected here: the way out is one labelled tap away, under the reason.
                     FilledTonalButton(
                         onClick = { open(ProfileSection.Setup) },
-                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = look.role.color, contentColor = look.role.onColor),
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = role.color, contentColor = role.onColor),
                         modifier = Modifier.padding(top = 10.dp),
                     ) { Text(stringResource(R.string.overview_fix_setup)) }
                 }
             }
             if (healthy) {
-                IconButton(onClick = { open(ProfileSection.Setup) }) {
-                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = setup)
+                Column {
+                    IconButton(onClick = { runs++ }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.overview_test_again))
+                    }
+                    IconButton(onClick = { open(ProfileSection.Setup) }) {
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = setup)
+                    }
                 }
             }
         }
@@ -1398,7 +1430,7 @@ private fun DomainsCard(
     onBlockedOnly: (Boolean) -> Unit,
     onDomain: (String) -> Unit,
 ) {
-    val openDomain = LocalOpenDomain.current
+    val openLogs = LocalOpenLogsFiltered.current
     val breakdown = if (blockedOnly) Breakdown.BlockedDomains else Breakdown.Domains
     val color = if (blockedOnly) AppTheme.status.blocked.color else MaterialTheme.colorScheme.primary
     RankedCard(
@@ -1419,7 +1451,7 @@ private fun DomainsCard(
         },
         toItem = { BarItem(it.key, it.key, it.queries, favicon = true) },
         onLongClick = { onDomain(it.key) },
-    ) { openDomain(it.key) }
+    ) { openLogs(LogFilter(search = it.key, status = if (blockedOnly) StatusFilter.Blocked else StatusFilter.All)) }
 }
 
 /**
@@ -1489,7 +1521,7 @@ private fun ReasonSheet(reason: ReasonDrillDown, actions: OverviewActions, count
                 is Section.Ready -> if (domains.value.isEmpty()) {
                     Text(stringResource(R.string.overview_no_data), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, favicon = true) }, AppTheme.status.blocked.color, count) { onDomain(it.key) }
+                    BarList(domains.value.map { BarItem(it.key, it.key, it.queries, favicon = true) }, AppTheme.status.blocked.color, count, onClick = { onDomain(it.key) })
                 }
             }
         }

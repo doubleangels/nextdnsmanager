@@ -22,6 +22,7 @@ public enum class StatusFilter(public val wire: String?) {
     Blocked("blocked"),
     Allowed("allowed"),
     Default("default"),
+    Relayed("relayed"),
     Error("error"),
 }
 

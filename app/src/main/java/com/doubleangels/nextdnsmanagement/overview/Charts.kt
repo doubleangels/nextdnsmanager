@@ -356,7 +356,7 @@ data class BarItem(
  * written out, so the bar is never the only carrier of the value.
  */
 @Composable
-fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClick: ((BarItem) -> Unit)? = null, onLongClick: ((BarItem) -> Unit)? = null) {
+fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClick: ((BarItem) -> Unit)? = null, onLongClick: ((BarItem) -> Unit)? = null, longClickLabel: String? = null) {
     val max = items.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
     // The bar is a soft fill behind each row, so rows stay compact and line up.
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -370,7 +370,7 @@ fun BarList(items: List<BarItem>, color: Color, format: (Long) -> String, onClic
                 .let { m ->
                     when {
                         onClick != null && onLongClick != null -> m.combinedClickable(
-                            onLongClickLabel = stringResource(R.string.domain_actions),
+                            onLongClickLabel = longClickLabel ?: stringResource(R.string.domain_actions),
                             onLongClick = { onLongClick(item) },
                             onClick = { onClick(item) },
                         )

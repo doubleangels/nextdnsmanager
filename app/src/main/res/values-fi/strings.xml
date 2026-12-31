@@ -737,7 +737,6 @@
     <string name="domain_allow">Salli verkkotunnus</string>
     <string name="domain_block_root">Estä koko %1$s</string>
     <string name="domain_allow_root">Salli koko %1$s</string>
-    <string name="logs_status_more">Lisää</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">laitteelta %1$s</string>
     <string name="logs_row_by">syy %1$s</string>
@@ -837,4 +836,13 @@
     <string name="overview_updated">Päivitetty %1$s. Päivitä vetämällä alas.</string>
     <string name="logs_recent_searches">Viimeisimmät haut</string>
     <string name="logs_recent_clear">Tyhjennä viimeisimmät haut</string>
+    <string name="logs_status_relayed">Välitetty</string>
+    <string name="overview_protected_via">Suojattu: %1$s</string>
+    <string name="overview_unencrypted">Salaamaton</string>
+    <string name="overview_test_again">Testaa uudelleen</string>
+    <string name="logs_domain_omitted">Verkkotunnus jätetty pois (yksityisyys käytössä)</string>
+    <string name="logs_detail_utc">UTC-aika</string>
+    <string name="logs_detail_type">Tietueen tyyppi</string>
+    <string name="widget_open_logs">Avaa lokit</string>
+    <string name="logs_status_more">Lisää</string>
 </resources>

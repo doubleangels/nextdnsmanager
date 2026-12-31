@@ -722,7 +722,6 @@
     <string name="domain_allow">ドメインを許可</string>
     <string name="domain_block_root">%1$s 全体をブロック</string>
     <string name="domain_allow_root">%1$s 全体を許可</string>
-    <string name="logs_status_more">その他</string>
     <string name="logs_row_description">%1$s、%2$s、%3$s。%4$s</string>
     <string name="logs_row_from">%1$s から</string>
     <string name="logs_row_by">%1$s による</string>
@@ -819,4 +818,13 @@
     <string name="overview_updated">更新: %1$s。下に引いて更新。</string>
     <string name="logs_recent_searches">最近の検索</string>
     <string name="logs_recent_clear">最近の検索を消去</string>
+    <string name="logs_status_relayed">リレー</string>
+    <string name="overview_protected_via">%1$s で保護中</string>
+    <string name="overview_unencrypted">暗号化されていません</string>
+    <string name="overview_test_again">再テスト</string>
+    <string name="logs_domain_omitted">ドメインは省略されています(プライバシー保護中)</string>
+    <string name="logs_detail_utc">UTC 時刻</string>
+    <string name="logs_detail_type">レコードタイプ</string>
+    <string name="widget_open_logs">ログを開く</string>
+    <string name="logs_status_more">その他</string>
 </resources>

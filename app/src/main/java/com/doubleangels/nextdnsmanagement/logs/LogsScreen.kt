@@ -2,6 +2,8 @@
 
 package com.doubleangels.nextdnsmanagement.logs
 
+import com.doubleangels.nextdnsmanagement.design.components.statusIcon
+import com.doubleangels.nextdnsmanagement.design.components.statusRole
 import com.doubleangels.nextdnsmanagement.shell.TopLevel
 import com.doubleangels.nextdnsmanagement.shell.Reselect
 import androidx.compose.material.icons.rounded.History
@@ -604,7 +606,9 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         ) {
             LiveChip(state.feed.live) { actions.setLive(it) }
-            listOf(StatusFilter.All, StatusFilter.Blocked, StatusFilter.Allowed).forEach { status ->
+            // Every status the API filters by. A saved filter for resolved queries still shows its chip.
+            (listOf(StatusFilter.All, StatusFilter.Blocked, StatusFilter.Allowed, StatusFilter.Relayed, StatusFilter.Error) +
+                listOfNotNull(StatusFilter.Default.takeIf { filter.status == it })).forEach { status ->
                 FilterChip(
                     selected = filter.status == status,
                     onClick = { actions.setFilter { it.copy(status = status) } },
@@ -613,8 +617,6 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
-            // Resolved and errors are rarer, so they sit behind one chip.
-            StatusFilterChip(filter.status) { status -> actions.setFilter { it.copy(status = status) } }
             DeviceFilterChip(filter.device, state.devices) { device -> actions.setFilter { it.copy(device = device) } }
             FilterChip(
                 selected = filter.raw,
@@ -631,7 +633,7 @@ private fun Filters(state: LogsUiState, actions: LogsActions) {
 private fun LiveChip(live: LiveState, onLive: (Boolean) -> Unit) {
     val on = live != LiveState.Off && live !is LiveState.Stopped
     val connected = live == LiveState.Connected
-    val dot = AppTheme.status.blocked.color
+    val dot = AppTheme.status.allowed.color
     val still = AppTheme.reducedMotion || !connected
     val pulse = if (still) {
         1f
@@ -741,30 +743,8 @@ private fun statusLabel(status: StatusFilter): String = when (status) {
     StatusFilter.Blocked -> stringResource(R.string.status_blocked)
     StatusFilter.Allowed -> stringResource(R.string.status_allowed)
     StatusFilter.Default -> stringResource(R.string.status_default)
+    StatusFilter.Relayed -> stringResource(R.string.logs_status_relayed)
     StatusFilter.Error -> stringResource(R.string.logs_status_error)
-}
-
-@Composable
-private fun StatusFilterChip(selected: StatusFilter, onSelect: (StatusFilter) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        val rare = selected == StatusFilter.Default || selected == StatusFilter.Error
-        FilterChip(
-            selected = rare,
-            onClick = { open = true },
-            label = { Text(if (rare) statusLabel(selected) else stringResource(R.string.logs_status_more)) },
-            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null, Modifier.size(18.dp)) },
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            listOf(StatusFilter.Default, StatusFilter.Error).forEach { status ->
-                DropdownMenuItem(
-                    text = { Text(statusLabel(status)) },
-                    onClick = { open = false; onSelect(status) },
-                    trailingIcon = { if (status == selected) Icon(Icons.Filled.Check, contentDescription = null) },
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -772,6 +752,8 @@ private fun deviceName(row: AnalyticsRow): String =
     if (row.key == UNIDENTIFIED) stringResource(R.string.overview_unidentified_device) else row.label ?: row.key
 
 private const val UNIDENTIFIED = "__UNIDENTIFIED__"
+
+private val UTC_MILLIS: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS 'UTC'", java.util.Locale.ROOT).withZone(java.time.ZoneOffset.UTC)
 
 @Composable
 private fun DeviceFilterChip(selected: String?, devices: List<AnalyticsRow>, onSelect: (String?) -> Unit) {
@@ -875,31 +857,32 @@ private fun LiveBanner(live: LiveState) {
 
 // ---- Rows ----
 
-private data class StatusLook(val status: QueryStatus, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector, val rewritten: Boolean = false)
-
-/** A query a rewrite answered: the API reports it as resolved, with a rewrite as its reason. */
-private fun LogEntry.rewritten(): Boolean = reasons.any { it.id.lowercase().startsWith("rewrite") }
-
-private fun look(entry: LogEntry): StatusLook =
-    if (entry.status != "blocked" && entry.rewritten()) StatusLook(QueryStatus.Default, R.string.logs_status_rewritten, Icons.Rounded.SwapHoriz, rewritten = true)
-    else look(entry.status)
-
-private fun look(status: String): StatusLook = when (status) {
-    "blocked" -> StatusLook(QueryStatus.Blocked, R.string.status_blocked, Icons.Outlined.Block)
-    "allowed" -> StatusLook(QueryStatus.Allowed, R.string.status_allowed, Icons.Outlined.CheckCircle)
-    "error" -> StatusLook(QueryStatus.Default, R.string.logs_status_error, Icons.Outlined.ErrorOutline)
-    else -> StatusLook(QueryStatus.Default, R.string.status_default, Icons.Outlined.Circle)
+private data class StatusLook(val status: QueryStatus, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val rewritten: Boolean get() = status == QueryStatus.Rewritten
 }
 
-@Composable
-private fun role(look: StatusLook): StatusRole = if (look.rewritten) AppTheme.status.warning else role(look.status)
+private fun look(entry: LogEntry): StatusLook = look(QueryStatus.of(entry.status, entry.reasons.map { it.id }))
+
+private fun look(status: String): StatusLook = look(QueryStatus.of(status))
+
+private fun look(status: QueryStatus): StatusLook = StatusLook(
+    status,
+    when (status) {
+        QueryStatus.Blocked -> R.string.status_blocked
+        QueryStatus.Allowed -> R.string.status_allowed
+        QueryStatus.Rewritten -> R.string.logs_status_rewritten
+        QueryStatus.Relayed -> R.string.logs_status_relayed
+        QueryStatus.Error -> R.string.logs_status_error
+        QueryStatus.Default -> R.string.status_default
+    },
+    statusIcon(status),
+)
 
 @Composable
-private fun role(status: QueryStatus): StatusRole = when (status) {
-    QueryStatus.Blocked -> AppTheme.status.blocked
-    QueryStatus.Allowed -> AppTheme.status.allowed
-    QueryStatus.Default -> AppTheme.status.neutral
-}
+private fun role(look: StatusLook): StatusRole = statusRole(look.status)
+
+@Composable
+private fun role(status: QueryStatus): StatusRole = statusRole(status)
 
 @Composable
 private fun formatTime(time: Instant, absolute: Boolean, now: Instant): String {
@@ -932,7 +915,9 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
     val time = formatTime(entry.timestamp, absolute, now)
     val firstReason = entry.reasons.firstOrNull()
     val reason = firstReason?.name
-    val root = entry.root?.takeIf { entry.domain.endsWith(it) } ?: entry.domain
+    // A profile that drops domains from its logs still lists each query.
+    val omitted = entry.domain.isEmpty()
+    val root = if (omitted) stringResource(R.string.logs_domain_omitted) else entry.root?.takeIf { entry.domain.endsWith(it) } ?: entry.domain
     val sub = entry.domain.removeSuffix(root)
     val canEdit = LocalCanEdit.current
     val description = stringResource(
@@ -969,7 +954,7 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
             },
     ) {
         // The site's own icon says what it is at a glance, and the badge says what happened.
-        DomainStatusIcon(entry.domain, look.status, error = entry.status == "error", rewritten = look.rewritten, ring = background)
+        DomainStatusIcon(entry.domain, look.status, ring = background)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A domain reads left to right in every language, so its two parts never swap
@@ -1022,7 +1007,7 @@ private fun LogRow(entry: LogEntry, absolute: Boolean, now: Instant, selected: B
                     Text(shortProtocol(entry.protocol!!), style = MaterialTheme.typography.bodySmall, color = meta, maxLines = 1)
                 }
                 if (firstReason != null) {
-                    val pill = if (look.status == QueryStatus.Default && !look.rewritten) null else role
+                    val pill = if (look.status == QueryStatus.Default) null else role
                     Spacer(Modifier.width(4.dp))
                     Surface(
                         color = pill?.container ?: MaterialTheme.colorScheme.tertiaryContainer,
@@ -1189,6 +1174,7 @@ private fun LogDetail(
     val timeText = remember(entry.timestamp) {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(zone).format(entry.timestamp)
     }
+    val utcText = remember(entry.timestamp) { UTC_MILLIS.format(entry.timestamp) }
     val deviceName = entry.device?.let { d -> d.name ?: state.devices.firstOrNull { it.key == d.id }?.label ?: d.id }
     val statusText = stringResource(look.label)
     val labels = DetailLabels(
@@ -1216,18 +1202,9 @@ private fun LogDetail(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
                 }
             }
-            DomainStatusIcon(entry.domain, look.status, error = entry.status == "error", size = 32.dp, ring = if (sheet) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface)
+            DomainStatusIcon(entry.domain, look.status, size = 32.dp, ring = if (sheet) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface)
             Spacer(Modifier.width(12.dp))
-            if (look.rewritten) {
-                Surface(color = AppTheme.status.warning.container, contentColor = AppTheme.status.warning.onContainer, shape = CircleShape) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
-                        Icon(look.icon, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(statusText, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp))
-                    }
-                }
-            } else {
-                StatusLabel(look.status, statusText)
-            }
+            StatusLabel(look.status, statusText)
             Spacer(Modifier.weight(1f))
             // Step through the list without closing the inspector.
             IconButton(onClick = { onPrevious?.invoke() }, enabled = onPrevious != null) {
@@ -1237,7 +1214,9 @@ private fun LogDetail(
                 Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.logs_older))
             }
         }
-        Text(
+        val omitted = entry.domain.isEmpty()
+        if (omitted) Text(stringResource(R.string.logs_domain_omitted), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() })
+        if (!omitted) Text(
             bidiIsolate(entry.domain),
             style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize, lineHeight = MaterialTheme.typography.titleLarge.lineHeight),
             modifier = Modifier
@@ -1248,13 +1227,13 @@ private fun LogDetail(
                 }
                 .semantics { heading() },
         )
-        DomainActionButtons(entry.domain, actions, root = entry.root, blocked = look.status == QueryStatus.Blocked)
+        if (!omitted) DomainActionButtons(entry.domain, actions, root = entry.root, blocked = look.status == QueryStatus.Blocked)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            InspectorChip(Icons.Rounded.Insights, stringResource(R.string.domain_details)) { openDomain(entry.domain) }
+            if (!omitted) InspectorChip(Icons.Rounded.Insights, stringResource(R.string.domain_details)) { openDomain(entry.domain) }
             entry.device?.let { device ->
                 InspectorChip(deviceIcon(deviceName, device.model), stringResource(R.string.device_details)) { openDevice(device.id, deviceName) }
             }
-            InspectorChip(Icons.Rounded.ManageSearch, stringResource(R.string.logs_only_domain)) { actions.setSearch(entry.domain) }
+            if (!omitted) InspectorChip(Icons.Rounded.ManageSearch, stringResource(R.string.logs_only_domain)) { actions.setSearch(entry.domain) }
             entry.device?.let { device ->
                 InspectorChip(Icons.Rounded.FilterAlt, stringResource(R.string.logs_only_device, deviceName ?: device.id)) { actions.setFilter { it.copy(device = device.id) } }
             }
@@ -1266,13 +1245,17 @@ private fun LogDetail(
                 view.copyTick()
                 context.copyText(entry.domain, queryText(entry, statusText, timeText, deviceName, labels), sensitive = entry.clientIp != null)
             }
-            InspectorChip(Icons.Rounded.OpenInBrowser, stringResource(R.string.domain_open_site)) { actions.openUrl("https://${entry.domain}") }
-            InspectorChip(Icons.Rounded.TravelExplore, stringResource(R.string.domain_whois)) {
-                actions.openUrl("https://lookup.icann.org/en/lookup?name=" + (entry.root ?: entry.domain))
+            if (!omitted) {
+                InspectorChip(Icons.Rounded.OpenInBrowser, stringResource(R.string.domain_open_site)) { actions.openUrl("https://${entry.domain}") }
+                InspectorChip(Icons.Rounded.TravelExplore, stringResource(R.string.domain_whois)) {
+                    actions.openUrl("https://lookup.icann.org/en/lookup?name=" + (entry.root ?: entry.domain))
+                }
             }
         }
         ListGroup(inset = 0.dp) {
             Field(R.string.logs_detail_time, timeText, copy = true)
+            // The exact instant, for matching against a router or server log.
+            Field(R.string.logs_detail_utc, utcText, mono = true, copy = true)
             entry.reasons.forEach { reason -> ReasonField(reason, entry.domain) }
             entry.root?.takeIf { it != entry.domain }?.let { root ->
                 Field(R.string.logs_detail_root, root, mono = true, onOpen = { openDomain(root) })
@@ -1288,6 +1271,9 @@ private fun LogDetail(
             entry.clientIp?.let { Field(R.string.logs_detail_ip, it, mono = true, copy = true, sensitive = true) }
             entry.protocol?.let { Field(R.string.logs_detail_protocol, it, icon = protocolIcon(entry.encrypted)) }
             Field(R.string.overview_encrypted, stringResource(if (entry.encrypted) R.string.logs_yes else R.string.logs_no))
+            // Raw logs carry the record type and DNSSEC result.
+            entry.type?.let { Field(R.string.logs_detail_type, it, mono = true) }
+            entry.dnssec?.let { Field(R.string.overview_dnssec, stringResource(if (it) R.string.logs_yes else R.string.logs_no)) }
         }
         entry.tracker?.let { id -> TrackerCard(id, state.trackers[id] ?: Section.Loading, actions) }
     }

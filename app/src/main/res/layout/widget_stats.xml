@@ -23,6 +23,17 @@
 
     <TextView
         android:fontFamily="@font/google_sans_flex_semibold"
+        android:id="@+id/widget_stats_badge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/widget_allowed"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:fontFamily="@font/google_sans_flex_semibold"
         android:id="@+id/widget_stats_total"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,4 +72,18 @@
         android:maxLines="1"
         android:textColor="@color/widget_text_secondary"
         android:textSize="11sp" />
+
+    <TextView
+        android:fontFamily="@font/google_sans_flex_medium"
+        android:id="@+id/widget_stats_logs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_row_background"
+        android:gravity="center"
+        android:minHeight="32dp"
+        android:paddingHorizontal="12dp"
+        android:text="@string/widget_open_logs"
+        android:textColor="@color/widget_text"
+        android:textSize="12sp" />
 </LinearLayout>

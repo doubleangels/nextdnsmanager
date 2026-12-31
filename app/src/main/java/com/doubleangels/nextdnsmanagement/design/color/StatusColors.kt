@@ -37,8 +37,12 @@ data class StatusColors(
     val blocked: StatusRole,
     val allowed: StatusRole,
     val neutral: StatusRole,
-    /** Unencrypted DNS, relayed or rewritten answers, and paused or degraded protection. */
+    /** Unencrypted DNS, failed queries, and paused or degraded protection. */
     val warning: StatusRole,
+    /** Answers a DNS rewrite gave. Built on the scheme's tertiary hue. */
+    val rewritten: StatusRole,
+    /** Queries sent on through a relay, such as iCloud Private Relay. Teal. */
+    val relayed: StatusRole,
 )
 
 /**
@@ -58,15 +62,19 @@ internal object StatusPalette {
     private const val BLOCKED_MAX_SHIFT = 4.0
     private const val WARNING_HUE = 70.0
     private const val WARNING_MAX_SHIFT = 8.0
+    private const val RELAYED_HUE = 205.0
 
-    fun build(primary: Color, surface: Color, dark: Boolean, level: ContrastLevel): StatusColors {
+    fun build(primary: Color, surface: Color, dark: Boolean, level: ContrastLevel, tertiary: Color = primary): StatusColors {
         val primaryHue = ColorMath.toOklch(primary.toArgb()).h
+        val tertiaryHue = ColorMath.toOklch(tertiary.toArgb()).h
         val surfaceArgb = surface.toArgb()
         return StatusColors(
             blocked = role(harmonize(BLOCKED_HUE, primaryHue, BLOCKED_MAX_SHIFT), 0.21, surfaceArgb, dark, level),
             allowed = role(harmonize(ALLOWED_HUE, primaryHue), 0.15, surfaceArgb, dark, level),
             neutral = role(primaryHue, 0.025, surfaceArgb, dark, level),
             warning = role(harmonize(WARNING_HUE, primaryHue, WARNING_MAX_SHIFT), 0.15, surfaceArgb, dark, level),
+            rewritten = role(tertiaryHue, 0.10, surfaceArgb, dark, level),
+            relayed = role(harmonize(RELAYED_HUE, primaryHue), 0.10, surfaceArgb, dark, level),
         )
     }
 

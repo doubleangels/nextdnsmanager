@@ -117,12 +117,18 @@ fun DomainStatusIcon(domain: String, status: QueryStatus, error: Boolean = false
     val badge = size * 0.46f
     Box(Modifier.size(size + badge / 4)) {
         DomainIcon(domain, size = size)
-        val look = when {
-            error -> AppTheme.status.neutral to Icons.Rounded.PriorityHigh
-            rewritten -> AppTheme.status.warning to Icons.Rounded.SwapHoriz
-            status == QueryStatus.Blocked -> AppTheme.status.blocked to Icons.Rounded.Block
-            status == QueryStatus.Allowed -> AppTheme.status.allowed to Icons.Rounded.Check
-            else -> null
+        val shown = when {
+            error -> QueryStatus.Error
+            rewritten -> QueryStatus.Rewritten
+            else -> status
+        }
+        // Resolved queries carry no badge: most rows are those, and the badge marks what stands out.
+        val look = when (shown) {
+            QueryStatus.Default -> null
+            QueryStatus.Blocked -> AppTheme.status.blocked to Icons.Rounded.Block
+            QueryStatus.Allowed -> AppTheme.status.allowed to Icons.Rounded.Check
+            QueryStatus.Error -> AppTheme.status.warning to Icons.Rounded.PriorityHigh
+            else -> statusRole(shown) to statusIcon(shown)
         }
         if (look != null) {
             val (role, icon) = look

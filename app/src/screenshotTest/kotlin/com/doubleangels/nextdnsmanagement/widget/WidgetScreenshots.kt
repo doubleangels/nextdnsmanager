@@ -66,8 +66,10 @@ private fun Widgets() {
                 LayoutInflater.from(context).inflate(R.layout.widget_private_dns, null)
             })
         }
-        AndroidView(modifier = Modifier.size(width = 180.dp, height = 140.dp), factory = { context ->
+        AndroidView(modifier = Modifier.size(width = 180.dp, height = 190.dp), factory = { context ->
             LayoutInflater.from(context).inflate(R.layout.widget_stats, null).apply {
+                findViewById<TextView>(R.id.widget_stats_title).text = "Home · " + context.getString(R.string.widget_stats_title)
+                findViewById<TextView>(R.id.widget_stats_badge).apply { visibility = android.view.View.VISIBLE; setText(R.string.overview_protected) }
                 findViewById<TextView>(R.id.widget_stats_total).text = "31,450"
                 findViewById<TextView>(R.id.widget_stats_blocked).text = context.getString(R.string.widget_stats_blocked, "5,904", "18.8%")
                 findViewById<android.widget.ProgressBar>(R.id.widget_stats_bar).progress = 188
@@ -78,11 +80,11 @@ private fun Widgets() {
 }
 
 @PreviewTest
-@Preview(showBackground = true, backgroundColor = 0xFF8E9AAF, widthDp = 320, heightDp = 640)
+@Preview(showBackground = true, backgroundColor = 0xFF8E9AAF, widthDp = 320, heightDp = 700)
 @Composable
 internal fun WidgetsLight() = Widgets()
 
 @PreviewTest
-@Preview(showBackground = true, backgroundColor = 0xFF2B3040, widthDp = 320, heightDp = 640, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, backgroundColor = 0xFF2B3040, widthDp = 320, heightDp = 700, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 internal fun WidgetsDark() = Widgets()

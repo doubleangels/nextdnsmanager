@@ -722,7 +722,6 @@
     <string name="domain_allow">允许域名</string>
     <string name="domain_block_root">屏蔽整个 %1$s</string>
     <string name="domain_allow_root">允许整个 %1$s</string>
-    <string name="logs_status_more">更多</string>
     <string name="logs_row_description">%1$s，%2$s，%3$s。%4$s</string>
     <string name="logs_row_from">来自 %1$s</string>
     <string name="logs_row_by">由 %1$s</string>
@@ -819,4 +818,13 @@
     <string name="overview_updated">更新于%1$s。下拉即可刷新。</string>
     <string name="logs_recent_searches">最近搜索</string>
     <string name="logs_recent_clear">清除最近搜索</string>
+    <string name="logs_status_relayed">已中继</string>
+    <string name="overview_protected_via">已通过 %1$s 保护</string>
+    <string name="overview_unencrypted">未加密</string>
+    <string name="overview_test_again">重新测试</string>
+    <string name="logs_domain_omitted">已省略域名(隐私保护已开启)</string>
+    <string name="logs_detail_utc">UTC 时间</string>
+    <string name="logs_detail_type">记录类型</string>
+    <string name="widget_open_logs">打开日志</string>
+    <string name="logs_status_more">更多</string>
 </resources>

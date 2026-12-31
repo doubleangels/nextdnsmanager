@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement.lists
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.doubleangels.nextdnsmanagement.design.components.PastedUrlToHost
 import kotlinx.coroutines.flow.drop
 import androidx.compose.runtime.snapshotFlow
@@ -252,10 +253,21 @@ fun ListsScreen(
     val canEdit = LocalCanEdit.current
     var adding by rememberSaveable { mutableStateOf(addOpen) }
     Messages(state, actions, snackbar)
-    Box(modifier.fillMaxSize()) {
+    // The button shrinks to its icon while the list scrolls down, and grows back on the way up.
+    var fabExpanded by remember { mutableStateOf(true) }
+    val shrink = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                if (available.y < -1f) fabExpanded = false else if (available.y > 1f) fabExpanded = true
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+    Box(modifier.fillMaxSize().nestedScroll(shrink)) {
         ListPane(kind, state[kind], actions, onAdd = { adding = true })
         if (canEdit && state[kind].base is Section.Ready) {
             ExtendedFloatingActionButton(
+                expanded = fabExpanded,
                 onClick = { adding = true },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.lists_add_domain)) },

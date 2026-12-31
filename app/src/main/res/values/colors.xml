@@ -18,5 +18,6 @@
     <color name="widget_ripple">@android:color/system_accent1_300</color>
     <!-- Blocked stays red on every wallpaper, as in the app. -->
     <color name="widget_blocked">#C62828</color>
+    <color name="widget_allowed">#1B6B3A</color>
     <color name="widget_blocked_track">#33C62828</color>
 </resources>

@@ -722,7 +722,6 @@
     <string name="domain_allow">Izinkan Domain</string>
     <string name="domain_block_root">Blokir semua %1$s</string>
     <string name="domain_allow_root">Izinkan semua %1$s</string>
-    <string name="logs_status_more">Lainnya</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">dari %1$s</string>
     <string name="logs_row_by">oleh %1$s</string>
@@ -819,4 +818,13 @@
     <string name="overview_updated">Diperbarui %1$s. Tarik ke bawah untuk memuat ulang.</string>
     <string name="logs_recent_searches">Penelusuran terbaru</string>
     <string name="logs_recent_clear">Hapus penelusuran terbaru</string>
+    <string name="logs_status_relayed">Diteruskan</string>
+    <string name="overview_protected_via">Terlindungi via %1$s</string>
+    <string name="overview_unencrypted">Tidak terenkripsi</string>
+    <string name="overview_test_again">Uji Lagi</string>
+    <string name="logs_domain_omitted">Domain disembunyikan (privasi aktif)</string>
+    <string name="logs_detail_utc">Waktu UTC</string>
+    <string name="logs_detail_type">Jenis Rekaman</string>
+    <string name="widget_open_logs">Buka Log</string>
+    <string name="logs_status_more">Lainnya</string>
 </resources>

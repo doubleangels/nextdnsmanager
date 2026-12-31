@@ -767,7 +767,6 @@
     <string name="domain_allow">Zezwól na domenę</string>
     <string name="domain_block_root">Zablokuj całe %1$s</string>
     <string name="domain_allow_root">Zezwól na całe %1$s</string>
-    <string name="logs_status_more">Więcej</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">z %1$s</string>
     <string name="logs_row_by">przez %1$s</string>
@@ -873,4 +872,13 @@
     <string name="overview_updated">Zaktualizowano: %1$s. Pociągnij w dół, aby odświeżyć.</string>
     <string name="logs_recent_searches">Ostatnie wyszukiwania</string>
     <string name="logs_recent_clear">Wyczyść ostatnie wyszukiwania</string>
+    <string name="logs_status_relayed">Przekazane</string>
+    <string name="overview_protected_via">Chronione przez %1$s</string>
+    <string name="overview_unencrypted">Bez szyfrowania</string>
+    <string name="overview_test_again">Testuj ponownie</string>
+    <string name="logs_domain_omitted">Domena pominięta (prywatność włączona)</string>
+    <string name="logs_detail_utc">Czas UTC</string>
+    <string name="logs_detail_type">Typ rekordu</string>
+    <string name="widget_open_logs">Otwórz logi</string>
+    <string name="logs_status_more">Więcej</string>
 </resources>

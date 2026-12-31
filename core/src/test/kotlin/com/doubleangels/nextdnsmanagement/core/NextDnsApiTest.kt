@@ -267,6 +267,17 @@ class NextDnsApiTest {
     }
 
     @Test
+    fun rawLogFieldsAndAMissingDomain() {
+        respond(200, """{"data":[{"timestamp":"2026-12-15T20:44:41.862Z","type":"AAAA","dnssec":true},{"timestamp":"2026-12-15T20:44:40Z","domain":"b.example"}]}""")
+        val (raw, plain) = run { api.logs(p) }.entries
+        assertEquals("", raw.domain)
+        assertEquals("AAAA", raw.type)
+        assertEquals(true, raw.dnssec)
+        assertNull(plain.type)
+        assertNull(plain.dnssec)
+    }
+
+    @Test
     fun everyAnalyticsBreakdown() {
         val expected = mapOf(
             AnalyticsMetric.Status to ("analytics_status" to "default"),

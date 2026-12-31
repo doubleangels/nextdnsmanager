@@ -199,7 +199,7 @@ fun AppTheme(
     }
     val wallpaper = remember(base, darkTheme, pureBlack) { if (darkTheme && pureBlack) base.pureBlack() else base }
     val status = remember(wallpaper, darkTheme, contrast) {
-        StatusPalette.build(wallpaper.primary, wallpaper.surface, darkTheme, contrast)
+        StatusPalette.build(wallpaper.primary, wallpaper.surface, darkTheme, contrast, wallpaper.tertiary)
     }
     // Except red: errors use the same contrast-checked red as blocked queries, on any wallpaper.
     val scheme = remember(wallpaper, status) {

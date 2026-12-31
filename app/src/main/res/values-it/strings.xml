@@ -752,7 +752,6 @@
     <string name="domain_allow">Consenti dominio</string>
     <string name="domain_block_root">Blocca tutto %1$s</string>
     <string name="domain_allow_root">Consenti tutto %1$s</string>
-    <string name="logs_status_more">Altro</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">da %1$s</string>
     <string name="logs_row_by">da %1$s</string>
@@ -855,4 +854,13 @@
     <string name="overview_updated">Aggiornato: %1$s. Trascina giù per aggiornare.</string>
     <string name="logs_recent_searches">Ricerche recenti</string>
     <string name="logs_recent_clear">Cancella ricerche recenti</string>
+    <string name="logs_status_relayed">Inoltrata</string>
+    <string name="overview_protected_via">Protetto tramite %1$s</string>
+    <string name="overview_unencrypted">Non crittografato</string>
+    <string name="overview_test_again">Prova di nuovo</string>
+    <string name="logs_domain_omitted">Dominio omesso (privacy attiva)</string>
+    <string name="logs_detail_utc">Ora UTC</string>
+    <string name="logs_detail_type">Tipo di record</string>
+    <string name="widget_open_logs">Apri log</string>
+    <string name="logs_status_more">Altro</string>
 </resources>

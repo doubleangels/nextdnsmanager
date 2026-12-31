@@ -118,6 +118,10 @@ public data class LogEntry(
     val status: String,
     val reasons: List<LogReason>,
     val device: LogDevice?,
+    /** The record type, such as `AAAA`. Only in raw logs. */
+    val type: String? = null,
+    /** Whether the answer was DNSSEC-validated. Only in raw logs. */
+    val dnssec: Boolean? = null,
 )
 
 public data class LogPage(val entries: List<LogEntry>, val cursor: String?, val streamId: String?)

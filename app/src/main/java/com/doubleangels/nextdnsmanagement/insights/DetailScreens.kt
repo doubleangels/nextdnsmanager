@@ -611,11 +611,7 @@ private fun RecentCard(entries: List<LogEntry>, now: Instant, showDevice: Boolea
     val openDomain = LocalOpenDomain.current
     DetailCard(R.string.domain_recent) {
         entries.forEach { entry ->
-            val status = when (entry.status) {
-                "blocked" -> QueryStatus.Blocked
-                "allowed" -> QueryStatus.Allowed
-                else -> QueryStatus.Default
-            }
+            val status = QueryStatus.of(entry.status, entry.reasons.map { it.id })
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

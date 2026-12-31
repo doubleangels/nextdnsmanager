@@ -1,5 +1,11 @@
 package com.doubleangels.nextdnsmanagement.design.components
 
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.SwapCalls
+import androidx.compose.material.icons.automirrored.rounded.AltRoute
+import androidx.compose.material.icons.rounded.Circle
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -84,7 +90,41 @@ import com.doubleangels.nextdnsmanagement.design.AppTheme
 import com.doubleangels.nextdnsmanagement.design.color.StatusRole
 
 /** Query status, shown with an icon and a word as well as colour (section 9.4). */
-enum class QueryStatus { Blocked, Allowed, Default }
+enum class QueryStatus {
+    Blocked, Allowed, Default, Rewritten, Relayed, Error;
+
+    companion object {
+        /** The look of a log entry: its API status, with a rewrite reason counted as Rewritten. */
+        fun of(status: String, reasonIds: List<String> = emptyList()): QueryStatus = when {
+            status == "blocked" -> Blocked
+            reasonIds.any { it.lowercase().startsWith("rewrite") } -> Rewritten
+            status == "allowed" -> Allowed
+            status == "relayed" -> Relayed
+            status == "error" -> Error
+            else -> Default
+        }
+    }
+}
+
+/** The colour role and icon of each status, the same on every screen (spec 2.3). */
+@Composable
+fun statusRole(status: QueryStatus): StatusRole = when (status) {
+    QueryStatus.Blocked -> AppTheme.status.blocked
+    QueryStatus.Allowed -> AppTheme.status.allowed
+    QueryStatus.Default -> AppTheme.status.neutral
+    QueryStatus.Rewritten -> AppTheme.status.rewritten
+    QueryStatus.Relayed -> AppTheme.status.relayed
+    QueryStatus.Error -> AppTheme.status.warning
+}
+
+fun statusIcon(status: QueryStatus): ImageVector = when (status) {
+    QueryStatus.Blocked -> Icons.Rounded.Block
+    QueryStatus.Allowed -> Icons.Rounded.CheckCircle
+    QueryStatus.Default -> Icons.Rounded.Circle
+    QueryStatus.Rewritten -> Icons.AutoMirrored.Rounded.AltRoute
+    QueryStatus.Relayed -> Icons.Rounded.SwapCalls
+    QueryStatus.Error -> Icons.Rounded.ErrorOutline
+}
 
 /** Wraps text in first-strong isolates, so a right-to-left domain cannot reorder the text around it. */
 fun bidiIsolate(text: String): String = buildString(text.length + 2) {
@@ -113,11 +153,7 @@ fun StatusLabel(status: QueryStatus, label: String, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun statusStyle(status: QueryStatus): Pair<StatusRole, ImageVector> = when (status) {
-    QueryStatus.Blocked -> AppTheme.status.blocked to Icons.Outlined.Block
-    QueryStatus.Allowed -> AppTheme.status.allowed to Icons.Outlined.CheckCircle
-    QueryStatus.Default -> AppTheme.status.neutral to Icons.Outlined.Circle
-}
+private fun statusStyle(status: QueryStatus): Pair<StatusRole, ImageVector> = statusRole(status) to statusIcon(status)
 
 /**
  * A domain, ID or endpoint: monospace, isolated for bidi text and selectable

@@ -737,7 +737,6 @@
     <string name="domain_allow">Tillåt domän</string>
     <string name="domain_block_root">Blockera hela %1$s</string>
     <string name="domain_allow_root">Tillåt hela %1$s</string>
-    <string name="logs_status_more">Mer</string>
     <string name="logs_row_description">%1$s, %2$s, %3$s. %4$s</string>
     <string name="logs_row_from">från %1$s</string>
     <string name="logs_row_by">av %1$s</string>
@@ -837,4 +836,13 @@
     <string name="overview_updated">Uppdaterad %1$s. Dra nedåt för att uppdatera.</string>
     <string name="logs_recent_searches">Senaste sökningar</string>
     <string name="logs_recent_clear">Rensa senaste sökningar</string>
+    <string name="logs_status_relayed">Vidarebefordrad</string>
+    <string name="overview_protected_via">Skyddad via %1$s</string>
+    <string name="overview_unencrypted">Okrypterad</string>
+    <string name="overview_test_again">Testa igen</string>
+    <string name="logs_domain_omitted">Domän utelämnad (integritet aktiv)</string>
+    <string name="logs_detail_utc">UTC-tid</string>
+    <string name="logs_detail_type">Posttyp</string>
+    <string name="widget_open_logs">Öppna loggar</string>
+    <string name="logs_status_more">Mer</string>
 </resources>

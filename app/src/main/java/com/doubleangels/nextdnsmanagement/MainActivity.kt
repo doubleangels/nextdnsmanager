@@ -1,5 +1,6 @@
 package com.doubleangels.nextdnsmanagement
 
+import com.doubleangels.nextdnsmanagement.shell.SecureWindow
 import com.doubleangels.nextdnsmanagement.shell.LocalConnectionTest
 import com.doubleangels.nextdnsmanagement.insights.DeviceRoute
 import com.doubleangels.nextdnsmanagement.insights.DomainRoute
@@ -21,7 +22,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.ViewTreeObserver
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -433,15 +433,8 @@ class MainActivity : ComponentActivity(), ShellActions {
         )
     }
 
-    /** `FLAG_SECURE` and no Recents thumbnail while app lock is on. */
-    private fun applySecureWindow(secure: Boolean) {
-        if (secure) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
-        setRecentsScreenshotEnabled(!secure)
-    }
+    /** `FLAG_SECURE` and no Recents thumbnail while app lock is on. Key screens add their own. */
+    private fun applySecureWindow(secure: Boolean) = SecureWindow.setAppLock(this, secure)
 
     /**
      * Shows the system prompt and runs [onSuccess] after a successful authentication.

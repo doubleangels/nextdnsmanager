@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.accounts
 
+import androidx.compose.ui.semantics.isSensitiveData
+import androidx.compose.ui.semantics.semantics
+import com.doubleangels.nextdnsmanagement.shell.SecureScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +56,7 @@ fun KeyForm(
     accountLabel: String? = null,
     onDone: () -> Unit = {},
 ) {
+    SecureScreen()
     var key by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -97,7 +101,8 @@ fun KeyForm(
                     )
                 }
             },
-            modifier = Modifier.fillMaxWidth().testTag(KEY_FIELD_TAG),
+            // Kept out of accessibility event text and content capture, like a password.
+            modifier = Modifier.fillMaxWidth().testTag(KEY_FIELD_TAG).semantics { isSensitiveData = true },
         )
         Button(onClick = { submit(force = false) }, enabled = !busy && key.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
             if (busy) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp)) else Text(submitLabel)
