@@ -483,8 +483,8 @@ private fun LogsOptions(logs: com.doubleangels.nextdnsmanagement.core.api.LogSet
         note = stringResource(R.string.profile_logs_location_note),
         icon = Icons.Outlined.LocationOn,
     )
-    ToggleRow(stringResource(R.string.profile_logs_drop_ip), null, logs.dropIp, canEdit, Icons.Outlined.VisibilityOff, actions::setDropIp)
-    ToggleRow(stringResource(R.string.profile_logs_drop_domain), null, logs.dropDomain, canEdit, Icons.Outlined.DomainDisabled, actions::setDropDomain)
+    ToggleRow(stringResource(R.string.profile_logs_drop_ip), stringResource(R.string.profile_logs_drop_ip_body), logs.dropIp, canEdit, Icons.Outlined.VisibilityOff, actions::setDropIp)
+    ToggleRow(stringResource(R.string.profile_logs_drop_domain), stringResource(R.string.profile_logs_drop_domain_body), logs.dropDomain, canEdit, Icons.Outlined.DomainDisabled, actions::setDropDomain)
 }
 
 @Composable

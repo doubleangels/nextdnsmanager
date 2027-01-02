@@ -799,7 +799,7 @@
     <string name="share">Dela</string>
     <string name="domain_open_site">Öppna webbplats</string>
     <string name="domain_whois">Slå upp ägare</string>
-    <string name="domain_queries_week">Frågor, 7 dagar</string>
+    <string name="domain_queries_week">Förfrågningar (7 d)</string>
     <string name="domain_last_seen">Senast sedd</string>
     <string name="domain_on_lists">På dina listor</string>
     <string name="domain_not_listed">Varken domänen eller en överordnad finns på din spärr- eller tillåtlista.</string>
@@ -813,8 +813,8 @@
     <string name="domain_recent">Senaste frågorna</string>
     <string name="domain_see_all">Visa alla i loggar</string>
     <string name="device_copy_id">Kopiera enhets-ID</string>
-    <string name="device_open_logs">Dess frågor</string>
-    <string name="device_open_blocked">Dess blockerade frågor</string>
+    <string name="device_open_logs">Visa förfrågningar</string>
+    <string name="device_open_blocked">Visa blockerade</string>
     <string name="device_top_domains">Mest efterfrågade</string>
     <string name="device_top_blocked">Mest blockerade</string>
     <string name="logs_today">Idag</string>
@@ -844,5 +844,10 @@
     <string name="logs_detail_utc">UTC-tid</string>
     <string name="logs_detail_type">Posttyp</string>
     <string name="widget_open_logs">Öppna loggar</string>
+    <string name="setup_test_pages">Testsidor</string>
+    <string name="setup_ping">Serverlatens</string>
+    <string name="setup_ping_body">Visar de NextDNS-servrar som ligger närmast enheten, med svarstiden till var och en.</string>
+    <string name="profile_logs_drop_ip_body">Loggarna sparar enhet och domän, men inte adressen som frågan kom från.</string>
+    <string name="profile_logs_drop_domain_body">Loggarna sparar tid, enhet och status, men inte vilken domän som efterfrågades.</string>
     <string name="logs_status_more">Mer</string>
 </resources>

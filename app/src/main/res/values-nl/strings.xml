@@ -799,7 +799,7 @@
     <string name="share">Delen</string>
     <string name="domain_open_site">Site openen</string>
     <string name="domain_whois">Eigenaar opzoeken</string>
-    <string name="domain_queries_week">Queries, 7 dagen</string>
+    <string name="domain_queries_week">Query’s (7 d)</string>
     <string name="domain_last_seen">Laatst gezien</string>
     <string name="domain_on_lists">Op je lijsten</string>
     <string name="domain_not_listed">Dit domein en de bovenliggende domeinen staan niet op je blokkeer- of toestaanlijst.</string>
@@ -813,8 +813,8 @@
     <string name="domain_recent">Nieuwste queries</string>
     <string name="domain_see_all">Alles in logs</string>
     <string name="device_copy_id">Apparaat-ID kopiëren</string>
-    <string name="device_open_logs">Zijn queries</string>
-    <string name="device_open_blocked">Zijn geblokkeerde queries</string>
+    <string name="device_open_logs">Query’s tonen</string>
+    <string name="device_open_blocked">Geblokkeerde tonen</string>
     <string name="device_top_domains">Meest opgevraagd</string>
     <string name="device_top_blocked">Meest geblokkeerd</string>
     <string name="logs_today">Vandaag</string>
@@ -844,5 +844,10 @@
     <string name="logs_detail_utc">UTC-tijd</string>
     <string name="logs_detail_type">Recordtype</string>
     <string name="widget_open_logs">Logs openen</string>
+    <string name="setup_test_pages">Testpagina’s</string>
+    <string name="setup_ping">Serverlatentie</string>
+    <string name="setup_ping_body">Toont de NextDNS-servers het dichtst bij dit apparaat, met de responstijd van elk.</string>
+    <string name="profile_logs_drop_ip_body">Logs bewaren het apparaat en het domein, maar niet het adres waar de query vandaan kwam.</string>
+    <string name="profile_logs_drop_domain_body">Logs bewaren tijd, apparaat en status, maar niet welk domein werd opgevraagd.</string>
     <string name="logs_status_more">Meer</string>
 </resources>

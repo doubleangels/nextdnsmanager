@@ -816,7 +816,7 @@
     <string name="share">Compartilhar</string>
     <string name="domain_open_site">Abrir site</string>
     <string name="domain_whois">Consultar proprietário</string>
-    <string name="domain_queries_week">Consultas, 7 dias</string>
+    <string name="domain_queries_week">Consultas (7 d)</string>
     <string name="domain_last_seen">Visto por último</string>
     <string name="domain_on_lists">Nas suas listas</string>
     <string name="domain_not_listed">Nem este domínio nem um superior está na sua lista de bloqueio ou de permitidos.</string>
@@ -830,8 +830,8 @@
     <string name="domain_recent">Consultas recentes</string>
     <string name="domain_see_all">Ver tudo nos registros</string>
     <string name="device_copy_id">Copiar o ID do dispositivo</string>
-    <string name="device_open_logs">Suas consultas</string>
-    <string name="device_open_blocked">Suas consultas bloqueadas</string>
+    <string name="device_open_logs">Ver consultas</string>
+    <string name="device_open_blocked">Ver bloqueadas</string>
     <string name="device_top_domains">Mais consultados</string>
     <string name="device_top_blocked">Mais bloqueados</string>
     <string name="logs_today">Hoje</string>
@@ -862,5 +862,10 @@
     <string name="logs_detail_utc">Hora UTC</string>
     <string name="logs_detail_type">Tipo de registro</string>
     <string name="widget_open_logs">Abrir registros</string>
+    <string name="setup_test_pages">Páginas de teste</string>
+    <string name="setup_ping">Latência dos servidores</string>
+    <string name="setup_ping_body">Lista os servidores NextDNS mais próximos deste dispositivo, com o tempo de resposta de cada um.</string>
+    <string name="profile_logs_drop_ip_body">Os registros mantêm o dispositivo e o domínio, mas não o endereço de origem da consulta.</string>
+    <string name="profile_logs_drop_domain_body">Os registros mantêm hora, dispositivo e status, mas não o domínio consultado.</string>
     <string name="logs_status_more">Mais</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import com.doubleangels.nextdnsmanagement.core.model.PrivacyToggle
+import com.doubleangels.nextdnsmanagement.core.model.SecurityToggle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -38,9 +40,14 @@ fun ProtectionRoute(graph: AppGraph, account: AccountId, profile: ProfileSummary
     val parentalState by parental.state.collectAsStateWithLifecycle()
     val listsState by lists.state.collectAsStateWithLifecycle()
     val summaries = buildMap {
-        securityState.shown.valueOrNull?.let { put(ProfileSection.Security, SectionSummary(it.toggles.count { t -> t.value }, it.toggles.size)) }
+        // Only the toggles the app shows: the API also returns retired ones that stay off.
+        securityState.shown.valueOrNull?.let { security ->
+            val shown = SecurityToggle.entries.map { security.toggles[it.wire] == true }
+            put(ProfileSection.Security, SectionSummary(shown.count { it }, shown.size))
+        }
         privacyState.shown.valueOrNull?.let {
-            put(ProfileSection.Privacy, SectionSummary(it.toggles.count { t -> t.value }, it.toggles.size))
+            val shown = PrivacyToggle.entries.map { t -> it.toggles[t.wire] == true }
+            put(ProfileSection.Privacy, SectionSummary(shown.count { on -> on }, shown.size))
             put(ProfileSection.Blocklists, SectionSummary(it.blocklists.size, it.blocklists.size))
         }
         parentalState.shown.valueOrNull?.let {

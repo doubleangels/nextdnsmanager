@@ -782,7 +782,7 @@
     <string name="share">分享</string>
     <string name="domain_open_site">打开网站</string>
     <string name="domain_whois">查询所有者</string>
-    <string name="domain_queries_week">查询（7 天）</string>
+    <string name="domain_queries_week">查询 (7天)</string>
     <string name="domain_last_seen">最近出现</string>
     <string name="domain_on_lists">在你的列表中</string>
     <string name="domain_not_listed">此域名及其上级域名都不在你的拒绝列表或允许列表中。</string>
@@ -796,8 +796,8 @@
     <string name="domain_recent">最新查询</string>
     <string name="domain_see_all">在日志中查看全部</string>
     <string name="device_copy_id">复制设备 ID</string>
-    <string name="device_open_logs">其查询</string>
-    <string name="device_open_blocked">其被拦截的查询</string>
+    <string name="device_open_logs">查看查询</string>
+    <string name="device_open_blocked">查看已拦截</string>
     <string name="device_top_domains">查询最多</string>
     <string name="device_top_blocked">拦截最多</string>
     <string name="logs_today">今天</string>
@@ -826,5 +826,10 @@
     <string name="logs_detail_utc">UTC 时间</string>
     <string name="logs_detail_type">记录类型</string>
     <string name="widget_open_logs">打开日志</string>
+    <string name="setup_test_pages">测试页面</string>
+    <string name="setup_ping">服务器延迟</string>
+    <string name="setup_ping_body">列出离此设备最近的 NextDNS 服务器，以及到每台服务器的往返时间。</string>
+    <string name="profile_logs_drop_ip_body">日志保留设备和域名，但不保留查询来源地址。</string>
+    <string name="profile_logs_drop_domain_body">日志保留时间、设备和状态，但不保留查询的域名。</string>
     <string name="logs_status_more">更多</string>
 </resources>

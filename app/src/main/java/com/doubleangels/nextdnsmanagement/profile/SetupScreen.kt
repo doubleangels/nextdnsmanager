@@ -1,5 +1,8 @@
 package com.doubleangels.nextdnsmanagement.profile
 
+import androidx.compose.material.icons.outlined.NetworkPing
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Science
 import com.doubleangels.nextdnsmanagement.design.components.copyTick
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Alignment
@@ -208,8 +211,39 @@ fun SetupScreen(
             if (token != null) UpdateUrlRow("https://link-ip.nextdns.io/${profile.value}/$token")
         }
 
+        GroupHeading(stringResource(R.string.setup_test_pages), icon = Icons.Outlined.Science)
+        TestPages()
+
         GroupHeading(stringResource(R.string.setup_guides), icon = Icons.Outlined.Devices)
         Guides(profile)
+    }
+}
+
+/** NextDNS's two test pages, opened in the browser so they test the browser's own DNS path. */
+private data class TestPage(val url: String, val title: Int, val body: Int, val icon: ImageVector)
+
+private val testPages = listOf(
+    TestPage("https://test.nextdns.io", R.string.setup_test, R.string.setup_test_body, Icons.Outlined.VerifiedUser),
+    TestPage("https://ping.nextdns.io", R.string.setup_ping, R.string.setup_ping_body, Icons.Outlined.NetworkPing),
+)
+
+@Composable
+private fun TestPages() {
+    val uri = LocalUriHandler.current
+    ListGroup {
+        testPages.forEach { page ->
+            ListItem(
+                onClick = { uri.openUri(page.url) },
+                leadingContent = { Icon(page.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                supportingContent = {
+                    Column {
+                        Text(stringResource(page.body))
+                        Text(page.url.removePrefix("https://"), style = AppTheme.text.mono.copy(fontSize = MaterialTheme.typography.bodySmall.fontSize), color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                trailingContent = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
+            ) { Text(stringResource(page.title)) }
+        }
     }
 }
 
@@ -462,10 +496,5 @@ private fun Guides(profile: ProfileId) {
             Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
             Text(stringResource(R.string.setup_all_guides), Modifier.padding(start = 8.dp))
         }
-        OutlinedButton(onClick = { uri.openUri("https://test.nextdns.io") }, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
-            Text(stringResource(R.string.setup_test), Modifier.padding(start = 8.dp))
-        }
     }
-    Explanation(stringResource(R.string.setup_test_body))
 }

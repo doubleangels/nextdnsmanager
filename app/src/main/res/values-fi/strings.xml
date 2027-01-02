@@ -799,7 +799,7 @@
     <string name="share">Jaa</string>
     <string name="domain_open_site">Avaa sivusto</string>
     <string name="domain_whois">Hae omistaja</string>
-    <string name="domain_queries_week">Kyselyt, 7 pv</string>
+    <string name="domain_queries_week">Kyselyt (7 pv)</string>
     <string name="domain_last_seen">Viimeksi nähty</string>
     <string name="domain_on_lists">Listoillasi</string>
     <string name="domain_not_listed">Tämä verkkotunnus tai sen yläverkkotunnus ei ole esto- eikä sallittujen listallasi.</string>
@@ -813,8 +813,8 @@
     <string name="domain_recent">Uusimmat kyselyt</string>
     <string name="domain_see_all">Näytä kaikki lokeissa</string>
     <string name="device_copy_id">Kopioi laitteen tunnus</string>
-    <string name="device_open_logs">Sen kyselyt</string>
-    <string name="device_open_blocked">Sen estetyt kyselyt</string>
+    <string name="device_open_logs">Näytä kyselyt</string>
+    <string name="device_open_blocked">Näytä estetyt</string>
     <string name="device_top_domains">Kysytyimmät</string>
     <string name="device_top_blocked">Estetyimmät</string>
     <string name="logs_today">Tänään</string>
@@ -844,5 +844,10 @@
     <string name="logs_detail_utc">UTC-aika</string>
     <string name="logs_detail_type">Tietueen tyyppi</string>
     <string name="widget_open_logs">Avaa lokit</string>
+    <string name="setup_test_pages">Testisivut</string>
+    <string name="setup_ping">Palvelinten viive</string>
+    <string name="setup_ping_body">Näyttää tätä laitetta lähimmät NextDNS-palvelimet ja kunkin vasteajan.</string>
+    <string name="profile_logs_drop_ip_body">Lokit säilyttävät laitteen ja verkkotunnuksen, mutta eivät kyselyn lähdeosoitetta.</string>
+    <string name="profile_logs_drop_domain_body">Lokit säilyttävät ajan, laitteen ja tilan, mutta eivät kysyttyä verkkotunnusta.</string>
     <string name="logs_status_more">Lisää</string>
 </resources>

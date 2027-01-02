@@ -782,7 +782,7 @@
     <string name="share">Bagikan</string>
     <string name="domain_open_site">Buka Situs</string>
     <string name="domain_whois">Cari Pemilik</string>
-    <string name="domain_queries_week">Kueri, 7 hari</string>
+    <string name="domain_queries_week">Kueri (7 h)</string>
     <string name="domain_last_seen">Terakhir Terlihat</string>
     <string name="domain_on_lists">Di Daftar Anda</string>
     <string name="domain_not_listed">Domain ini maupun induknya tidak ada di Daftar Tolak atau Daftar Izin Anda.</string>
@@ -796,8 +796,8 @@
     <string name="domain_recent">Kueri Terbaru</string>
     <string name="domain_see_all">Lihat Semua di Log</string>
     <string name="device_copy_id">Salin ID perangkat</string>
-    <string name="device_open_logs">Kuerinya</string>
-    <string name="device_open_blocked">Kueri yang Diblokir</string>
+    <string name="device_open_logs">Lihat Kueri</string>
+    <string name="device_open_blocked">Lihat yang Diblokir</string>
     <string name="device_top_domains">Paling Sering Dikueri</string>
     <string name="device_top_blocked">Paling Sering Diblokir</string>
     <string name="logs_today">Hari Ini</string>
@@ -826,5 +826,10 @@
     <string name="logs_detail_utc">Waktu UTC</string>
     <string name="logs_detail_type">Jenis Rekaman</string>
     <string name="widget_open_logs">Buka Log</string>
+    <string name="setup_test_pages">Halaman Uji</string>
+    <string name="setup_ping">Latensi Server</string>
+    <string name="setup_ping_body">Menampilkan server NextDNS terdekat dengan perangkat ini, beserta waktu respons masing-masing.</string>
+    <string name="profile_logs_drop_ip_body">Log menyimpan perangkat dan domain, tetapi tidak alamat asal kueri.</string>
+    <string name="profile_logs_drop_domain_body">Log menyimpan waktu, perangkat, dan status, tetapi tidak domain yang diminta.</string>
     <string name="logs_status_more">Lainnya</string>
 </resources>

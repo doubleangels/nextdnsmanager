@@ -816,7 +816,7 @@
     <string name="share">Condividi</string>
     <string name="domain_open_site">Apri sito</string>
     <string name="domain_whois">Cerca proprietario</string>
-    <string name="domain_queries_week">Query, 7 giorni</string>
+    <string name="domain_queries_week">Query (7 g)</string>
     <string name="domain_last_seen">Ultima volta</string>
     <string name="domain_on_lists">Nelle tue liste</string>
     <string name="domain_not_listed">Né questo dominio né uno superiore è nella tua lista di blocco o di consentiti.</string>
@@ -830,8 +830,8 @@
     <string name="domain_recent">Query recenti</string>
     <string name="domain_see_all">Vedi tutto nei log</string>
     <string name="device_copy_id">Copia l\'ID del dispositivo</string>
-    <string name="device_open_logs">Le sue query</string>
-    <string name="device_open_blocked">Le sue query bloccate</string>
+    <string name="device_open_logs">Mostra query</string>
+    <string name="device_open_blocked">Mostra bloccate</string>
     <string name="device_top_domains">Più richiesti</string>
     <string name="device_top_blocked">Più bloccati</string>
     <string name="logs_today">Oggi</string>
@@ -862,5 +862,10 @@
     <string name="logs_detail_utc">Ora UTC</string>
     <string name="logs_detail_type">Tipo di record</string>
     <string name="widget_open_logs">Apri log</string>
+    <string name="setup_test_pages">Pagine di test</string>
+    <string name="setup_ping">Latenza dei server</string>
+    <string name="setup_ping_body">Elenca i server NextDNS più vicini a questo dispositivo, con il tempo di risposta di ciascuno.</string>
+    <string name="profile_logs_drop_ip_body">I log conservano dispositivo e dominio, ma non l’indirizzo da cui è partita la richiesta.</string>
+    <string name="profile_logs_drop_domain_body">I log conservano ora, dispositivo e stato, ma non il dominio richiesto.</string>
     <string name="logs_status_more">Altro</string>
 </resources>

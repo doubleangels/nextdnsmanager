@@ -833,7 +833,7 @@
     <string name="share">Udostępnij</string>
     <string name="domain_open_site">Otwórz stronę</string>
     <string name="domain_whois">Sprawdź właściciela</string>
-    <string name="domain_queries_week">Zapytania, 7 dni</string>
+    <string name="domain_queries_week">Zapytania (7 d)</string>
     <string name="domain_last_seen">Ostatnio widziano</string>
     <string name="domain_on_lists">Na twoich listach</string>
     <string name="domain_not_listed">Ani ta domena, ani nadrzędna nie jest na liście blokowanych ani dozwolonych.</string>
@@ -847,8 +847,8 @@
     <string name="domain_recent">Najnowsze zapytania</string>
     <string name="domain_see_all">Zobacz wszystko w logach</string>
     <string name="device_copy_id">Kopiuj ID urządzenia</string>
-    <string name="device_open_logs">Jego zapytania</string>
-    <string name="device_open_blocked">Jego zablokowane zapytania</string>
+    <string name="device_open_logs">Pokaż zapytania</string>
+    <string name="device_open_blocked">Pokaż zablokowane</string>
     <string name="device_top_domains">Najczęściej odpytywane</string>
     <string name="device_top_blocked">Najczęściej blokowane</string>
     <string name="logs_today">Dzisiaj</string>
@@ -880,5 +880,10 @@
     <string name="logs_detail_utc">Czas UTC</string>
     <string name="logs_detail_type">Typ rekordu</string>
     <string name="widget_open_logs">Otwórz logi</string>
+    <string name="setup_test_pages">Strony testowe</string>
+    <string name="setup_ping">Opóźnienie serwerów</string>
+    <string name="setup_ping_body">Pokazuje serwery NextDNS najbliższe temu urządzeniu wraz z czasem odpowiedzi każdego z nich.</string>
+    <string name="profile_logs_drop_ip_body">Logi zachowują urządzenie i domenę, ale nie adres, z którego przyszło zapytanie.</string>
+    <string name="profile_logs_drop_domain_body">Logi zachowują czas, urządzenie i stan, ale nie domenę, o którą pytano.</string>
     <string name="logs_status_more">Więcej</string>
 </resources>

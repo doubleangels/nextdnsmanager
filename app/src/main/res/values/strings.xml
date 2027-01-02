@@ -859,7 +859,7 @@
     <string name="share">Share</string>
     <string name="domain_open_site">Open Site</string>
     <string name="domain_whois">Look Up Owner</string>
-    <string name="domain_queries_week">Queries, 7 days</string>
+    <string name="domain_queries_week">Queries (7d)</string>
     <string name="domain_last_seen">Last Seen</string>
     <string name="domain_on_lists">On Your Lists</string>
     <string name="domain_not_listed">Neither this domain nor a parent of it is on your Denylist or Allowlist.</string>
@@ -873,8 +873,8 @@
     <string name="domain_recent">Latest Queries</string>
     <string name="domain_see_all">See All in Logs</string>
     <string name="device_copy_id">Copy the device ID</string>
-    <string name="device_open_logs">Its Queries</string>
-    <string name="device_open_blocked">Its Blocked Queries</string>
+    <string name="device_open_logs">Show Queries</string>
+    <string name="device_open_blocked">Show Blocked</string>
     <string name="device_top_domains">Most Queried</string>
     <string name="device_top_blocked">Most Blocked</string>
     <string name="logs_today">Today</string>
@@ -904,5 +904,10 @@
     <string name="logs_detail_utc">UTC Time</string>
     <string name="logs_detail_type">Record Type</string>
     <string name="widget_open_logs">Open Logs</string>
+    <string name="setup_test_pages">Test Pages</string>
+    <string name="setup_ping">Server Latency</string>
+    <string name="setup_ping_body">Lists the NextDNS servers nearest this device, with the round trip to each.</string>
+    <string name="profile_logs_drop_ip_body">Logs keep the device and domain, but not the address the query came from.</string>
+    <string name="profile_logs_drop_domain_body">Logs keep the time, device and status, but not which domain was asked for.</string>
     <string name="logs_status_more">More</string>
 </resources>

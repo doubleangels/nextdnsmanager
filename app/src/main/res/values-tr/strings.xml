@@ -799,7 +799,7 @@
     <string name="share">Paylaş</string>
     <string name="domain_open_site">Siteyi Aç</string>
     <string name="domain_whois">Sahibini Sorgula</string>
-    <string name="domain_queries_week">Sorgu, 7 gün</string>
+    <string name="domain_queries_week">Sorgu (7 g)</string>
     <string name="domain_last_seen">Son Görülme</string>
     <string name="domain_on_lists">Listelerinizde</string>
     <string name="domain_not_listed">Ne bu alan adı ne de üst alan adı engelleme ya da izin listenizde.</string>
@@ -813,8 +813,8 @@
     <string name="domain_recent">Son Sorgular</string>
     <string name="domain_see_all">Tümünü Günlüklerde Gör</string>
     <string name="device_copy_id">Cihaz kimliğini kopyala</string>
-    <string name="device_open_logs">Sorguları</string>
-    <string name="device_open_blocked">Engellenen Sorguları</string>
+    <string name="device_open_logs">Sorguları Göster</string>
+    <string name="device_open_blocked">Engellenenleri Göster</string>
     <string name="device_top_domains">En Çok Sorgulanan</string>
     <string name="device_top_blocked">En Çok Engellenen</string>
     <string name="logs_today">Bugün</string>
@@ -844,5 +844,10 @@
     <string name="logs_detail_utc">UTC Saati</string>
     <string name="logs_detail_type">Kayıt Türü</string>
     <string name="widget_open_logs">Kayıtları Aç</string>
+    <string name="setup_test_pages">Test Sayfaları</string>
+    <string name="setup_ping">Sunucu Gecikmesi</string>
+    <string name="setup_ping_body">Bu cihaza en yakın NextDNS sunucularını, her birinin yanıt süresiyle listeler.</string>
+    <string name="profile_logs_drop_ip_body">Kayıtlar cihazı ve alan adını tutar, ancak sorgunun geldiği adresi tutmaz.</string>
+    <string name="profile_logs_drop_domain_body">Kayıtlar zamanı, cihazı ve durumu tutar, ancak sorulan alan adını tutmaz.</string>
     <string name="logs_status_more">Diğer</string>
 </resources>

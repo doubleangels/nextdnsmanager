@@ -816,7 +816,7 @@
     <string name="share">Compartir</string>
     <string name="domain_open_site">Abrir sitio</string>
     <string name="domain_whois">Buscar propietario</string>
-    <string name="domain_queries_week">Consultas, 7 días</string>
+    <string name="domain_queries_week">Consultas (7 d)</string>
     <string name="domain_last_seen">Última vez</string>
     <string name="domain_on_lists">En tus listas</string>
     <string name="domain_not_listed">Ni este dominio ni uno superior está en tu lista de bloqueo o de permitidos.</string>
@@ -830,8 +830,8 @@
     <string name="domain_recent">Consultas recientes</string>
     <string name="domain_see_all">Ver todo en registros</string>
     <string name="device_copy_id">Copiar el ID del dispositivo</string>
-    <string name="device_open_logs">Sus consultas</string>
-    <string name="device_open_blocked">Sus consultas bloqueadas</string>
+    <string name="device_open_logs">Ver consultas</string>
+    <string name="device_open_blocked">Ver bloqueadas</string>
     <string name="device_top_domains">Más consultados</string>
     <string name="device_top_blocked">Más bloqueados</string>
     <string name="logs_today">Hoy</string>
@@ -862,5 +862,10 @@
     <string name="logs_detail_utc">Hora UTC</string>
     <string name="logs_detail_type">Tipo de registro</string>
     <string name="widget_open_logs">Abrir registros</string>
+    <string name="setup_test_pages">Páginas de prueba</string>
+    <string name="setup_ping">Latencia de servidores</string>
+    <string name="setup_ping_body">Muestra los servidores de NextDNS más cercanos a este dispositivo, con el tiempo de respuesta de cada uno.</string>
+    <string name="profile_logs_drop_ip_body">Los registros guardan el dispositivo y el dominio, pero no la dirección de origen de la consulta.</string>
+    <string name="profile_logs_drop_domain_body">Los registros guardan la hora, el dispositivo y el estado, pero no el dominio consultado.</string>
     <string name="logs_status_more">Más</string>
 </resources>
